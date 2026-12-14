@@ -1,0 +1,442 @@
+[
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Ground · Grand Lobby",
+    "unit": "Arrival Concierge & Co-Work",
+    "room": "Concierge & Parcel Vault",
+    "window_dir": "North",
+    "view_title": "Porte-Cochere & Rain Garden",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f0_gf_reception_concierge.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f0_gf_reception_concierge.jpg --prompt \"Photorealistic architectural interior walkthrough inside Concierge & Parcel Vault (18' x 18') on Ground · Grand Lobby (+0 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Low Desk (760 mm), Parcel Lockers, Tactile Map. Smooth stabilized camera pan toward the North window showing Porte-Cochere & Rain Garden.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Ground · Grand Lobby",
+    "unit": "Arrival Concierge & Co-Work",
+    "room": "Lobby Waiting & Accessible WC",
+    "window_dir": "West",
+    "view_title": "Bamboo Arrival Courtyard",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f0_gf_reception_cowork.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f0_gf_reception_cowork.jpg --prompt \"Photorealistic architectural interior walkthrough inside Lobby Waiting & Accessible WC (14' x 18') on Ground · Grand Lobby (+0 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Grab-Bar WC, 1500 mm Turn Circle, Lounge. Smooth stabilized camera pan toward the West window showing Bamboo Arrival Courtyard.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Ground · Grand Lobby",
+    "unit": "Management & EV Hub",
+    "room": "Fire & BMS Command Room",
+    "window_dir": "East",
+    "view_title": "East Perimeter Greens",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f0_gf_security_bms.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f0_gf_security_bms.jpg --prompt \"Photorealistic architectural interior walkthrough inside Fire & BMS Command Room (16' x 18') on Ground · Grand Lobby (+0 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Fire Panel, Solar Meter, Intercom Rack. Smooth stabilized camera pan toward the East window showing East Perimeter Greens.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Ground · Grand Lobby",
+    "unit": "Management & EV Hub",
+    "room": "Accessible EV Bay & Ramp",
+    "window_dir": "South",
+    "view_title": "Podium Ramp & Driveway",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f0_gf_security_evbay.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f0_gf_security_evbay.jpg --prompt \"Photorealistic architectural interior walkthrough inside Accessible EV Bay & Ramp (15' x 18') on Ground · Grand Lobby (+0 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring 7.4 kW EV Charger, 1:12 Slope Ramp, Wheelchair Transfer Zone. Smooth stabilized camera pan toward the South window showing Podium Ramp & Driveway.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 2 · Podium Amenities",
+    "unit": "Wellness Club & Pool Deck",
+    "room": "Lap Pool & Accessible Deck",
+    "window_dir": "West",
+    "view_title": "Palm Canopy & Sunset Pool Deck",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f2_f2_club_pool.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f2_f2_club_pool.jpg --prompt \"Photorealistic architectural interior walkthrough inside Lap Pool & Accessible Deck (42' x 22') on Floor 2 · Podium Amenities (+28 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring 25m Lap Pool, Pool Hoist, Poolside Loungers. Smooth stabilized camera pan toward the West window showing Palm Canopy & Sunset Pool Deck.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 2 · Podium Amenities",
+    "unit": "Wellness Club & Pool Deck",
+    "room": "Fitness Studio & Accessible Shower",
+    "window_dir": "South",
+    "view_title": "South Podium Lawns",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f2_f2_club_gym.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f2_f2_club_gym.jpg --prompt \"Photorealistic architectural interior walkthrough inside Fitness Studio & Accessible Shower (26' x 22') on Floor 2 · Podium Amenities (+28 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Cardio Machines, Accessible Shower, Lockers. Smooth stabilized camera pan toward the South window showing South Podium Lawns.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 2 · Podium Amenities",
+    "unit": "Community Hall & Catering Kitchen",
+    "room": "Multipurpose Lounge & Library",
+    "window_dir": "East",
+    "view_title": "East Botanical Terrace",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f2_f2_lounge_banquet.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f2_f2_lounge_banquet.jpg --prompt \"Photorealistic architectural interior walkthrough inside Multipurpose Lounge & Library (28' x 20') on Floor 2 · Podium Amenities (+28 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Acoustic Ceiling, Reading Lounge, Indoor Games. Smooth stabilized camera pan toward the East window showing East Botanical Terrace.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 2 · Podium Amenities",
+    "unit": "Community Hall & Catering Kitchen",
+    "room": "Commercial Event Kitchen",
+    "window_dir": "North",
+    "view_title": "Tree-Top Canopy North",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f2_f2_lounge_pantry.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f2_f2_lounge_pantry.jpg --prompt \"Photorealistic architectural interior walkthrough inside Commercial Event Kitchen (16' x 20') on Floor 2 · Podium Amenities (+28 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Prep Counter, Exhaust Hood, Service Sink. Smooth stabilized camera pan toward the North window showing Tree-Top Canopy North.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 6 · Mid-Rise Residences",
+    "unit": "Unit 601 · 3 BHK West Corner",
+    "room": "Living, Dining & Balcony",
+    "window_dir": "South",
+    "view_title": "Neighborhood Roofline & Park Canopy",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_601_living.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_601_living.jpg --prompt \"Photorealistic architectural interior walkthrough inside Living, Dining & Balcony (21' x 12') on Floor 6 · Mid-Rise Residences (+74 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring 6-Seat Dining, L-Sofa, 5 ft Balcony Deck. Smooth stabilized camera pan toward the South window showing Neighborhood Roofline & Park Canopy.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 6 · Mid-Rise Residences",
+    "unit": "Unit 601 · 3 BHK West Corner",
+    "room": "Modular Kitchen + Utility",
+    "window_dir": "East",
+    "view_title": "Central Courtyard Shaft",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_601_kitchen.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_601_kitchen.jpg --prompt \"Photorealistic architectural interior walkthrough inside Modular Kitchen + Utility (13' x 9') on Floor 6 · Mid-Rise Residences (+74 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Quartz L-Counter, Hob + Chimney, Wet Utility Balcony. Smooth stabilized camera pan toward the East window showing Central Courtyard Shaft.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 6 · Mid-Rise Residences",
+    "unit": "Unit 601 · 3 BHK West Corner",
+    "room": "Common Washroom (Accessible)",
+    "window_dir": "East",
+    "view_title": "Ventilated Service Louver",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_601_bath_common.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_601_bath_common.jpg --prompt \"Photorealistic architectural interior walkthrough inside Common Washroom (Accessible) (8' x 5.5') on Floor 6 · Mid-Rise Residences (+74 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring 900 mm Door, Zero-Step Shower, Grab Bar Zone. Smooth stabilized camera pan toward the East window showing Ventilated Service Louver.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 6 · Mid-Rise Residences",
+    "unit": "Unit 601 · 3 BHK West Corner",
+    "room": "Bedroom 2 / Study",
+    "window_dir": "West",
+    "view_title": "City Mid-Rise & Podium Trees (74 ft)",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_601_bed2.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_601_bed2.jpg --prompt \"Photorealistic architectural interior walkthrough inside Bedroom 2 / Study (11' x 11') on Floor 6 · Mid-Rise Residences (+74 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Queen Bed, Study Desk, Wardrobe. Smooth stabilized camera pan toward the West window showing City Mid-Rise & Podium Trees (74 ft).\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 6 · Mid-Rise Residences",
+    "unit": "Unit 601 · 3 BHK West Corner",
+    "room": "Master Bedroom",
+    "window_dir": "West",
+    "view_title": "Partial Arabian Sea & Worli Skyline (74 ft)",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_601_master_bed.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_601_master_bed.jpg --prompt \"Photorealistic architectural interior walkthrough inside Master Bedroom (15' x 12') on Floor 6 · Mid-Rise Residences (+74 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring King Bed, Corner Windows, Walk-in Wardrobe. Smooth stabilized camera pan toward the West window showing Partial Arabian Sea & Worli Skyline (74 ft).\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 6 · Mid-Rise Residences",
+    "unit": "Unit 601 · 3 BHK West Corner",
+    "room": "Master En-Suite Bathroom",
+    "window_dir": "South",
+    "view_title": "Frosted Natural Light Window",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_601_master_bath.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_601_master_bath.jpg --prompt \"Photorealistic architectural interior walkthrough inside Master En-Suite Bathroom (8.5' x 5.5') on Floor 6 · Mid-Rise Residences (+74 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Glass Shower, Wall Vanity, Heated Exhaust. Smooth stabilized camera pan toward the South window showing Frosted Natural Light Window.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 6 · Mid-Rise Residences",
+    "unit": "Unit 602 · 2 BHK East Park",
+    "room": "Living & East Deck",
+    "window_dir": "East",
+    "view_title": "Morning Sun & Botanical Lawn (74 ft)",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_602_living.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_602_living.jpg --prompt \"Photorealistic architectural interior walkthrough inside Living & East Deck (19' x 11') on Floor 6 · Mid-Rise Residences (+74 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Sofa Lounge, TV Wall, Breakfast Deck. Smooth stabilized camera pan toward the East window showing Morning Sun & Botanical Lawn (74 ft).\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 6 · Mid-Rise Residences",
+    "unit": "Unit 602 · 2 BHK East Park",
+    "room": "Parallel Kitchen & Utility",
+    "window_dir": "East",
+    "view_title": "East Park Aspect",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_602_kitchen.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_602_kitchen.jpg --prompt \"Photorealistic architectural interior walkthrough inside Parallel Kitchen & Utility (12' x 8.5') on Floor 6 · Mid-Rise Residences (+74 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Double Sink, 4-Burner Hob, Washer Niche. Smooth stabilized camera pan toward the East window showing East Park Aspect.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 6 · Mid-Rise Residences",
+    "unit": "Unit 602 · 2 BHK East Park",
+    "room": "Guest Bathroom",
+    "window_dir": "North",
+    "view_title": "Duct Louver Vent",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_602_bath_guest.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_602_bath_guest.jpg --prompt \"Photorealistic architectural interior walkthrough inside Guest Bathroom (7.5' x 5') on Floor 6 · Mid-Rise Residences (+74 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Rain Shower, Concealed WC, Mirror Cabinet. Smooth stabilized camera pan toward the North window showing Duct Louver Vent.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 6 · Mid-Rise Residences",
+    "unit": "Unit 602 · 2 BHK East Park",
+    "room": "Master Suite",
+    "window_dir": "South",
+    "view_title": "City Skyline East-South (74 ft)",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_602_bed_master.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_602_bed_master.jpg --prompt \"Photorealistic architectural interior walkthrough inside Master Suite (14' x 11.5') on Floor 6 · Mid-Rise Residences (+74 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring King Bed, 900 mm Aisle, Slider Wardrobe. Smooth stabilized camera pan toward the South window showing City Skyline East-South (74 ft).\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 6 · Mid-Rise Residences",
+    "unit": "Unit 602 · 2 BHK East Park",
+    "room": "Master Bath",
+    "window_dir": "South",
+    "view_title": "Frosted Ventilation Bay",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_602_bath_master.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_602_bath_master.jpg --prompt \"Photorealistic architectural interior walkthrough inside Master Bath (8' x 5') on Floor 6 · Mid-Rise Residences (+74 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Roll-in Shower, Vanity Sink, Grab Bar Wall. Smooth stabilized camera pan toward the South window showing Frosted Ventilation Bay.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 6 · Mid-Rise Residences",
+    "unit": "Unit 602 · 2 BHK East Park",
+    "room": "Bedroom 2",
+    "window_dir": "East",
+    "view_title": "East Green Belt Canopy",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_602_bed2.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f6_f6_602_bed2.jpg --prompt \"Photorealistic architectural interior walkthrough inside Bedroom 2 (11' x 10.5') on Floor 6 · Mid-Rise Residences (+74 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Queen Bed, Bookcase, Study Window. Smooth stabilized camera pan toward the East window showing East Green Belt Canopy.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 18 · High-Rise Sky Residences",
+    "unit": "Unit 1801 · Sky 3 BHK Sea View",
+    "room": "Sky Living & Sunset Deck",
+    "window_dir": "West",
+    "view_title": "Panoramic Arabian Sea Horizon (206 ft)",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1801_living.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1801_living.jpg --prompt \"Photorealistic architectural interior walkthrough inside Sky Living & Sunset Deck (22' x 13') on Floor 18 · High-Rise Sky Residences (+206 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Sectional Sofa, Dining for 6, Sunset Glass Deck. Smooth stabilized camera pan toward the West window showing Panoramic Arabian Sea Horizon (206 ft).\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 18 · High-Rise Sky Residences",
+    "unit": "Unit 1801 · Sky 3 BHK Sea View",
+    "room": "Island Modular Kitchen",
+    "window_dir": "North",
+    "view_title": "Bandra-Worli Sea Link & Skyline (206 ft)",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1801_kitchen.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1801_kitchen.jpg --prompt \"Photorealistic architectural interior walkthrough inside Island Modular Kitchen (13.5' x 9.5') on Floor 18 · High-Rise Sky Residences (+206 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Breakfast Island, Built-in Oven, Dishwasher Slot. Smooth stabilized camera pan toward the North window showing Bandra-Worli Sea Link & Skyline (206 ft).\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 18 · High-Rise Sky Residences",
+    "unit": "Unit 1801 · Sky 3 BHK Sea View",
+    "room": "Accessible Powder & Shower",
+    "window_dir": "North",
+    "view_title": "Acoustic Louver Vent",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1801_bath_common.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1801_bath_common.jpg --prompt \"Photorealistic architectural interior walkthrough inside Accessible Powder & Shower (8' x 5.5') on Floor 18 · High-Rise Sky Residences (+206 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring 900 mm Door, Zero-Curb Wet Zone, Grab Bars. Smooth stabilized camera pan toward the North window showing Acoustic Louver Vent.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 18 · High-Rise Sky Residences",
+    "unit": "Unit 1801 · Sky 3 BHK Sea View",
+    "room": "Guest Sky Bedroom",
+    "window_dir": "East",
+    "view_title": "Eastern Harbour & City Towers (206 ft)",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1801_bed2.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1801_bed2.jpg --prompt \"Photorealistic architectural interior walkthrough inside Guest Sky Bedroom (12' x 11') on Floor 18 · High-Rise Sky Residences (+206 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Queen Bed, Window Desk, Full Wardrobe. Smooth stabilized camera pan toward the East window showing Eastern Harbour & City Towers (206 ft).\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 18 · High-Rise Sky Residences",
+    "unit": "Unit 1801 · Sky 3 BHK Sea View",
+    "room": "Master Sea-Facing Suite",
+    "window_dir": "West",
+    "view_title": "Direct Ocean & Coastal Sunset (206 ft)",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1801_master_bed.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1801_master_bed.jpg --prompt \"Photorealistic architectural interior walkthrough inside Master Sea-Facing Suite (16' x 12.5') on Floor 18 · High-Rise Sky Residences (+206 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring King Bed, Corner Glazing, Dressing Alcove. Smooth stabilized camera pan toward the West window showing Direct Ocean & Coastal Sunset (206 ft).\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 18 · High-Rise Sky Residences",
+    "unit": "Unit 1801 · Sky 3 BHK Sea View",
+    "room": "Master Sea-View Bath",
+    "window_dir": "South",
+    "view_title": "South High-Rise Skyline (206 ft)",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1801_master_bath.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1801_master_bath.jpg --prompt \"Photorealistic architectural interior walkthrough inside Master Sea-View Bath (9' x 6') on Floor 18 · High-Rise Sky Residences (+206 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Twin Basin, Frameless Shower, Privacy Glazing. Smooth stabilized camera pan toward the South window showing South High-Rise Skyline (206 ft).\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 18 · High-Rise Sky Residences",
+    "unit": "Unit 1802 · Sky 2 BHK Sunrise",
+    "room": "East Sky Living Room",
+    "window_dir": "East",
+    "view_title": "Unobstructed Eastern City & Harbour (206 ft)",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1802_living.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1802_living.jpg --prompt \"Photorealistic architectural interior walkthrough inside East Sky Living Room (20' x 11.5') on Floor 18 · High-Rise Sky Residences (+206 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Sofa Set, Dining Table, Sky Balcony. Smooth stabilized camera pan toward the East window showing Unobstructed Eastern City & Harbour (206 ft).\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 18 · High-Rise Sky Residences",
+    "unit": "Unit 1802 · Sky 2 BHK Sunrise",
+    "room": "Modular Kitchen + Utility",
+    "window_dir": "East",
+    "view_title": "Eastern Harbour Vista",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1802_kitchen.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1802_kitchen.jpg --prompt \"Photorealistic architectural interior walkthrough inside Modular Kitchen + Utility (12.5' x 8.5') on Floor 18 · High-Rise Sky Residences (+206 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Pantry Pullout, Hob & Chimney, Utility Sink. Smooth stabilized camera pan toward the East window showing Eastern Harbour Vista.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 18 · High-Rise Sky Residences",
+    "unit": "Unit 1802 · Sky 2 BHK Sunrise",
+    "room": "Common Bathroom",
+    "window_dir": "North",
+    "view_title": "Fresh Air Shaft",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1802_bath_guest.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1802_bath_guest.jpg --prompt \"Photorealistic architectural interior walkthrough inside Common Bathroom (7.5' x 5') on Floor 18 · High-Rise Sky Residences (+206 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Rain Shower, Storage Vanity, Exhaust. Smooth stabilized camera pan toward the North window showing Fresh Air Shaft.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 18 · High-Rise Sky Residences",
+    "unit": "Unit 1802 · Sky 2 BHK Sunrise",
+    "room": "Master Sky Bedroom",
+    "window_dir": "South",
+    "view_title": "South Mumbai High Skyline (206 ft)",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1802_bed_master.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1802_bed_master.jpg --prompt \"Photorealistic architectural interior walkthrough inside Master Sky Bedroom (14.5' x 11.5') on Floor 18 · High-Rise Sky Residences (+206 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring King Bed, Wardrobe, Acoustic Glass. Smooth stabilized camera pan toward the South window showing South Mumbai High Skyline (206 ft).\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 18 · High-Rise Sky Residences",
+    "unit": "Unit 1802 · Sky 2 BHK Sunrise",
+    "room": "Master Accessible Bath",
+    "window_dir": "South",
+    "view_title": "South Sky Strip",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1802_bath_master.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1802_bath_master.jpg --prompt \"Photorealistic architectural interior walkthrough inside Master Accessible Bath (8' x 5') on Floor 18 · High-Rise Sky Residences (+206 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Curbless Drain, 900 mm Access, Grab Bar Prep. Smooth stabilized camera pan toward the South window showing South Sky Strip.\""
+  },
+  {
+    "property_id": "aravalli-heights-mumbai",
+    "floor": "Floor 18 · High-Rise Sky Residences",
+    "unit": "Unit 1802 · Sky 2 BHK Sunrise",
+    "room": "Bedroom 2 / Home Office",
+    "window_dir": "East",
+    "view_title": "Harbour Sunrise Horizon (206 ft)",
+    "expected_input_photo": "./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1802_bed2.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/aravalli-heights-mumbai/aravalli_heights_mumbai_f18_f18_1802_bed2.jpg --prompt \"Photorealistic architectural interior walkthrough inside Bedroom 2 / Home Office (11.5' x 10.5') on Floor 18 · High-Rise Sky Residences (+206 ft) of Aravalli Crest Residences (Sample Demo) in Worli, Mumbai, featuring Double Bed, Fiber Desk, Tall Window. Smooth stabilized camera pan toward the East window showing Harbour Sunrise Horizon (206 ft).\""
+  },
+  {
+    "property_id": "indiranagar-courtyard-blr",
+    "floor": "Floor 1 · Rain Garden Residences",
+    "unit": "Residence 101 · 3 BHK Courtyard",
+    "room": "Double-Aspect Living & Verandah",
+    "window_dir": "North",
+    "view_title": "Rain-Tree Bioswale Courtyard",
+    "expected_input_photo": "./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f1_b_101_living.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f1_b_101_living.jpg --prompt \"Photorealistic architectural interior walkthrough inside Double-Aspect Living & Verandah (24' x 14') on Floor 1 · Rain Garden Residences (+14 ft) of Nandi Courtyard Commons (Sample Demo) in Indiranagar, Bengaluru, featuring 8 ft Verandah, 6-Seat Dining, Step-Free Slider. Smooth stabilized camera pan toward the North window showing Rain-Tree Bioswale Courtyard.\""
+  },
+  {
+    "property_id": "indiranagar-courtyard-blr",
+    "floor": "Floor 1 · Rain Garden Residences",
+    "unit": "Residence 101 · 3 BHK Courtyard",
+    "room": "Open Kitchen + Spice Wet Room",
+    "window_dir": "East",
+    "view_title": "Bamboo Screen Setback",
+    "expected_input_photo": "./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f1_b_101_kitchen.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f1_b_101_kitchen.jpg --prompt \"Photorealistic architectural interior walkthrough inside Open Kitchen + Spice Wet Room (14' x 10') on Floor 1 · Rain Garden Residences (+14 ft) of Nandi Courtyard Commons (Sample Demo) in Indiranagar, Bengaluru, featuring Accessible Prep Counter, Wet Spice Kitchen, Dishwasher. Smooth stabilized camera pan toward the East window showing Bamboo Screen Setback.\""
+  },
+  {
+    "property_id": "indiranagar-courtyard-blr",
+    "floor": "Floor 1 · Rain Garden Residences",
+    "unit": "Residence 101 · 3 BHK Courtyard",
+    "room": "Accessible Master Bath",
+    "window_dir": "South",
+    "view_title": "Private Planter Court",
+    "expected_input_photo": "./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f1_b_101_bath1.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f1_b_101_bath1.jpg --prompt \"Photorealistic architectural interior walkthrough inside Accessible Master Bath (9' x 7') on Floor 1 · Rain Garden Residences (+14 ft) of Nandi Courtyard Commons (Sample Demo) in Indiranagar, Bengaluru, featuring 1500 mm Turn Radius, Fold Shower Seat, Grab Rails. Smooth stabilized camera pan toward the South window showing Private Planter Court.\""
+  },
+  {
+    "property_id": "indiranagar-courtyard-blr",
+    "floor": "Floor 1 · Rain Garden Residences",
+    "unit": "Residence 101 · 3 BHK Courtyard",
+    "room": "Master Garden Suite",
+    "window_dir": "South",
+    "view_title": "Jasmine Planter Buffer",
+    "expected_input_photo": "./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f1_b_101_bed1.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f1_b_101_bed1.jpg --prompt \"Photorealistic architectural interior walkthrough inside Master Garden Suite (16' x 12.5') on Floor 1 · Rain Garden Residences (+14 ft) of Nandi Courtyard Commons (Sample Demo) in Indiranagar, Bengaluru, featuring King Bed, Louvers, Walk-in Closet. Smooth stabilized camera pan toward the South window showing Jasmine Planter Buffer.\""
+  },
+  {
+    "property_id": "indiranagar-courtyard-blr",
+    "floor": "Floor 1 · Rain Garden Residences",
+    "unit": "Residence 101 · 3 BHK Courtyard",
+    "room": "Bedroom 2",
+    "window_dir": "East",
+    "view_title": "Indiranagar Avenue Canopy",
+    "expected_input_photo": "./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f1_b_101_bed2.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f1_b_101_bed2.jpg --prompt \"Photorealistic architectural interior walkthrough inside Bedroom 2 (12' x 12') on Floor 1 · Rain Garden Residences (+14 ft) of Nandi Courtyard Commons (Sample Demo) in Indiranagar, Bengaluru, featuring Queen Bed, Study Corner, Wardrobe. Smooth stabilized camera pan toward the East window showing Indiranagar Avenue Canopy.\""
+  },
+  {
+    "property_id": "indiranagar-courtyard-blr",
+    "floor": "Floor 1 · Rain Garden Residences",
+    "unit": "Residence 101 · 3 BHK Courtyard",
+    "room": "Suite 2 Bath + Bedroom 3 Entry",
+    "window_dir": "West",
+    "view_title": "Jaali Courtyard Glow",
+    "expected_input_photo": "./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f1_b_101_bath2.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f1_b_101_bath2.jpg --prompt \"Photorealistic architectural interior walkthrough inside Suite 2 Bath + Bedroom 3 Entry (8.5' x 6') on Floor 1 · Rain Garden Residences (+14 ft) of Nandi Courtyard Commons (Sample Demo) in Indiranagar, Bengaluru, featuring Skylight Vent, Wall WC, Glass Shower. Smooth stabilized camera pan toward the West window showing Jaali Courtyard Glow.\""
+  },
+  {
+    "property_id": "indiranagar-courtyard-blr",
+    "floor": "Floor 5 · Canopy Top Duplex",
+    "unit": "Penthouse 501 · 3 BHK Sky Canopy",
+    "room": "Canopy Great Room",
+    "window_dir": "North",
+    "view_title": "Indiranagar Green Canopy Horizon (62 ft)",
+    "expected_input_photo": "./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f5_b_501_living.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f5_b_501_living.jpg --prompt \"Photorealistic architectural interior walkthrough inside Canopy Great Room (25' x 14') on Floor 5 · Canopy Top Duplex (+62 ft) of Nandi Courtyard Commons (Sample Demo) in Indiranagar, Bengaluru, featuring 12 ft Ceiling, Sun Deck, Dining Area. Smooth stabilized camera pan toward the North window showing Indiranagar Green Canopy Horizon (62 ft).\""
+  },
+  {
+    "property_id": "indiranagar-courtyard-blr",
+    "floor": "Floor 5 · Canopy Top Duplex",
+    "unit": "Penthouse 501 · 3 BHK Sky Canopy",
+    "room": "Chef Modular Kitchen",
+    "window_dir": "East",
+    "view_title": "Morning Canopy Horizon (62 ft)",
+    "expected_input_photo": "./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f5_b_501_kitchen.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f5_b_501_kitchen.jpg --prompt \"Photorealistic architectural interior walkthrough inside Chef Modular Kitchen (14' x 10.5') on Floor 5 · Canopy Top Duplex (+62 ft) of Nandi Courtyard Commons (Sample Demo) in Indiranagar, Bengaluru, featuring Chef Island, Dual Stove, Utility Deck. Smooth stabilized camera pan toward the East window showing Morning Canopy Horizon (62 ft).\""
+  },
+  {
+    "property_id": "indiranagar-courtyard-blr",
+    "floor": "Floor 5 · Canopy Top Duplex",
+    "unit": "Penthouse 501 · 3 BHK Sky Canopy",
+    "room": "Master Spa Bathroom",
+    "window_dir": "South",
+    "view_title": "Skylit Louver Court",
+    "expected_input_photo": "./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f5_b_501_bath1.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f5_b_501_bath1.jpg --prompt \"Photorealistic architectural interior walkthrough inside Master Spa Bathroom (9.5' x 7') on Floor 5 · Canopy Top Duplex (+62 ft) of Nandi Courtyard Commons (Sample Demo) in Indiranagar, Bengaluru, featuring Skylight, Roll-in Shower, Twin Vanity. Smooth stabilized camera pan toward the South window showing Skylit Louver Court.\""
+  },
+  {
+    "property_id": "indiranagar-courtyard-blr",
+    "floor": "Floor 5 · Canopy Top Duplex",
+    "unit": "Penthouse 501 · 3 BHK Sky Canopy",
+    "room": "Master Canopy Suite",
+    "window_dir": "West",
+    "view_title": "Ulsoor Lake Direction Sunset Glow (62 ft)",
+    "expected_input_photo": "./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f5_b_501_bed1.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f5_b_501_bed1.jpg --prompt \"Photorealistic architectural interior walkthrough inside Master Canopy Suite (16.5' x 12.5') on Floor 5 · Canopy Top Duplex (+62 ft) of Nandi Courtyard Commons (Sample Demo) in Indiranagar, Bengaluru, featuring King Bed, Walk-in, Sunset Louvers. Smooth stabilized camera pan toward the West window showing Ulsoor Lake Direction Sunset Glow (62 ft).\""
+  },
+  {
+    "property_id": "indiranagar-courtyard-blr",
+    "floor": "Floor 5 · Canopy Top Duplex",
+    "unit": "Penthouse 501 · 3 BHK Sky Canopy",
+    "room": "Guest Studio Bedroom",
+    "window_dir": "East",
+    "view_title": "Bengaluru East Skyline (62 ft)",
+    "expected_input_photo": "./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f5_b_501_bed2.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f5_b_501_bed2.jpg --prompt \"Photorealistic architectural interior walkthrough inside Guest Studio Bedroom (12' x 12') on Floor 5 · Canopy Top Duplex (+62 ft) of Nandi Courtyard Commons (Sample Demo) in Indiranagar, Bengaluru, featuring Queen Bed, Acoustic Desk, Wardrobe. Smooth stabilized camera pan toward the East window showing Bengaluru East Skyline (62 ft).\""
+  },
+  {
+    "property_id": "indiranagar-courtyard-blr",
+    "floor": "Floor 5 · Canopy Top Duplex",
+    "unit": "Penthouse 501 · 3 BHK Sky Canopy",
+    "room": "Bedroom 2 Bath",
+    "window_dir": "South",
+    "view_title": "Shaded Vent Shaft",
+    "expected_input_photo": "./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f5_b_501_bath2.jpg",
+    "cloud_command": "python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B --offload_model True --convert_model_dtype --t5_cpu --image ./site_photos/indiranagar-courtyard-blr/indiranagar_courtyard_blr_b_f5_b_501_bath2.jpg --prompt \"Photorealistic architectural interior walkthrough inside Bedroom 2 Bath (8.5' x 6') on Floor 5 · Canopy Top Duplex (+62 ft) of Nandi Courtyard Commons (Sample Demo) in Indiranagar, Bengaluru, featuring Zero-Step Shower, Grab Bars, Wall WC. Smooth stabilized camera pan toward the South window showing Shaded Vent Shaft.\""
+  }
+]
