@@ -1,131 +1,233 @@
-"""Run from the project root while serve.py is running. No external sites or accounts."""
+"""Exercise desktop, touch and imported-property flows against a running tour."""
+import json
+import sys
 from pathlib import Path
-import json, os, sys
-from playwright.sync_api import sync_playwright
-sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'.agents/scripts'))
-try:
-    from check_touch_targets import assert_touch_centers
-except ImportError:
-    def assert_touch_centers(page, selector):
-        for btn in page.locator(selector).all():
-            btn.click(trial=True)
-root='http://127.0.0.1:8789/'
-errors=[]
-def open_tour(page,path=''):
-    page.set_default_timeout(6000)
-    page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto(root+path)
-    page.locator('nav button').first.wait_for()
-def click(action):
-    p.locator('[data-do="'+action+'"]').last.click()
-def shot(name):
-    p.wait_for_timeout(250)
-    p.screenshot(path=os.path.join(os.environ.get('TEMP','.'),name+'.png'))
-with sync_playwright() as pw:
-    browser=pw.chromium.launch(args=['--disable-webgl'])
-    p=browser.new_page(viewport={'width':1366,'height':768})
-    open_tour(p)
-    p.wait_for_selector('video.ready')
-    assert p.locator('#intro').text_content()=='Skip intro'
-    click('intro')
-    assert p.locator('#intro').text_content()=='Replay intro'
-    click('intro')
-    click('hit:west:4')
-    assert 'floor=4' in p.url
-    p.mouse.move(840,380)
-    p.mouse.wheel(0,-100)
-    p.wait_for_url('**floor=5&**')
-    p.wait_for_timeout(210)
-    p.mouse.wheel(0,-100)
-    p.wait_for_url('**floor=6&**')
-    click('floor:9')
-    p.mouse.wheel(0,100)
-    p.wait_for_url('**floor=8&**')
-    p.keyboard.press('ArrowDown')
-    assert p.locator('.rail .on').text_content()=='07'
-    assert p.locator('.model .chosen').inner_text()=='07'
-    assert '701' in p.locator('.row').first.inner_text()
-    click('side:north')
-    assert len(p.locator('.row').all())==2 and '701' in p.locator('.row').first.inner_text()
-    click('unit:701')
-    click('room:living')
-    click('view')
-    assert 'west.webp' in p.locator('.mainPhoto').get_attribute('src')
-    link=p.url
-    p.go_back()
-    assert 'mode=unit' in p.url
-    p.go_forward()
-    assert p.url==link
-    p.reload()
-    p.locator('[data-do=return]').wait_for()
-    assert p.locator('.roomPlan .selected').inner_text()=='Living'
-    click('return')
-    click('room:balcony')
-    click('view')
-    click('back')
-    assert 'mode=floor' in p.url and 'side=north' in p.url
-    click('nav:amenities')
-    p.locator('.hot[data-do="spot:roof"]').click()
-    assert 'Roof terrace' in p.locator('.place').inner_text()
-    shot('amenities')
-    click('nav:neighborhood')
-    p.locator('.hot[data-do="spot:park"]').click()
-    assert '303 m' in p.locator('.place').inner_text()
-    shot('district')
-    print('PASS intro, hit areas, steps, reversal, corner, room, opening, history, places',flush=True)
-    click('nav:flats')
-    for key,val in [('level','7'),('orient','east'),('beds','3')]:
-        p.locator('[data-key='+key+']').select_option(val)
-    assert p.locator('.row').count()==1
-    click('unit:702')
-    click('room:third')
-    click('view')
-    assert 'north.webp' in p.locator('.mainPhoto').get_attribute('src')
-    click('back')
-    assert p.locator('.row').count()==1
-    click('list')
-    data=json.loads(Path('data/aravalli.json').read_text(encoding='utf-8-sig'))
-    wanted=[u['id'] for f in data['floors'] for u in f['units']]
-    assert p.locator('.row').count()==len(wanted)
-    visited=p.evaluate("""keys=>keys.map(key=>{
-        document.querySelector('.row[data-do="unit:'+key+'"]').click()
-        const heading=document.querySelector('h2').textContent
-        document.querySelector('[data-do=back]').click()
-        return heading
-    })""",wanted)
-    assert visited==['Flat '+k for k in wanted], visited
-    print('PASS filters, reachable units',len(wanted),flush=True)
-    open_tour(p,'?property=nandi#mode=unit&flat=N204&room=second')
-    assert 'N204' in p.locator('h2').inner_text()
-    p.close()
-    p=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce')
-    open_tour(p)
-    assert not p.locator('#intro').is_visible()
-    p.locator('[data-do=explore]').tap()
-    assert_touch_centers(p,'.rail button')
-    p.locator('.rail [data-do="floor:3"]').tap()
-    p.locator('[data-do="side:south"]').tap()
-    shot('touchfloor')
-    p.locator('.plate [data-do="unit:304"]').tap()
-    p.locator('[data-do="room:balcony"]').tap()
-    p.locator('[data-do=view]').tap()
-    assert 'east.webp' in p.locator('.mainPhoto').get_attribute('src')
-    p.locator('[data-do="nav:building"]').tap()
-    p.locator('[data-do="nav:amenities"]').tap()
-    shot('touchamenity')
-    p.close()
-    print('PASS second property, reduced motion and mobile touch',flush=True)
-    p=browser.new_page()
-    p.route('**/media/living.webp',lambda route:route.abort())
-    cdp=p.context.new_cdp_session(p)
-    cdp.send('Network.enable')
-    cdp.send('Network.emulateNetworkConditions',{'offline':False,'latency':180,'downloadThroughput':140000,'uploadThroughput':50000,'connectionType':'cellular3g'})
-    open_tour(p,'#mode=unit&flat=202&room=living')
-    p.locator('.missing').wait_for()
-    assert p.locator('h2').inner_text()=='Flat 202'
-    click('room:kitchen')
-    p.wait_for_function("document.querySelector('.mainPhoto')?.naturalWidth>0")
-    assert not errors,errors
-    print('PASS missing photo, constrained network, no WebGL or JS exceptions',flush=True)
-    browser.close()
+from urllib.parse import parse_qs, urlsplit
 
+from playwright.sync_api import sync_playwright
+
+
+APP = Path(__file__).resolve().parents[1]
+ROOT = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8789/').rstrip('/') + '/'
+
+
+def action(page, name, parent=''):
+    return page.locator(f'{parent} [data-do="{name}"]:visible')
+
+
+def state(page, **expected):
+    actual = parse_qs(urlsplit(page.url).fragment)
+    for key, value in expected.items():
+        assert actual.get(key) == [value], (page.url, key, value)
+
+
+def ready(page, stop):
+    page.locator(f'#scene[data-location="{stop}"] canvas.viewport').wait_for()
+
+
+def open_tour(browser, errors, path='', **options):
+    page = browser.new_page(**options)
+    page.set_default_timeout(15000)
+    page.on('pageerror', lambda exc: errors.append(str(exc)))
+    page.goto(ROOT + path)
+    page.locator('nav button').first.wait_for()
+    return page
+
+
+def test_desktop(browser, errors):
+    page = open_tour(browser, errors, viewport={'width': 1366, 'height': 768})
+    page.locator('video.ready').wait_for()
+    assert page.locator('#intro').text_content() == 'Skip intro'
+    action(page, 'intro').click()
+    assert page.locator('#intro').text_content() == 'Replay intro'
+    action(page, 'intro').click()
+    action(page, 'explore').click()
+    assert not page.locator('video').count()
+    page.mouse.move(840, 380)
+    page.mouse.wheel(0, -100)
+    page.wait_for_url('**floor=6&**')
+    action(page, 'floor:9').click()
+    page.mouse.wheel(0, 100)
+    page.wait_for_url('**floor=8&**')
+    page.keyboard.press('ArrowDown')
+    assert page.locator('.rail .on').text_content() == '07'
+    assert page.locator('.floorHud h1').inner_text() == 'Floor 07'
+    assert action(page, 'hit:west:7', '.targets').first.is_visible()
+
+    action(page, 'drawer:floor').click()
+    action(page, 'side:north', 'aside').click()
+    assert page.locator('.row').count() == 2
+    action(page, 'unit:701', '.plate').click()
+    ready(page, 'entry')
+    action(page, 'room:living', '.stops').click()
+    action(page, 'view', '.walkActions').click()
+    ready(page, 'living-view')
+    assert page.locator('.hudBottom h1').inner_text() == 'West view'
+    link = page.url
+    page.go_back()
+    state(page, mode='unit', room='living')
+    page.go_forward()
+    assert page.url == link
+    page.reload()
+    ready(page, 'living-view')
+    action(page, 'drawer:info', '.hudTop').click()
+    assert page.locator('.roomPlan .selected').inner_text() == 'Living'
+    action(page, 'drawer:info', 'aside').click()
+    action(page, 'return').click()
+    action(page, 'room:balcony', '.stops').click()
+    action(page, 'view', '.walkActions').click()
+    ready(page, 'balcony-view')
+    action(page, 'back', '.hudTop').click()
+    state(page, mode='floor', side='north', floor='7')
+    print('PASS intro, tower steps, corner plan, openings, history and reload', flush=True)
+
+    action(page, 'nav:amenities').click()
+    ready(page, 'lobby')
+    action(page, 'spot:roof', '.stops').click()
+    ready(page, 'roof')
+    action(page, 'drawer:info', '.hudTop').click()
+    assert 'Roof terrace' in page.locator('.place').inner_text()
+    action(page, 'nav:neighborhood').click()
+    ready(page, 'promenade')
+    assert page.locator('.map').count() == 0
+    action(page, 'spot:park', '.stops').click()
+    ready(page, 'park')
+    action(page, 'drawer:info', '.hudTop').click()
+    assert '303 m' in page.locator('.place').inner_text()
+    action(page, 'spot:market', '.map').click()
+    ready(page, 'market')
+    assert page.locator('.map').count() == 0
+    print('PASS shared spaces, street views and optional map', flush=True)
+
+    action(page, 'nav:flats').click()
+    for key, value in [('level', '7'), ('orient', 'east'), ('beds', '3')]:
+        page.locator(f'[data-key="{key}"]').select_option(value)
+    assert page.locator('.row').count() == 1
+    action(page, 'unit:702').click()
+    action(page, 'room:third', '.stops').click()
+    action(page, 'view', '.walkActions').click()
+    ready(page, 'third-view')
+    assert page.locator('.hudBottom h1').inner_text() == 'North view'
+    action(page, 'back', '.hudTop').click()
+    assert page.locator('.row').count() == 1
+    action(page, 'list').click()
+    data = json.loads((APP / 'data/aravalli.json').read_text(encoding='utf-8-sig'))
+    wanted = [unit['id'] for floor in data['floors'] for unit in floor['units']]
+    assert page.locator('.row').count() == len(wanted)
+    # Dispatch the list links synchronously. Geometry and camera paths are covered
+    # separately, so this does not need to allocate 36 graphics contexts.
+    visited = page.evaluate("""ids => ids.map(id => {
+        document.querySelector('.row[data-do="unit:' + id + '"]').click()
+        const status = document.querySelector('#status').textContent
+        document.querySelector('.hudTop [data-do=back]').click()
+        return status
+    })""", wanted)
+    assert visited == ['Flat ' + key + ', Entry hall unit' for key in wanted], visited
+    page.close()
+    print('PASS filters and all', len(visited), 'flat links', flush=True)
+
+
+def test_mobile(browser, errors):
+    page = open_tour(
+        browser, errors, viewport={'width': 390, 'height': 844},
+        is_mobile=True, has_touch=True, reduced_motion='reduce',
+    )
+    assert not page.locator('#intro').is_visible()
+    action(page, 'explore').tap()
+    blocked = page.locator('.rail button').evaluate_all("""items => items.filter(button => {
+        const b = button.getBoundingClientRect()
+        return !button.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))
+    }).map(button => button.dataset.do)""")
+    assert not blocked, blocked
+    action(page, 'floor:3', '.rail').tap()
+    action(page, 'compass').tap()
+    action(page, 'side:south', '#popover').tap()
+    action(page, 'drawer:floor').tap()
+    action(page, 'unit:304', '.plate').tap()
+    ready(page, 'entry')
+    action(page, 'room:balcony', '.stops').tap()
+    action(page, 'view', '.walkActions').tap()
+    ready(page, 'balcony-view')
+    assert page.locator('.hudBottom h1').inner_text() == 'East view'
+    action(page, 'nav:building').tap()
+    action(page, 'nav:amenities').tap()
+    ready(page, 'lobby')
+    page.goto(ROOT + '?property=nandi#mode=unit&flat=N204&room=second')
+    ready(page, 'second')
+    assert 'N204' in page.locator('.hudBottom .kicker').inner_text()
+    page.close()
+    print('PASS touch targets, reduced motion, balcony and second property', flush=True)
+
+
+def test_missing_photo(browser, errors):
+    # A generic imported property without the bundled apartment geometry
+    # supports photo-only rooms. Losing a photo must leave navigation intact.
+    page = browser.new_page()
+    page.set_default_timeout(18000)
+    page.on('pageerror', lambda exc: errors.append(str(exc)))
+    data = json.loads((APP / 'data/aravalli.json').read_text(encoding='utf-8-sig'))
+    data.pop('walkModel', None)
+    page.route('**/data/aravalli.json*', lambda route: route.fulfill(json=data))
+    page.route('**/media/living.webp*', lambda route: route.abort())
+    cdp = page.context.new_cdp_session(page)
+    cdp.send('Network.enable')
+    cdp.send('Network.emulateNetworkConditions', {
+        'offline': False, 'latency': 180, 'downloadThroughput': 140000,
+        'uploadThroughput': 50000, 'connectionType': 'cellular3g',
+    })
+    page.goto(ROOT + '#mode=unit&flat=202&room=living')
+    page.locator('.missing').wait_for()
+    assert page.locator('h2').inner_text() == 'Flat 202'
+    action(page, 'room:kitchen').click()
+    page.wait_for_function("document.querySelector('.mainPhoto')?.naturalWidth>0")
+    page.close()
+    print('PASS imported property, missing photo and constrained network', flush=True)
+
+
+def test_preview(browser, errors):
+    page = open_tour(
+        browser, errors, '#mode=unit&flat=201&room=living', reduced_motion='reduce',
+    )
+
+    def loaded(name):
+        page.wait_for_function("""name => {
+            const img = document.querySelector('.stillView img')
+            return img?.src.endsWith('/' + name + '.webp') && img.complete && img.naturalWidth > 0
+        }""", arg=name)
+
+    loaded('living')
+    action(page, 'view', '.walkActions').click()
+    loaded('west')
+    action(page, 'nav:amenities').click()
+    loaded('lobby')
+    action(page, 'spot:garden', '.stops').click()
+    loaded('garden')
+    action(page, 'nav:neighborhood').click()
+    loaded('promenade')
+    assert page.locator('.map').count() == 0
+    photo = page.locator('.stillView img')
+    initial = photo.evaluate('img => img.style.transform')
+    page.mouse.move(520, 300)
+    page.mouse.down()
+    page.mouse.move(710, 300, steps=3)
+    page.mouse.up()
+    assert photo.evaluate('img => img.style.transform') != initial
+    action(page, 'spot:park', '.stops').click()
+    loaded('park')
+    page.close()
+    print('PASS no-WebGL room, outlook, amenities, street and drag controls', flush=True)
+
+
+if __name__ == '__main__':
+    errors = []
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(args=['--enable-unsafe-swiftshader'])
+        test_desktop(browser, errors)
+        test_mobile(browser, errors)
+        browser.close()
+        fallback = playwright.chromium.launch(args=['--disable-webgl'])
+        test_preview(fallback, errors)
+        test_missing_photo(fallback, errors)
+        fallback.close()
+    assert not errors, errors
+    print('PASS no uncaught browser exceptions')

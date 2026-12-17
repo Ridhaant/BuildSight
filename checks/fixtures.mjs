@@ -55,7 +55,7 @@ const landmarks = [
   ],
   [
     'metro',
-    'Crest station',
+    'Metro entrance',
     'Transit',
     240,
     -340,
@@ -93,7 +93,7 @@ const landmarks = [
     -255,
     'A local outpatient center on the north side of the square.',
   ],
-].map(([id, name, kind, x, y, info]) => ({ id, name, kind, x, y, info }))
+].map(([id, name, kind, x, y, info]) => ({ id, name, kind, x, y, info, media: id }))
 const cameras = {
   aerial: {
     media: 'aerial',
@@ -283,6 +283,7 @@ const p = {
   name: 'Aravalli Crest',
   city: 'Worli, Mumbai',
   demo: true,
+  walkModel: 'crest',
   orientation: 'North up',
   access: 'Level lift access and a 1 m entrance door.',
   areaDefinition: 'Internal floor area excluding balcony and walls',

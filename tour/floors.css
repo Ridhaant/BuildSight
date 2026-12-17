@@ -1,218 +1,422 @@
-/* Each floor travels independently. Only the current level occupies the expanded slot. */
-[data-mode='floor'] #stage {
-  overflow: hidden;
-  touch-action: none;
-}
-[data-mode='floor'] #scene {
-  overflow: hidden;
-  mask-image: linear-gradient(transparent, #000 17%, #000 85%, transparent);
-}
-.model {
-  position: absolute;
-  width: 0;
-  height: 0;
-  transition:
-    left 0.46s,
-    top 0.46s;
-}
-.slab {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  overflow: hidden;
-  transform-origin: center;
-  transition:
-    width 0.52s cubic-bezier(0.2, 0.72, 0.22, 1),
-    height 0.52s cubic-bezier(0.2, 0.72, 0.22, 1),
-    transform 0.52s cubic-bezier(0.2, 0.72, 0.22, 1),
-    filter 0.4s,
-    opacity 0.4s,
-    box-shadow 0.4s;
-  filter: brightness(0.64) saturate(0.8);
-  box-shadow: 0 1px 0 #181309;
-  background: #45362a;
-}
-.slab canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
-.slab:not(.chosen):is(:hover, :focus-visible) {
-  filter: brightness(1);
-}
-.slab.chosen {
-  filter: none;
-  cursor: zoom-in;
-  box-shadow:
-    0 12px 30px #17120cbc,
-    0 0 0 2px #ffe9bc,
-    0 -4px 15px #41281175;
-}
-.slab span {
-  position: absolute;
-  top: 50%;
-  left: 9px;
-  transform: translateY(-50%);
-  padding: 4px 8px;
-  line-height: 1.2;
-  font-size: 14px;
-  background: #17140eba;
-  color: white;
-  border-radius: 8px;
-  opacity: 0;
-}
-.slab.chosen span,
-.slab:is(:hover, :focus-visible) span {
-  opacity: 1;
-}
-.slab.chosen span {
-  background: #fff7e7;
-  color: #2e271b;
-  font-size: 18px;
-  font-weight: 600;
-}
-.floor-action,
-.doors {
-  position: absolute;
-  left: 0;
-  transform: translateX(-50%);
-  display: flex;
-  z-index: 5;
-}
-.floor-action {
-  top: calc(var(--active-height) / 2 + 14px);
-  white-space: nowrap;
-}
-.floor-action button,
-.door {
-  border-radius: 40px;
-  font-size: 13px;
-  padding: 11px 17px;
-  box-shadow: 0 4px 16px #10111244;
-}
-.floor-action button {
-  background: #1b1b19d9;
-  font-weight: 500;
-}
-.floor-action button:hover {
-  background: #12120d;
-}
-.doors {
-  width: var(--active-width);
-  justify-content: space-around;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-.door {
-  pointer-events: auto;
-  background: #fffbf1;
-  color: #292316;
-  font-weight: 650;
-  animation: enterDoor 0.5s ease both;
-}
-.door:hover {
-  background: #f4cb92;
-}
-@keyframes enterDoor {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  45% {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.inspect {
-  width: 100%;
-  height: 40px;
-  font-weight: 550;
-  border-radius: 40px;
-  background: #343a31;
-  color: white;
-  font-size: 14px;
-  margin-top: 12px;
-}
-aside .inspect:hover {
-  background: #525a4d;
-}
-.inspecting .slab:not(.chosen) {
-  opacity: 0.15;
-  pointer-events: none;
-  filter: blur(3px);
-}
-.inspecting .slab.chosen {
-  cursor: zoom-out;
-}
-.inspecting .zoom {
+/* Exterior view and immersive tour controls */
+#app[data-mode='floor']:before,
+#app.walking:before {
   display: none;
 }
-.inspecting .rail {
-  top: unset;
-  right: auto;
-  left: calc(var(--edge) + var(--panel) + 15px + (100% - var(--edge) - var(--panel) - 15px) / 2);
-  bottom: 9%;
-  width: auto;
-  flex-direction: row;
-  transform: translateX(-50%);
+#app[data-mode='floor'] #stage,
+#app.walking #stage {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #24241d;
+  touch-action: none;
 }
-.inspecting .rail button {
-  width: clamp(29px, 3.4vw, 48px);
-  height: clamp(29px, 3.4vw, 48px);
+#app[data-mode='floor'] #scene {
+  width: 1672px;
+  height: 941px;
+  transition: transform 0.7s cubic-bezier(0.19, 0.76, 0.21, 1);
+}
+#app[data-mode='floor'] #shade,
+#app.walking #shade {
+  background: linear-gradient(#0a10186b, transparent 23%, transparent 57%, #0a0e11b8);
+}
+#app[data-mode='floor'] .zoom {
+  top: 19%;
+  left: var(--edge);
+  right: auto;
+}
+#app[data-mode='floor'] #caption,
+#app.walking #caption {
+  top: auto;
+  right: var(--edge);
+  bottom: 1.7%;
+  font-size: 10px;
+}
+#app[data-mode='floor'] .targets .chosen {
+  fill: #ffd17445;
+  stroke: #ffdc98;
+  stroke-width: 1;
+}
+.raised {
+  pointer-events: none;
+  filter: drop-shadow(1px 7px 7px #161111c9);
+  transform: scale(1.067, 1.2);
+  animation: pull 0.43s both;
+}
+@keyframes pull {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.067, 1.2);
+    opacity: 1;
+  }
+}
+.floorHud,
+.hudBottom {
+  position: absolute;
+  left: var(--edge);
+  bottom: 7%;
+  text-shadow: 0 2px 16px #100d0a88;
+}
+.floorHud h1,
+.hudBottom h1 {
+  font-size: clamp(36px, 4.7vw, 84px);
+  margin: 12px 0 20px;
+}
+.pill {
+  display: inline-flex;
+  min-height: 43px;
+  padding: 10px 18px;
+  border-radius: 44px;
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: 0;
+  text-transform: none;
+  text-shadow: none;
+}
+.pill:not(.glass),
+.stops .active {
+  color: #282921;
+  background: #fffdf5;
+}
+.pill.glass,
+.stops,
+.walking .actions .glass {
+  background: #1718179e;
+}
+.pill:hover {
+  background: #edd4b0;
+  color: #2a241c;
+}
+.flatChoices,
+.hudTop,
+.walkActions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.floorHud .kicker {
+  gap: 15px;
+}
+#app.walking #scene {
+  width: 100%;
+  height: 100%;
+  mask-image: none;
+}
+#scene > .viewport {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+#scene > .viewport:active {
+  cursor: grabbing;
+}
+.loadingWalk {
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+.journey {
+  position: absolute;
+  inset: 0;
+  pointer-events: none !important;
+}
+.hudTop,
+.hudBottom {
+  pointer-events: auto;
+}
+.hudTop {
+  position: absolute;
+  top: clamp(90px, 13vh, 155px);
+  left: var(--edge);
+}
+.hudBottom {
+  bottom: 6.5%;
+  max-width: 93vw;
+  pointer-events: none;
+}
+.hudBottom > * {
+  pointer-events: auto;
+}
+.hudBottom h1,
+.hudBottom .kicker {
+  pointer-events: none;
+}
+.stops {
+  display: flex;
+  max-width: 92vw;
+  overflow: auto;
+  scrollbar-width: none;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 28px;
+  margin-top: 18px;
+  position: relative;
+}
+.stops button {
+  flex: none;
+  border-radius: 23px;
+  padding: 5px 13px 5px 5px;
+  font-size: 13px;
+  font-weight: 550;
+  gap: 8px;
+}
+.stops img {
+  object-fit: cover;
+  width: 33px;
+  height: 33px;
+  border-radius: 20px;
+}
+#app.walking .map {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: 100%;
+  height: auto;
+  margin: 15px 0;
+}
+.walking .map .hot span,
+.walking .site span {
+  display: none;
+}
+.walking .map .hot {
+  padding: 0;
+}
+.walking .site {
+  padding: 7px;
+}
+.walking .place img {
+  display: none;
+}
+#app.drawerOpen aside {
+  z-index: 8;
+  pointer-events: auto;
+}
+#app.drawerOpen .floorHud,
+#app.drawerOpen .journey {
+  visibility: hidden;
+}
+.drawerOpen #tools {
+  display: none;
+}
+.walkMark {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px 7px 7px;
+  background: #1b1d1abb;
+  backdrop-filter: blur(9px);
+  border-radius: 24px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: white;
+  border: 1px solid #fff6;
+  transition: background 0.2s;
+}
+.walkMark:before {
+  content: '›';
+  font-size: 20px;
+  line-height: 22px;
+  background: #fffdf6;
+  color: #23251b;
+  border-radius: 50%;
+  width: 22px;
+}
+.walkMark:hover {
+  background: #121811;
+}
+.hintWalk {
+  position: absolute;
+  right: 3vw;
+  top: 15%;
+  pointer-events: none;
+  padding: 9px 16px;
+  border-radius: 32px;
+  font-size: 12px;
+  background: #232217aa;
+}
+#app.drawerOpen .walkMark {
+  visibility: hidden;
 }
 @media (max-width: 760px) {
-  [data-mode='floor'] #scene {
-    mask-image: linear-gradient(transparent, #000 8%, #000 84%, transparent);
+  #app[data-mode='building'] #stage {
+    touch-action: none;
   }
-  .slab span,
-  .slab.chosen span {
-    left: 5px;
-    font-size: 12px;
-    padding: 4px;
+  #app[data-mode='floor'] .rail {
+    top: auto;
+    bottom: 5%;
+    left: 3%;
+    right: 3%;
+    height: 42px;
   }
-  .floor-action {
-    top: calc(var(--active-height) / 2 + 7px);
+  #app[data-mode='floor'] .zoom {
+    top: 145px;
+    left: 5vw;
+    transform: translateY(-50%) scale(0.77);
   }
-  .floor-action button,
-  .door {
-    font-size: 12px;
-    padding: 8px 13px;
+  #app[data-mode='floor'] #caption,
+  #app.walking #caption {
+    bottom: 0.7%;
+    right: 3%;
+    padding: 3px 7px;
+  }
+  .floorHud {
+    bottom: calc(6% + 52px);
+    left: 5%;
+    width: 90%;
+  }
+  .floorHud h1,
+  .hudBottom h1 {
+    margin: 8px 0 15px;
+    font-size: clamp(34px, 9vw, 50px);
+  }
+  .kicker {
+    letter-spacing: 0.1em;
+  }
+  .flatChoices,
+  .walkActions,
+  .hudTop {
     gap: 6px;
   }
-  .inspect {
-    height: 36px;
-    margin-top: 8px;
+  .pill {
+    padding: 9px 12px;
+    min-height: 38px;
+    font-size: 12px;
+    gap: 6px;
   }
-  .inspecting .rail {
-    left: 3vw;
-    right: 3vw;
-    top: calc(48% - 46px);
-    bottom: auto;
-    transform: none;
+  .flatChoices .pill {
+    padding: 9px 10px;
   }
-  .inspecting .rail button {
-    height: 34px;
-    width: clamp(25px, 8vw, 40px);
+  .flatChoices .pill:not(.glass) svg {
+    display: none;
   }
-  .inspecting .slab.chosen span {
-    top: 4px;
-    transform: none;
+  .flatChoices .pill {
+    font-size: clamp(10px, 3.2vw, 13px);
   }
-  #app[data-mode='floor'].inspecting #caption {
+  .hudTop {
+    top: 117px;
+  }
+  .hudBottom {
+    bottom: 5.4%;
+    width: 92vw;
+    left: 4vw;
+  }
+  .stops {
+    margin-top: 12px;
+    padding: 5px;
+    gap: 1px;
+  }
+  .stops button {
+    font-size: 12px;
+  }
+  .stops img {
+    width: 28px;
+    height: 28px;
+  }
+  .walkMark {
+    font-size: 11px;
+    padding: 5px 8px 5px 5px;
+  }
+  .hintWalk {
+    right: auto;
+    left: 5%;
+    top: 165px;
+    font-size: 11px;
+  }
+  #app.drawerOpen aside {
+    top: 36%;
+    left: 0;
+    width: 100%;
+    height: 64%;
+  }
+}
+@media (max-height: 540px) {
+  .hudTop {
+    top: 68px;
+  }
+  .hintWalk {
+    display: none;
+  }
+  .hudBottom h1,
+  .floorHud h1 {
+    font-size: 27px;
+    margin: 5px 0;
+  }
+  .hudBottom .kicker {
+    display: none;
+  }
+  .hudBottom {
+    bottom: 5%;
+  }
+  .stops {
+    margin-top: 5px;
+    padding: 2px;
+  }
+  .pill {
+    min-height: 32px;
+    padding: 6px 12px;
+  }
+  #app[data-mode='floor'] .zoom {
     display: none;
   }
 }
-@media (max-width: 760px) and (max-height: 530px) {
-  .inspecting .rail {
-    left: 49%;
-    right: 1%;
-    top: auto;
-    bottom: 0;
+
+#app[data-mode='floor'] .targets polygon.chosen {
+  transform: scale(1.067, 1.2);
+  animation: pull 0.43s both;
+}
+#app[data-mode='floor'] .targets polygon:not(.chosen):hover:not(:focus-visible) {
+  fill: transparent;
+  stroke: transparent;
+}
+.stillView {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.stillView img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+}
+.stillView:active {
+  cursor: grabbing;
+}
+@media (max-width: 760px) {
+  #app[data-mode='building'] {
+    touch-action: none;
   }
+  #app[data-mode='building'] #stage {
+    height: 100%;
+  }
+  #app[data-mode='building'] #shade {
+    background: linear-gradient(#0d141b6b, transparent 28%, transparent 43%, #080b0eb3 74%, #070b0dc7);
+  }
+}
+#app.drawerOpen #caption,
+#app.drawerOpen .hintWalk {
+  visibility: hidden;
+}
+.arrival {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  max-width: none;
 }

@@ -1,33 +1,31 @@
 # BuildSight · Aravalli Crest
 
-An interactive **fictional** apartment tour set in Worli, Mumbai. All dimensions, locations, amenities, access descriptions and sightlines are illustrative. Do not use this demo as listing evidence.
+A fictional residential tour set in Worli, Mumbai. The tower, interiors, amenities, street scenes, measurements and views are illustrative. They cannot verify a real listing.
 
-## Run the viewer
+## Run locally
 
-From this directory run `python serve.py`. The Python standard library is the only runtime dependency. Open [the local tour](http://127.0.0.1:8789/) if the browser does not open automatically. To run without opening a new tab, use `python serve.py --no-browser`. Stop the server with Ctrl+C. All tour resources are local. Use HTTP, since opening the HTML file directly can block ES modules and JSON requests.
+Run `python serve.py` in this directory, then open [the tour](http://127.0.0.1:8789/) if needed. Use `python serve.py --no-browser` to suppress automatic launch and Ctrl+C to stop. The server uses the Python standard library. All viewer assets are bundled. Serve over HTTP so the browser can load ES modules and JSON.
 
-- Pick a visible storey on the building, select **Explore floors**, or use the compass to choose a side. Swipe up or down over the building, use the mouse wheel, or press ↑ ↓ to move between floors. The current floor pulls forward and expands. Tap it to zoom in, then select either of the flat markers. Use **All floors** to return. At either limit, another outward step returns to the exterior. The panel scrolls independently.
-- Use ← → or a sideways swipe to change façade. The numbered rail, side buttons and floor plan work without WebGL. Select a flat from the plan or the filtered **Flats** list.
-- In a flat, tap a room or use ← →. Open the window or balcony view where available. **Back to** returns to the room or its source list. Esc steps back. The browser back and forward buttons restore the URL state.
-- Under **Tour settings**, reduce motion or copy a link. System reduced motion is respected by default. Sound is an optional synthesized ambience. The top navigation stays available throughout.
-- Try [a west-facing living room](http://127.0.0.1:8789/#mode=unit&flat=701&room=living&side=west), [an east balcony](http://127.0.0.1:8789/#mode=view&flat=304&room=balcony&side=south), and [the second dataset](http://127.0.0.1:8789/?property=nandi). Nandi Courtyard is an import fixture with its own unit IDs, name and landmark list using the same demo building and visual library.
+## Explore
 
-## Contents
+- **Tower.** Swipe vertically over the building, scroll, press ↑ ↓ or choose **Explore floors**. The camera moves closer to the selected storey on the same tower. Use the numbered rail to jump levels. Tap a highlighted floor to enter a matching flat. Another outward step at either end returns to the full exterior.
+- **Flats.** Use the compass, a horizontal swipe or ← → on the tower to filter by side. The image keeps its west and south faces visible. Choose a flat from the plan or the filtered **Flats** list.
+- **Inside.** Drag to look around from standing height. Tap open ground to walk or use WASD to move and the arrow keys to look. Select a room or **Walk to** for a guided path through doorways. Open the separate window or balcony view where available, then return inside.
+- **Amenities.** Walk between the lobby, lift lobby and garden. The roof terrace loads separately.
+- **Neighborhood.** Drag to look around each street scene. Choose another stop to change locations. The promenade uses a panoramic image and the other five stops each show a limited arc. The map provides context and straight-line distances.
+- **Return or share.** Esc steps back. Browser history and copied links restore named locations. Free camera positions are temporary. **Tour settings** includes reduced motion, optional synthesized ambience and link sharing.
 
-| File | Purpose |
+The walkthrough uses WebGL 2. When it is unavailable, you can pan still previews, select rooms and amenities, and use plans, flat filters and the map. The exterior uses a fixed camera angle with a short optional approach clip. The tower and street scenes have limited camera movement. The 36 corner flats share illustrative layouts and four directional outlooks across nine floors. The 297 room records and 144 openings do not establish actual floor-specific sightlines.
+
+Try [flat 701](http://127.0.0.1:8789/#mode=unit&flat=701&room=living&side=west), [the promenade](http://127.0.0.1:8789/#mode=neighborhood&spot=promenade) or [Nandi Courtyard](http://127.0.0.1:8789/?property=nandi). Nandi tests a second inventory and landmark list with the same demo geometry and visual library.
+
+## Files
+
+| Path | Purpose |
 | --- | --- |
-| `index.html`, `tour/` | Tour shell, navigation, calibrated elevations, SVG map, plans, styling and importer |
-| `data/aravalli.json`, `data/nandi.json` | Two complete fictional datasets |
-| `media/index.json`, `media/prompts.json` | Provenance, source dimensions, delivery variants, generation prompts and shot settings |
-| `PROPERTY.md` | How to prepare and validate an owner-approved replacement |
-| `VERIFICATION.md` | Tested routes, media work, limitations and reproduction steps |
-| `checks/` | Optional fixture generator, asset packaging, motion renderer and tests |
-
-The earlier BuildSight prototype is preserved in the development workspace at `classic.html`, with its original instructions in `CLASSIC.md`. Its sample properties, exporter and publish script are separate from this tour. The portable archive contains only the new viewer, its fixtures, checks, documentation and image sources.
-
-## What the visuals establish
-
-The nine visible residential rows above the lobby drove the final floor count. The illustrative schedule assigns four flats per floor, with a shared record for each corner flat. The exterior has two calibrated visible sides. The demo floor explorer uses eight high-resolution illustrative balcony bands mapped onto nine selectable levels. One mirrored band is reused. The sides share the material library. The opening clip adds local motion and a gentle camera move over one view. There is no continuous 3D drone orbit or captured walkthrough.
-
-The 297 room records have dimensions and selectable plan positions. Their interior stills illustrate room types. The 144 opening records use four direction-specific outlooks, so the views do not resolve floor-by-floor obstructions. No owner-verified property media, 4K source or HDR master was supplied.
-
+| `index.html`, `tour/` | Viewer, tower overlays, importer, plans, bundled 3D engine and Three.js license |
+| `walk/` | Source for the eye-level camera, scene geometry, materials and navigation |
+| `data/` | Two fictional property datasets |
+| `media/index.json`, `media/prompts.json` | Media provenance, dimensions, variants and prompts |
+| [PROPERTY.md](PROPERTY.md) | Replace demo data and calibrate approved assets |
+| [VERIFICATION.md](VERIFICATION.md), `checks/` | Rebuilding assets, testing routes and reviewing limitations |

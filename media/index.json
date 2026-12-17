@@ -599,5 +599,295 @@
       1095,
       1243
     ]
+  },
+  "promenade": {
+    "id": "promenade",
+    "file": "media/promenade.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-40878798-3d4d-4248-8187-5684211da236.png",
+    "prompt": "street",
+    "seed": null,
+    "original": [
+      1774,
+      887
+    ],
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1774,
+      "height": 887
+    },
+    "size": [
+      1774,
+      887
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "promenade"
+  },
+  "metro": {
+    "id": "metro",
+    "file": "media/metro.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-1bb59498-0914-4f57-8d82-29e48eb3c05d.png",
+    "prompt": "streetStops",
+    "seed": null,
+    "original": [
+      1254,
+      1254
+    ],
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1254,
+      "height": 419
+    },
+    "size": [
+      1254,
+      419
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "metro"
+  },
+  "park": {
+    "id": "park",
+    "file": "media/park.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-1bb59498-0914-4f57-8d82-29e48eb3c05d.png",
+    "prompt": "streetStops",
+    "seed": null,
+    "original": [
+      1254,
+      1254
+    ],
+    "crop": {
+      "left": 0,
+      "top": 425,
+      "width": 1254,
+      "height": 409
+    },
+    "size": [
+      1254,
+      409
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "park"
+  },
+  "market": {
+    "id": "market",
+    "file": "media/market.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-1bb59498-0914-4f57-8d82-29e48eb3c05d.png",
+    "prompt": "streetStops",
+    "seed": null,
+    "original": [
+      1254,
+      1254
+    ],
+    "crop": {
+      "left": 0,
+      "top": 840,
+      "width": 1254,
+      "height": 414
+    },
+    "size": [
+      1254,
+      414
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "market"
+  },
+  "school": {
+    "id": "school",
+    "file": "media/school.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-8a32a418-134d-408c-aa06-c6e03954ff7e.png",
+    "prompt": "avenue",
+    "seed": null,
+    "original": [
+      1536,
+      1024
+    ],
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1536,
+      "height": 508
+    },
+    "size": [
+      1536,
+      508
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "school"
+  },
+  "clinic": {
+    "id": "clinic",
+    "file": "media/clinic.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-8a32a418-134d-408c-aa06-c6e03954ff7e.png",
+    "prompt": "avenue",
+    "seed": null,
+    "original": [
+      1536,
+      1024
+    ],
+    "crop": {
+      "left": 0,
+      "top": 516,
+      "width": 1536,
+      "height": 508
+    },
+    "size": [
+      1536,
+      508
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "clinic"
+  },
+  "oak": {
+    "id": "oak",
+    "file": "media/oak.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-fdc37659-b142-4df5-84b8-3c2e7c2112c1.png",
+    "prompt": "materials",
+    "seed": null,
+    "original": [
+      1254,
+      1254
+    ],
+    "crop": {
+      "left": 2,
+      "top": 2,
+      "width": 621,
+      "height": 621
+    },
+    "size": [
+      621,
+      621
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "oak"
+  },
+  "stone": {
+    "id": "stone",
+    "file": "media/stone.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-fdc37659-b142-4df5-84b8-3c2e7c2112c1.png",
+    "prompt": "materials",
+    "seed": null,
+    "original": [
+      1254,
+      1254
+    ],
+    "crop": {
+      "left": 631,
+      "top": 2,
+      "width": 621,
+      "height": 621
+    },
+    "size": [
+      621,
+      621
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "stone"
+  },
+  "linen": {
+    "id": "linen",
+    "file": "media/linen.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-fdc37659-b142-4df5-84b8-3c2e7c2112c1.png",
+    "prompt": "materials",
+    "seed": null,
+    "original": [
+      1254,
+      1254
+    ],
+    "crop": {
+      "left": 2,
+      "top": 631,
+      "width": 621,
+      "height": 621
+    },
+    "size": [
+      621,
+      621
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "linen"
+  },
+  "marble": {
+    "id": "marble",
+    "file": "media/marble.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-fdc37659-b142-4df5-84b8-3c2e7c2112c1.png",
+    "prompt": "materials",
+    "seed": null,
+    "original": [
+      1254,
+      1254
+    ],
+    "crop": {
+      "left": 631,
+      "top": 631,
+      "width": 621,
+      "height": 621
+    },
+    "size": [
+      621,
+      621
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "marble"
   }
 }

@@ -1,6 +1,7 @@
 import { byId, validate } from './data.mjs'
 import { icon } from './icons.js'
-import { targets, elevation, roomPlan, floorPlan, mapScene, cap, hotspot } from './scenes.js'
+import { targets, roomPlan, floorPlan, mapScene, cap, hotspot } from './scenes.js?v=walk3'
+import { createStillTour } from './fallback.js?v=walk3'
 const $ = (s) => document.querySelector(s)
 const app = $('#app'),
   scene = $('#scene'),
@@ -13,10 +14,7 @@ const btn = (act, html, cls = '', title = '') =>
 const circle = (a, i, t) => btn(a, icon(i), 'round glass', t)
 const params = new URLSearchParams(location.search)
 const property = params.get('property') || 'aravalli'
-const small =
-  navigator.connection?.saveData ||
-  /2g|3g/.test(navigator.connection?.effectiveType || '') ||
-  innerWidth < 640
+const small = navigator.connection?.saveData || /2g|3g/.test(navigator.connection?.effectiveType || '')
 const get = async (url) => {
   const r = await fetch(url)
   if (!r.ok) throw Error('Unavailable: ' + url)
@@ -38,6 +36,14 @@ let reduced =
   (localStorage.getItem('bs-motion') ?? String(matchMedia('(prefers-reduced-motion: reduce)').matches)) ===
   'true'
 let playing = false
+let walker,
+  engine,
+  run = 0,
+  drawer = '',
+  still = false
+const worldMode = () =>
+  p?.walkModel === 'crest' && (inside() || s.mode === 'amenities' || s.mode === 'neighborhood')
+const walk = () => worldMode()
 const src = (id) => (small && media[id]?.small?.file) || media[id]?.file
 const label = (id) => media[id]?.kind || 'Media unavailable'
 const sections = ['building', 'flats', 'amenities', 'neighborhood']
@@ -78,13 +84,16 @@ function url() {
   return '#' + hash
 }
 function go(change, replace = false) {
+  if (change.mode && change.mode !== s.mode) drawer = ''
+  if (change.spot || change.room || change.floor) drawer = ''
   finish()
   if (change.floor && change.floor !== s.floor) change.detail = ''
   normalize({ ...s, ...change })
   if (location.hash !== url()) history[replace ? 'replaceState' : 'pushState'](null, '', url())
-  render()
+  render(!!(change.room || change.spot))
 }
 function load() {
+  drawer = ''
   finish()
   normalize(Object.fromEntries(new URLSearchParams(location.hash.slice(1))))
   render()
@@ -113,7 +122,7 @@ function play() {
   position()
   playing = true
   const clip = media[p.cameras.aerial.media]?.clip
-  if (clip && !small) {
+  if (clip && !small && !phone()) {
     const v = document.createElement('video')
     v.muted = true
     v.playsInline = true
@@ -167,24 +176,96 @@ const unitLine = (q) =>
 const panel = (heading, body, back = 'home', sub = '') =>
   `<aside><div class="title"><div>${sub ? `<div class="eyebrow">${sub}</div>` : ''}<h2>${heading}</h2></div>${btn(back, icon('close'), 'close', 'Close panel')}</div>${body}</aside>`
 function floorPanel() {
-  const side = byId(p.sides, s.side),
-    units = f.units.filter((q) => q.sides.includes(s.side))
-  return panel(
-    'Floor ' + pad(f.level),
-    sideButtons() +
-      btn(
-        'inspect',
-        icon(s.detail ? 'back' : 'full', 16) +
-          (s.detail ? 'Show all floors' : 'Zoom into floor ' + pad(f.level)),
-        'inspect',
-      ) +
-      `<div class="planLabel">Floor plan <span>↑ N</span></div>${floorPlan(f, s.side)}
- <div class="outlook">${side.media ? `<img src="${src(side.media)}" alt="">` : ''}<span>${cap(side.id)} · ${side.outlook || 'Unavailable'}</span></div>
- <div class="planLabel">${units.length} matching flats</div>${units.map(unitLine).join('')}
- ${btn('list', 'View all flats' + icon('arrow', 17), 'link')}`,
-    'home',
-    cap(s.side) + ' façade',
+  const units = f.units.filter((q) => q.sides.includes(s.side))
+  const view = byId(p.sides, s.side)
+  return (
+    `<section class="floorHud">
+ <div class="kicker">${btn('home', icon('back', 15) + 'Exterior', 'pill glass')} ${cap(s.side)} · ${view.outlook}</div>
+ <h1>Floor ${pad(f.level)}</h1>
+ <div class="flatChoices">${units.map((q) => btn('enter:' + q.id, 'Flat ' + q.id + ' · ' + q.beds + ' bed ' + icon('arrow', 16), 'pill')).join('')}${btn('drawer:floor', icon('layers', 16) + 'Plan', 'pill glass')}</div></section>` +
+    (drawer === 'floor'
+      ? panel(
+          'Floor ' + pad(f.level),
+          sideButtons() +
+            `<div class="planLabel">Select a flat <span>↑ N</span></div>${floorPlan(f, s.side)}${units.map(unitLine).join('')}${btn('list', 'All flats' + icon('arrow'), 'link')}`,
+          'drawer:floor',
+          cap(s.side) + ' façade',
+        )
+      : '')
   )
+}
+function immersive() {
+  const flat = inside(),
+    area = s.mode === 'amenities',
+    loc = flat ? r : a
+  const dest = flat ? u.rooms : spots(),
+    index = dest.indexOf(loc)
+  const act = flat ? 'room' : 'spot'
+  const heading = flat ? (s.mode === 'view' ? cap(r.view.direction) + ' view' : r.name) : loc.name
+  const summary = flat
+    ? 'Flat ' + u.id + ' · Floor ' + pad(f.level)
+    : area
+      ? a.level
+      : 'Worli, Mumbai · ' + Math.round(Math.hypot(a.x, a.y)) + ' m'
+  const target = dest[(index + 1) % dest.length]
+  const open = drawer === 'info'
+  const actions = flat
+    ? btn('back', icon('back', 16) + 'Floor ' + pad(f.level), 'pill glass') +
+      btn('drawer:info', icon('layers', 16) + 'Plan & details', 'pill glass')
+    : btn(
+        'drawer:info',
+        icon(area ? 'info' : 'neighborhood', 16) + (area ? 'Access & details' : 'Map & distances'),
+        'pill glass',
+      )
+  const opening =
+    flat && r.view
+      ? btn(
+          s.mode === 'view' ? 'return' : 'view',
+          icon('eye', 16) + (s.mode === 'view' ? 'Back inside' : 'View from this ' + r.view.opening),
+          'pill',
+        )
+      : ''
+  const card = flat ? detail() : places()
+  return `<section class="journey">
+ <div class="hudTop">${actions}${flat ? btn('switch', icon('flats', 16) + 'Flats', 'pill glass') : ''}</div>
+ <div class="hudBottom"><div class="kicker">${summary}</div><h1>${heading}</h1>
+ <div class="walkActions">${opening}${btn(act + ':' + target.id, (s.mode === 'neighborhood' ? 'Next' : 'Walk to') + ' · ' + target.name + icon('arrow', 16), 'pill glass')}</div>
+ <div class="stops glass" aria-label="Destinations">${dest.map((q) => btn(act + ':' + q.id, `<img alt="" src="${src(q.media)}"><span>${q.name}</span>`, q === loc ? 'active' : '')).join('')}</div>
+ </div></section>
+ ${open ? card.replace('data-do="' + (flat ? 'back' : 'home') + '"', 'data-do="drawer:info"') : ''}`
+}
+function startWorld(revisit) {
+  const token = ++run
+  if (!walk()) {
+    walker?.destroy()
+    walker = null
+    delete scene.dataset.camera
+    delete scene.dataset.location
+    delete scene.dataset.moving
+    return
+  }
+  const state = { p, s, f, u, r, a, media, reduced, revisit }
+  if (!walker && !still && !('WebGL2RenderingContext' in window)) still = true
+  if (still) {
+    walker ??= createStillTour(scene)
+    walker.visit(state)
+    return
+  }
+  engine ??= import('./engine.js?v=walk3')
+  engine
+    .then(({ createTour }) => {
+      if (token !== run) return
+      walker ??= createTour(scene)
+      walker.visit(state)
+    })
+    .catch((err) => {
+      if (token !== run) return
+      console.warn('3D unavailable, opening still preview', err)
+      walker?.destroy()
+      walker = null
+      still = true
+      render()
+    })
 }
 function select(key, name, opts) {
   return `<select aria-label="${name}" data-key="${key}"><option value="">${name}</option>${opts.map(([id, label]) => `<option value="${id}" ${id === s[key] ? 'selected' : ''}>${label}</option>`).join('')}</select>`
@@ -253,32 +334,23 @@ function position() {
   const w = stage.clientWidth,
     h = stage.clientHeight,
     mobile = phone()
+  if (walk()) {
+    walker?.resize()
+    return
+  }
   if (s.mode === 'neighborhood' || inside()) return
   if (s.mode === 'floor') {
-    const model = $('.model')
-    if (!model) return
-    const focus = !!s.detail
-    const current = p.floors.length - 1 - p.floors.indexOf(f)
-    const room = mobile ? w - 56 : Math.max(w * 0.6, w - 214)
-    const normal = Math.min(room * 0.64, (h * 0.84 * 8) / p.floors.length) * zoom
-    const width = focus ? (mobile ? w - 14 : w - 38) : Math.min(room * 1.02, normal * 1.62)
-    const activeHeight = focus ? Math.min(h * 0.51, width * 0.34) : Math.max(mobile ? 46 : 68, width / 7.8)
-    const row = normal / 8
-    const separation = (activeHeight - row) / 2 + (focus ? 32 : mobile ? 5 : 10)
-    const start = mobile ? h * 0.47 : h * 0.53
-    model.style.left = focus ? '50%' : mobile ? '55%' : '49%'
-    model.style.top = start + 'px'
-    model.style.setProperty('--active-height', activeHeight + 'px')
-    model.style.setProperty('--active-width', width + 'px')
-    model.querySelectorAll('.slab').forEach((el, i) => {
-      const d = i - current
-      const y = d * row + Math.sign(d) * separation
-      el.style.width = (d ? normal : width) + 'px'
-      el.style.height = (d ? row + 0.5 : activeHeight) + 'px'
-      el.style.transform = `translate(-50%,calc(-50% + ${y}px))`
-      el.style.zIndex = d ? 1 : 3
-      el.tabIndex = d && focus ? -1 : 0
-    })
+    const cam = p.cameras.aerial,
+      i = p.floors.length - 1 - p.floors.indexOf(f)
+    const y = (cam.rows[i][1] + cam.rows[i + 1][1]) / 2
+    const progress = (p.floors.length - 1 - i) / (p.floors.length - 1 || 1)
+    const scale =
+      Math.max(w / 1672, h / 941, Math.min(w / (mobile ? 303 : 810), h / 370) * (1.12 + progress * 0.24)) *
+      zoom
+    const cx = mobile ? (s.side === 'west' ? 1040 : 1195) : 1100
+    const tx = Math.max(w - 1672 * scale, Math.min(0, w * (mobile ? 0.46 : 0.57) - cx * scale))
+    const ty = Math.max(h - 941 * scale, Math.min(0, h * (mobile ? 0.433 : 0.496) - y * scale))
+    scene.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`
     return
   }
   const isHome = ['building', 'flats'].includes(s.mode)
@@ -292,29 +364,67 @@ function position() {
     : h * 0.53 - 455 * scale
   scene.style.transform = `translate(${x}px,${y}px) scale(${scale})`
 }
-function render() {
+function flyInside() {
+  const image = scene.querySelector('.mainPhoto')
+  if (!image || !image.naturalWidth || reduced) return
+  const side = s.side === 'west' || s.side === 'north' ? 'west' : 'south'
+  const hit = scene.querySelector(`polygon[data-do="hit:${side}:${f.id}"]`)
+  if (!hit) return
+  const frame = image.getBoundingClientRect(),
+    target = hit.getBoundingClientRect()
+  const ghost = image.cloneNode()
+  ghost.alt = ''
+  ghost.className = 'arrival'
+  const x = Math.max(0, Math.min(innerWidth, (target.left + target.right) / 2))
+  const y = Math.max(0, Math.min(innerHeight, (target.top + target.bottom) / 2))
+  Object.assign(ghost.style, {
+    left: frame.x + 'px',
+    top: frame.y + 'px',
+    width: frame.width + 'px',
+    height: frame.height + 'px',
+    transformOrigin: `${x - frame.left}px ${y - frame.top}px`,
+  })
+  app.append(ghost)
+  const anim = ghost.animate(
+    [
+      { transform: 'scale(1)', opacity: 1 },
+      { opacity: 1, offset: 0.36 },
+      {
+        transform: `translate(${innerWidth * 0.5 - x}px,${innerHeight * 0.5 - y}px) scale(2.85)`,
+        opacity: 0,
+      },
+    ],
+    { duration: 850, easing: 'cubic-bezier(.4,0,.25,1)', fill: 'both' },
+  )
+  anim.onfinish = () => ghost.remove()
+}
+function render(revisit = false) {
   const focus = document.activeElement?.dataset?.do,
     key = document.activeElement?.dataset?.key
   const mode = s.mode,
     home = mode === 'building',
     floor = mode === 'floor',
     map = mode === 'neighborhood'
-  const nextKey = mode + (floor ? s.side : inside() ? u.id + '/' + r.id : map ? a?.id : '')
+  const nextKey =
+    home || floor ? 'tower' : walk() ? 'walk' : mode + (inside() ? u.id + '/' + r.id : map ? a?.id : '')
   const changed = nextKey !== modelKey
   if (changed) {
+    app.querySelector('.arrival')?.remove()
+    if (modelKey === 'tower' && inside() && walk()) flyInside()
     zoom = 1
     modelKey = nextKey
   }
   pop.hidden = true
   app.dataset.mode = mode
-  app.classList.toggle('inspecting', floor && !!s.detail)
+  app.classList.toggle('walking', walk())
+  app.classList.toggle('drawerOpen', !!drawer)
   app.classList.toggle('reduced', reduced)
   const tab = inside() ? 'flats' : floor ? 'building' : mode
   $('nav').innerHTML = sections
     .map((k) => btn('nav:' + k, icon(k, 17) + cap(k), k === tab ? 'active' : ''))
     .join('')
   controls()
-  const cam = home || mode === 'flats' ? p.cameras.aerial : p.cameras.close
+  const cam = home || floor || mode === 'flats' ? p.cameras.aerial : p.cameras.close
   const id = inside() ? (mode === 'view' ? r.view.media : r.media) : cam.media
   const source = src(id)
   const heroAsset = media[p.cameras.aerial.media]
@@ -324,21 +434,17 @@ function render() {
       ? 'url("' + new URL(heroAsset.small?.file || heroAsset.file, document.baseURI).href + '")'
       : 'none',
   )
-  if (home && !small && src(p.cameras.close.media)) {
-    const preload = new Image()
-    preload.fetchPriority = 'low'
-    preload.src = src(p.cameras.close.media)
+  if (floor && p.walkModel === 'crest' && !small && !engine && !still) {
+    engine = import('./engine.js?v=walk3').catch(() => null)
   }
   if (changed) {
     scene.style.transition = 'none'
     scene.style.transform = ''
     scene.innerHTML = ''
-    if (floor) {
-      const face = byId(p.sides, s.side)
-      scene.append(elevation(p, s.side, source, src(face.elevation), media[face.elevation]?.bounds))
-    } else if (map) scene.innerHTML = a ? mapScene(p, a, src(p.mapMedia)) : ''
+    if (walk()) scene.innerHTML = '<div class="loadingWalk">Opening view…</div>'
+    else if (map) scene.innerHTML = a ? mapScene(p, a, src(p.mapMedia)) : ''
     else {
-      scene.innerHTML = `<div class="photo">${source ? `<img class="mainPhoto" fetchpriority="high" alt="${inside() ? r.name : p.name}" src="${source}">` : '<div class="missing">Media unavailable</div>'}${home ? targets(p, cam) : ''}${
+      scene.innerHTML = `<div class="photo">${source ? `<img class="mainPhoto" fetchpriority="high" alt="${inside() ? r.name : p.name}" src="${source}">` : '<div class="missing">Media unavailable</div>'}${home || floor ? targets(p, cam) : ''}${
         mode === 'amenities'
           ? spots()
               .map((q, i) => hotspot(q, q === a, q.x / 16.72, q.y / 9.41, i))
@@ -349,49 +455,48 @@ function render() {
         $('.photo').style.backgroundImage = `url("${media[id].small.file}")`
     }
   }
-  if (mode === 'amenities')
+  if (mode === 'amenities' && !walk())
     scene
       .querySelectorAll('.hot')
       .forEach((el) => el.classList.toggle('chosen', el.dataset.do === 'spot:' + a?.id))
-  if (floor) {
-    const model = scene.querySelector('.model')
-    model.querySelectorAll('.slab').forEach((el, i) => {
-      const level = p.floors.at(-1 - i)
-      const active = f === level
-      el.classList.toggle('chosen', active)
-      el.setAttribute('aria-expanded', String(active && !!s.detail))
-      el.setAttribute(
-        'aria-label',
-        active
-          ? s.detail
-            ? 'Show all floors'
-            : 'Zoom into floor ' + level.level
-          : 'Select floor ' + level.level,
+  if (home || floor) {
+    const idx = p.floors.length - 1 - p.floors.indexOf(f)
+    const svg = scene.querySelector('.targets')
+    svg.querySelectorAll('.chosen').forEach((el) => el.style.removeProperty('transform-origin'))
+    svg
+      .querySelectorAll('polygon[data-do]')
+      .forEach((el) => el.classList.toggle('chosen', floor && el.dataset.do.endsWith(':' + f.id)))
+    svg.querySelector('.raised')?.remove()
+    if (floor) {
+      const top = cam.rows[idx],
+        bot = cam.rows[idx + 1],
+        x = cam.x
+      const points = x
+        .map((v, k) => [v, top[k]])
+        .concat(x.map((v, k) => [v, bot[k]]).reverse())
+        .map((q) => q.join(','))
+        .join(' ')
+      svg
+        .querySelectorAll('.chosen')
+        .forEach((el) => (el.style.transformOrigin = `${x[1]}px ${(top[1] + bot[1]) / 2}px`))
+      svg.insertAdjacentHTML(
+        'beforeend',
+        `<g class="raised" style="transform-origin:${x[1]}px ${(top[1] + bot[1]) / 2}px"><clipPath id="active-slab"><polygon points="${points}"/></clipPath><image href="${source}" width="1672" height="941" clip-path="url(#active-slab)"/><polyline fill="none" stroke="#ffe2a6" stroke-width="1.4" points="${points} ${x[0]},${top[0]}"/></g>`,
       )
-      el.title = el.getAttribute('aria-label')
-    })
-    const visible = f.units.filter((q) => q.sides.includes(s.side))
-    if (['north', 'east'].includes(s.side)) visible.reverse()
-    model.querySelector('.doors').innerHTML = s.detail
-      ? visible.map((q) => btn('unit:' + q.id, 'Flat ' + q.id + icon('next', 15), 'door')).join('')
-      : ''
-    model.querySelector('.floor-action').innerHTML = btn(
-      'inspect',
-      s.detail
-        ? icon('back', 16) + 'All floors'
-        : icon('full', 15) + 'Floor ' + pad(f.level) + ' · Tap to zoom',
-      'glass',
-    )
+    }
   }
-  content.innerHTML = home
-    ? hero()
-    : floor
-      ? floorPanel()
-      : inside()
-        ? detail()
-        : mode === 'flats'
-          ? flats()
-          : places()
+  startWorld(revisit)
+  content.innerHTML = walk()
+    ? immersive()
+    : home
+      ? hero()
+      : floor
+        ? floorPanel()
+        : inside()
+          ? detail()
+          : mode === 'flats'
+            ? flats()
+            : places()
   const rail = floor
     ? `<div class="rail glass">${btn('step:1', icon('up'), '', 'Higher floor')}${p.floors
         .slice()
@@ -401,14 +506,31 @@ function render() {
     : ''
   tools.innerHTML =
     rail +
-    (home || floor
+    (home
       ? `<div class="zoom">${compass()}<div class="glass">${btn('zoom:1', icon('plus'), '', 'Zoom in')}${btn('zoom:-1', icon('minus'), '', 'Zoom out')}</div>${zoom !== 1 ? circle('zoom:0', 'reset', 'Reset zoom') : ''}</div>`
-      : '')
+      : floor
+        ? `<div class="zoom">${compass()}</div>`
+        : '')
+  if (walk()) {
+    const strip = $('.stops'),
+      item = strip.querySelector('.active')
+    if (item) strip.scrollLeft = item.offsetLeft - (strip.clientWidth - item.offsetWidth) / 2
+    if (drawer === 'info' && map)
+      $('aside .title').insertAdjacentHTML('afterend', mapScene(p, a, src(p.mapMedia)))
+  }
   $('#caption').innerHTML = btn(
     'settings',
     icon('info', 14) +
       (p.demo ? 'Fictional demo <i></i> ' : '') +
-      (map ? 'Illustrative map' : floor ? 'Model elevation' : label(id)),
+      (walk()
+        ? still
+          ? 'AI still preview'
+          : map
+            ? 'AI street view'
+            : '3D walkthrough'
+        : map
+          ? 'Illustrative map'
+          : label(id)),
     'credit',
   )
   position()
@@ -504,12 +626,17 @@ function settings(which) {
       ? `<label><input type="checkbox" id="motion" ${reduced ? 'checked' : ''}> Reduce motion</label>
  ${btn('share', icon('share', 16) + 'Copy view link', 'link')}
  <p>${p.demo ? 'Fictional property. Images and views are AI illustrations. Opposite façades share textures.' : 'Check media labels for provenance.'}</p>
- <small>Use ↑ ↓ for floors, ← → for façades or rooms, and Esc to go back.</small>`
+ <small>Use ↑ ↓ for floors and ← → for façades. Inside, drag to look and tap the floor to walk, or use WASD and the arrow keys. Esc goes back.</small>`
       : sideButtons())
   pop.hidden = false
   pop.querySelector('button').focus()
 }
 function back() {
+  if (drawer) {
+    drawer = ''
+    render()
+    return
+  }
   if (!pop.hidden) {
     pop.hidden = true
     return
@@ -536,17 +663,33 @@ function choose(act) {
     case 'explore':
       go({ mode: 'floor' })
       break
-    case 'hit':
-      go({ mode: 'floor', side: b, floor: c })
+    case 'hit': {
+      const level = byId(p.floors, c)
+      const side = s.mode === 'floor' && f === level && ['north', 'east'].includes(s.side) ? s.side : b
+      const choice = level.units.find((q) => q.sides.includes(side))
+      if (choice) go({ mode: 'unit', side, floor: c, flat: choice.id, room: 'living', from: 'floor' })
+      else go({ mode: 'floor', side, floor: c })
       break
+    }
     case 'side':
       go({ mode: 'floor', side: b })
       break
-    case 'inspect':
-      go({ detail: s.detail ? '' : '1' })
-      break
     case 'floor':
-      go(b === f.id ? { detail: s.detail ? '' : '1' } : { floor: b })
+      if (b === f.id) choose('inspect')
+      else go({ floor: b })
+      break
+    case 'inspect':
+      choose('enter:' + u.id)
+      break
+    case 'enter':
+      go({ mode: 'unit', flat: b, room: 'living', from: 'floor' })
+      break
+    case 'drawer':
+      drawer = drawer === b ? '' : b
+      render()
+      break
+    case 'switch':
+      go({ mode: 'flats', level: f.id, beds: '', orient: '' })
       break
     case 'step':
       step(+b)
@@ -668,7 +811,7 @@ function events() {
       e.preventDefault()
       step(e.key === 'ArrowUp' ? 1 : -1)
     }
-    if (['ArrowLeft', 'ArrowRight'].includes(e.key)) flip(e.key === 'ArrowRight' ? 1 : -1)
+    if (!walk() && ['ArrowLeft', 'ArrowRight'].includes(e.key)) flip(e.key === 'ArrowRight' ? 1 : -1)
   })
   let last = 0,
     dir = 0,
@@ -691,7 +834,7 @@ function events() {
         now - last > 155 ||
         dir !== next ||
         e.deltaMode === 1 ||
-        (Math.abs(e.deltaY) === 100 && now - last > 80)
+        (Math.abs(e.deltaY) >= 100 && now - last > 76)
       ) {
         sum = 0
         locked = false
@@ -707,10 +850,10 @@ function events() {
     { passive: false },
   )
   let start
-  stage.addEventListener(
+  app.addEventListener(
     'touchstart',
     (e) => {
-      if (e.touches.length !== 1) {
+      if (walk() || e.target.closest('aside,#popover,button,select') || e.touches.length !== 1) {
         start = null
         return
       }
@@ -719,10 +862,10 @@ function events() {
     },
     { passive: true },
   )
-  stage.addEventListener(
+  app.addEventListener(
     'touchend',
     (e) => {
-      if (!start) return
+      if (walk() || !start) return
       let dx = e.changedTouches[0].clientX - start[0],
         dy = e.changedTouches[0].clientY - start[1]
       start = null
@@ -733,7 +876,12 @@ function events() {
       } else if (Math.abs(dy) > 32 && ['building', 'floor'].includes(s.mode)) {
         if (e.cancelable) e.preventDefault()
         step(-Math.sign(dy))
-      } else if (s.mode === 'floor' && action && Math.hypot(dx, dy) < 16 && e.cancelable) {
+      } else if (
+        ['floor', 'building'].includes(s.mode) &&
+        action &&
+        Math.hypot(dx, dy) < 16 &&
+        e.cancelable
+      ) {
         e.preventDefault()
         choose(action.dataset.do)
       }
@@ -743,7 +891,7 @@ function events() {
   document.addEventListener(
     'error',
     (e) => {
-      if (e.target.matches?.('img')) {
+      if (e.target.matches?.('img') && !e.target.closest('.stillView')) {
         const im = e.target
         if (im.classList.contains('mainPhoto')) {
           if (im.parentElement.style.backgroundImage) im.hidden = true
@@ -756,7 +904,10 @@ function events() {
 }
 try {
   if (!/^[a-z0-9-]+$/i.test(property)) throw Error('Invalid property')
-  const [data, assets] = await Promise.all([get('data/' + property + '.json'), get('media/index.json')])
+  const [data, assets] = await Promise.all([
+    get('data/' + property + '.json?v=walk3'),
+    get('media/index.json?v=walk3'),
+  ])
   media = assets
   p = validate(data, assets)
   if (p.id !== property) throw Error('Property file ID does not match the requested building')

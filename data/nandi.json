@@ -3,6 +3,7 @@
   "name": "Nandi Courtyard",
   "city": "Demo district",
   "demo": true,
+  "walkModel": "crest",
   "orientation": "North up",
   "access": "Level lift access and a 1 m entrance door.",
   "areaDefinition": "Internal floor area excluding balcony and walls",
@@ -199,11 +200,12 @@
   "landmarks": [
     {
       "id": "metro",
-      "name": "Crest station",
+      "name": "Metro entrance",
       "kind": "Transit",
       "x": 240,
       "y": -340,
-      "info": "The neighborhood rail stop, just beyond the north end of the park."
+      "info": "The neighborhood rail stop, just beyond the north end of the park.",
+      "media": "metro"
     },
     {
       "id": "park",
@@ -211,7 +213,8 @@
       "kind": "Park",
       "x": 300,
       "y": 40,
-      "info": "Broad lawns, a running loop and a shaded playground east of the building."
+      "info": "Broad lawns, a running loop and a shaded playground east of the building.",
+      "media": "park"
     },
     {
       "id": "school",
@@ -219,7 +222,8 @@
       "kind": "School",
       "x": 120,
       "y": 330,
-      "info": "A neighborhood primary school with its entrance on Palm Avenue."
+      "info": "A neighborhood primary school with its entrance on Palm Avenue.",
+      "media": "school"
     },
     {
       "id": "market",
@@ -227,7 +231,8 @@
       "kind": "Shopping",
       "x": -165,
       "y": 230,
-      "info": "Produce stalls, a bakery and everyday groceries near the promenade."
+      "info": "Produce stalls, a bakery and everyday groceries near the promenade.",
+      "media": "market"
     },
     {
       "id": "clinic",
@@ -235,7 +240,8 @@
       "kind": "Healthcare",
       "x": -60,
       "y": -255,
-      "info": "A local outpatient center on the north side of the square."
+      "info": "A local outpatient center on the north side of the square.",
+      "media": "clinic"
     }
   ],
   "floors": [

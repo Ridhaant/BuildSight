@@ -1,54 +1,59 @@
-# Build and verification report · 17 December 2026
+# Build and verification
 
-## What shipped
+## Current walkthrough
 
-The fictional Aravalli Crest demonstration covers nine residential floors, 36 corner flats, 297 room records, 144 opening records, four common facilities and six illustrative neighborhood landmarks. Each side has two matching flats per floor. Nandi Courtyard is a second import fixture with distinct IDs and the same architecture. The original workspace provided sample JavaScript data and a model-source archive. No owner-verified plans, inventory, site orientation, access claims, exact-property views or HDR master were identified.
+The tower uses the aerial image for floor selection and zoom. Both fixtures use the Crest model for apartments and shared spaces. The camera moves at roughly 1.6 m above the floor. The ground-level amenities connect through the same scene. The roof loads separately. The neighborhood has one spherical panorama and five limited-angle street scenes. Moving between landmarks changes the scene.
 
-## Checks run
+### Checked locally
 
-From this folder, run `python serve.py --no-browser`. In another terminal run the following optional checks.
+- Chromium kept the original exterior image through consecutive floor steps, reversal, direct jumps and exit. A 390 × 844 emulated phone swiped to floor 6, tapped into 601, turned the camera, moved to the bedroom and returned to the correct floor. Tapping the floor also changed the camera position, and selecting the current room restored its viewing point.
+- The browser recorded intermediate camera positions on the same canvas during the walks from the living room to the main bedroom, to the balcony, and from the lobby to the garden. The roof, promenade, market and optional map opened. The navigation test passed 582 ordered routes and 582 mid-walk changes of destination for the four distinct floor plans and two shared spaces.
+- Both property inventories passed validation. All 36 flat links opened the correct entry state. Tests also covered façade filters, the corner plan, opening directions, browser history and reload, motion preferences, a missing photo on a throttled connection, and draggable previews with WebGL disabled.
+- Chromium used software WebGL. Touch emulation does not measure performance on physical phones. The interiors are real-time renders and the neighborhood views are generated illustrations of a fictional site.
+
+## Reproduce the checks
+
+Run from the app directory. The viewer already includes `tour/engine.js` and its Three.js license. Node is only needed for development and checks.
 
 ```powershell
+npm install --no-save --package-lock=false three@0.180.0 esbuild
+node checks/build.cjs
 node checks/inventory.mjs
+node checks/routes.cjs
+```
+
+- The build bundles `walk/engine.js` and its imports into `tour/engine.js`. Rebuild after changing any walk source. Keep `tour/THREE-LICENSE.txt` with the bundle.
+- The inventory check loads both property files, checks room bounds, overlaps, areas, opening references and media, and attempts invalid imports.
+- The route check builds geometry without a browser and tests paths between stops in the first floor’s four flats, the ground-level amenities and the roof. It checks navigation separately from rendering.
+
+For browser review, run `python serve.py --no-browser`. In a second Windows terminal run the commands below. The script exercises tower zoom, room movement, the balcony, amenities and street views. Inspect the console and screenshots under `%TEMP%`. An optional first argument to `checks/walk.py` selects another base URL.
+
+```powershell
+python -m pip install playwright
+python -m playwright install chromium
 python checks/zoom.py
 python checks/verify.py
+python checks/walk.py
 ```
 
-The second check uses Python Playwright with Chromium installed. It targets port 8789. The preview itself has no Node or Playwright dependency.
+## Optional asset rebuild
 
-| Check | Observed outcome |
-| --- | --- |
-| Import and geometry | Both sample files loaded. The audit checked every room for bounds and overlaps, recomputed internal areas, verified directions, eye-height records and local file references, and rejected duplicate IDs, unknown media, missing calibration rows and unknown sides. |
-| Navigation | The video played, skipped and replayed. West floor 4 opened directly from the exterior. Wheel steps reached 5 and 6. Jumping to 9 and reversing reached 8. The keyboard reached 7. West and north both exposed flat 701. |
-| Rooms and openings | Living room, west window and balcony routes passed. Back, forward, refresh, return to floor and filtered list restoration passed. The third bedroom of flat 702 opened the north outlook. |
-| Inventory | All 36 list items opened their matching flat headings. Floor, orientation and bedroom filters combined correctly. The second dataset opened directly at N204, second bedroom. |
-| Common facilities and neighborhood | The roof-terrace and park hotspots updated the panel. The park’s synthetic straight-line distance was 303 m. |
-| Responsive and fallback | Chromium ran with WebGL disabled. A 390 × 844 touch viewport with reduced motion hid the intro, retained all eleven rail controls and opened 304’s east balcony. A former caption overlap was corrected. An intercepted living-room request failed under a simulated 180 ms, 140,000 bytes/s download connection. The plan stayed available and switching to the kitchen loaded its image. No uncaught page errors were reported. |
-
-Desktop and mobile layouts were visually inspected. These are local Chromium and emulation results. They do not establish physical-device performance, geographic accuracy or building compliance.
-
-## Accepted imagery and motion
-
-- The files in `media/` are generated or rendered. There are no real site captures. `media/index.json` records original dimensions, source, crop coordinates, variants and permissions. `media/prompts.json` preserves the submitted text. The unit/room/opening references in each property file give the positions where each illustrative asset is reused.
-- The built-in imagegen tool generated the close exterior and a wider outpaint using that exterior as its reference. The initial text requested 12 storeys, but the output showed nine residential rows above the tall lobby. Both calibrated exteriors and the final inventory follow the nine visible rows. The dedicated 1254 × 1254 balcony texture uses eight bands, one of which is reused mirrored. The four generated contact sheets supplied the rooms, amenities and directional outlooks. Seeds were not exposed by the tool. The archive includes the original PNGs under `source-frames/`.
-- The balcony is a text-only FLUX.1 Schnell output, 1024 × 576, seed 1729, randomization off, four steps. It is an illustration of a balcony type. The separate view button loads the directional still.
-- The downloaded Wan2.2 archive contained source and examples without weights. The local GTX 1650 had 4 GB VRAM. The archive’s README specifies at least 24 GB for the documented 5B workflow and 80 GB for A14B. No Wan inference ran. The public FLUX, LTX and Wan queues reported zero waiting at inspection. No property files, reference images or other private material were uploaded.
-- The text-only LTX 2.3 trial used seed 1729, 768 × 512 requested size, three seconds and no prompt enhancement. It depicted a different street and tower configuration. It was rejected. No LTX footage is included.
-- The ten-second accepted clip was rendered locally with `checks/motion.cjs` from the wide poster, including a moving vehicle, a small pedestrian and foliage motion. Camera framing is applied in the viewer to the same surface as the floor hit areas. The final pose returns to the full-resolution poster. Handheld and data-saving clients use a still where selected by the viewer. The animation is a restrained approach over a fixed perspective. It cannot reveal hidden geometry or substitute for a surveyed orbit.
-- ffprobe confirmed H.264, 1280 × 720, 24 fps, 240 frames over 10 seconds, 8-bit yuv420p, BT.709 SDR. Original generated stills were 1672 × 941, 8-bit sRGB. WebP compression, contact-sheet extraction, reduced-size posters and the SDR video encode are the only delivery conversions. No 4K upscale or HDR claim. Audio is generated locally on demand with Web Audio.
-- The date and solar bearing were not surveyed. The skyline, direction labels, room staging, finishes, common features and distances are fictional. The same direction-specific still can illustrate multiple floors. It cannot verify a particular view, intervening trees or privacy. Obtain owner evidence before replacing the demo.
-
-## Rebuild assets if needed
-
-The packaged files are ready to use. Only run the following on a working copy. The fixture and packaging commands rewrite demo files. For the optional rebuild, use Node, sharp 0.35.6, @napi-rs/canvas 1.2.1 and FFmpeg with libx264. Preserve the bundled balcony WebP and DM Sans font with its OFL license. From the extracted BuildSight folder, run the commands below with the sibling source directory available.
+Use a working copy. The following commands overwrite both demo fixtures, media files and the manifest. Keep the existing `media/index.json` with its `balconies` entry, `media/balcony.webp`, `media/prompts.json`, DM Sans font and OFL license. Supply all original PNGs under `../source-frames` with the filenames recorded in the manifest. The motion renderer needs FFmpeg with libx264 on the path.
 
 ```powershell
+npm install --no-save --package-lock=false three@0.180.0 esbuild sharp@0.35.6 @napi-rs/canvas@1.2.1
 node checks/fixtures.mjs
 node checks/pack.cjs ../source-frames
+node checks/walk-assets.cjs ../source-frames
 node checks/motion.cjs
 node checks/inventory.mjs
-python checks/zoom.py
 ```
 
-Review the full clip and the two side overlays again if the source frames change. The motion geometry in the renderer is calibrated to this specific aerial.
+Run `walk-assets.cjs` **after** `pack.cjs`. The base pack resets the manifest. The second pass adds six neighborhood scenes and the oak, stone, linen and marble textures. Recheck clip alignment, floor hit areas and material crops after changing sources.
+
+## Media evidence and limitations
+
+- All scenes are illustrative. `media/index.json` records sources, crops, variants and permissions. `media/prompts.json` stores prompts. The image generator did not expose seeds. The exterior prompt requested 12 storeys. The rendered exterior showed nine residential rows over the lobby, which determined the calibration and inventory. The earlier balcony strip remains as a legacy asset.
+- The room, amenity and directional stills came from generated contact sheets. The fallback balcony illustration used FLUX.1 Schnell at 1024 × 576 with seed 1729 and four steps. The 144 opening records share four directional outlooks. No exact sightlines, surveyed building model, 4K source or HDR master were supplied.
+- The local arrival clip adds traffic, a pedestrian and foliage motion to a fixed perspective. The earlier ffprobe check recorded 240 H.264 frames at 1280 × 720 and 24 fps over 10 seconds in 8-bit BT.709 SDR. The viewer adds the camera move. The Wan archive lacked weights and no inference ran. A three-second LTX 2.3 trial changed the tower and street layout and was discarded.
 
