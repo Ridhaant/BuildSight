@@ -1,118 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BuildSight · Interactive Building, Floor Plan &amp; Room-View Walkthrough</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <h1>BuildSight · Virtual Building &amp; Floor-Plan Walkthrough</h1>
-      <p id="prop-subtitle">Browse floors, zoom into apartments, inspect Kitchen/Bath/Bedroom layout, views &amp; accessibility online</p>
-    </div>
-    <div class="topbar-controls">
-      <div class="select-wrap">
-        <label for="property-select">Property:</label>
-        <select id="property-select" aria-label="Select property"></select>
-      </div>
-      <button id="btn-prev-floor" type="button" title="Move Down One Floor">↓ Lower Floor</button>
-      <button id="btn-next-floor" type="button" title="Move Up One Floor">↑ Higher Floor</button>
-      <button id="btn-access-toggle" type="button" class="btn-accent">♿ Accessibility Path: OFF</button>
-    </div>
-  </header>
-
-  <div class="notice-banner" id="notice-banner">
-    <strong>Architectural Spec Mode:</strong> Interactive SVG/Canvas walkthrough built from structured floor-plate specs (Sample Demonstration Data — not live RERA listings).
-    Local GPU check (<code id="gpu-note">GTX 1650 · 4 GB VRAM</code>) cannot run <code>Wan2.2</code> locally (requires <code>&gt;= 24 GB</code> VRAM for TI2V-5B / <code>80 GB</code> for I2V-A14B); use the <strong>Wan 2.2 Cloud Pipeline</strong> tab below to batch-render real site photos on cloud GPUs.
-  </div>
-
-  <main class="layout">
-    <!-- Left Column: Vertical Building Elevation / Floor Switcher -->
-    <aside class="panel">
-      <h2>Building Floors</h2>
-      <p style="font-size:0.76rem;color:var(--muted);margin:0 0 10px;">Select any level to inspect its full floor plate and elevation views.</p>
-      <div id="floor-stack" class="floor-stack"></div>
-
-      <h2 style="margin-top:16px;">Room Zone Key</h2>
-      <div class="legend">
-        <span class="leg-item"><span class="swatch" style="background:var(--bed);border-color:var(--bed-stroke);"></span>Bedroom</span>
-        <span class="leg-item"><span class="swatch" style="background:var(--bath);border-color:var(--bath-stroke);"></span>Bathroom</span>
-        <span class="leg-item"><span class="swatch" style="background:var(--kitchen);border-color:var(--kitchen-stroke);"></span>Kitchen</span>
-        <span class="leg-item"><span class="swatch" style="background:var(--living);border-color:var(--living-stroke);"></span>Living / Deck</span>
-      </div>
-    </aside>
-
-    <!-- Center Column: Full Floor Plan -> Unit Zoom Blueprint -->
-    <section class="panel">
-      <div class="plan-header">
-        <div>
-          <h2 id="plan-heading" style="margin:0;">Floor Plan</h2>
-          <div id="plan-sub" style="font-size:0.78rem;color:var(--muted);">Click any apartment or room below to zoom in and explore interior &amp; window views.</div>
-        </div>
-        <div class="plan-toolbar">
-          <button id="btn-whole-floor" type="button" class="btn-light active">Whole Floor Plan</button>
-          <button id="btn-zoom-unit" type="button" class="btn-light">Zoom Into Selected Unit</button>
-        </div>
-      </div>
-
-      <div class="svg-stage">
-        <svg id="floorplan-svg" viewBox="0 0 1000 640" role="img" aria-label="Interactive Building Floor Plan"></svg>
-      </div>
-
-      <div class="floor-summary">
-        <div id="floor-summary-text"></div>
-        <div id="floor-highlights" class="pill-row"></div>
-      </div>
-    </section>
-
-    <!-- Right Column: Virtual House Interior + Room Window View -->
-    <section class="panel">
-      <div class="plan-header">
-        <h2 style="margin:0;">Inside House &amp; Room View</h2>
-        <div class="plan-toolbar" id="tod-controls">
-          <button type="button" class="btn-light active" data-tod="day">☀ Day</button>
-          <button type="button" class="btn-light" data-tod="golden">🌇 Golden</button>
-          <button type="button" class="btn-light" data-tod="night">🌙 Night</button>
-        </div>
-      </div>
-
-      <div class="canvas-wrap">
-        <canvas id="room-canvas" width="520" height="340"></canvas>
-      </div>
-
-      <div id="room-quick-pills" class="pill-row" style="margin-top:10px;"></div>
-
-      <div class="room-meta">
-        <div class="room-title-row">
-          <h3 id="room-title">Select a Room</h3>
-          <span class="room-dims" id="room-dims"></span>
-        </div>
-        <p class="room-desc" id="room-desc"></p>
-        <div style="font-size:0.78rem;font-weight:700;margin-top:8px;color:var(--accent);" id="room-view-badge"></div>
-        <div class="pill-row" id="room-fixtures"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Bottom Details: Building Features, Accessibility Specs, Property Overview, Wan 2.2 Cloud Pipeline -->
-  <section class="details-section">
-    <div class="panel">
-      <div class="tabs" id="detail-tabs">
-        <button type="button" class="btn-light active" data-tab="tab-features">Building Features &amp; Amenities</button>
-        <button type="button" class="btn-light" data-tab="tab-access">Accessibility Details</button>
-        <button type="button" class="btn-light" data-tab="tab-all">All Property Specs &amp; Rooms</button>
-        <button type="button" class="btn-light" data-tab="tab-wan22">Wan 2.2 Cloud Render Pipeline</button>
-      </div>
-
-      <div id="tab-features" class="tab-panel active card-grid"></div>
-      <div id="tab-access" class="tab-panel"></div>
-      <div id="tab-all" class="tab-panel"></div>
-      <div id="tab-wan22" class="tab-panel"></div>
-    </div>
-  </section>
-
-  <script type="module" src="app.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>BuildSight · Residence tour</title>
+    <link rel="icon" href="data:," />
+    <link rel="preload" href="media/sans.woff2" as="font" crossorigin />
+    <script>
+      if (!location.search && !location.hash) {
+        const poster = document.createElement('link')
+        poster.rel = 'preload'
+        poster.as = 'image'
+        poster.href = 'media/aerial-small.webp'
+        document.head.append(poster)
+      }
+    </script>
+    <link rel="stylesheet" href="tour/style.css" />
+    <link rel="stylesheet" href="tour/floors.css" />
+  </head>
+  <body>
+    <main id="app">
+      <div id="stage"><div id="scene"></div></div>
+      <div id="shade"></div>
+      <header>
+        <button class="brand" data-do="home" aria-label="BuildSight home">
+          <svg
+            viewBox="0 0 40 44"
+            width="38"
+            height="42"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linejoin="round"
+          >
+            <path d="M3 37V13L19 3v34l-6-3V13l-5 3v19M19 3l12 7v10M24 12v26l13-6V19l-8-5v16l3-2v-5" /></svg
+          >BuildSight
+        </button>
+        <nav aria-label="Tour"></nav>
+        <div class="actions"></div>
+      </header>
+      <div id="content"></div>
+      <div id="tools"></div>
+      <div id="caption"></div>
+      <div id="popover" hidden></div>
+      <div id="status" role="status" class="sr"></div>
+    </main>
+    <noscript>This tour requires JavaScript. WebGL is optional.</noscript>
+    <script type="module" src="tour/main.js"></script>
+  </body>
 </html>

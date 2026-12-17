@@ -1,0 +1,5652 @@
+{
+  "id": "nandi",
+  "name": "Nandi Courtyard",
+  "city": "Demo district",
+  "demo": true,
+  "orientation": "North up",
+  "access": "Level lift access and a 1 m entrance door.",
+  "areaDefinition": "Internal floor area excluding balcony and walls",
+  "sides": [
+    {
+      "id": "west",
+      "outlook": "Sea link",
+      "media": "west",
+      "elevation": "balconies"
+    },
+    {
+      "id": "north",
+      "outlook": "Skyline",
+      "media": "north",
+      "elevation": "balconies"
+    },
+    {
+      "id": "east",
+      "outlook": "Park",
+      "media": "east",
+      "elevation": "balconies"
+    },
+    {
+      "id": "south",
+      "outlook": "Palm avenue",
+      "media": "south",
+      "elevation": "balconies"
+    }
+  ],
+  "cameras": {
+    "aerial": {
+      "media": "aerial",
+      "x": [
+        855,
+        1140,
+        1355
+      ],
+      "rows": [
+        [
+          314,
+          260,
+          298
+        ],
+        [
+          350,
+          312,
+          341
+        ],
+        [
+          384,
+          363,
+          381
+        ],
+        [
+          419,
+          412,
+          419
+        ],
+        [
+          454,
+          456,
+          456
+        ],
+        [
+          490,
+          502,
+          494
+        ],
+        [
+          524,
+          550,
+          534
+        ],
+        [
+          557,
+          599,
+          572
+        ],
+        [
+          592,
+          646,
+          610
+        ],
+        [
+          624,
+          692,
+          648
+        ]
+      ]
+    },
+    "close": {
+      "media": "close",
+      "x": [
+        901,
+        1287,
+        1584
+      ],
+      "rows": [
+        [
+          212,
+          137,
+          188
+        ],
+        [
+          263,
+          214,
+          250
+        ],
+        [
+          312,
+          280,
+          303
+        ],
+        [
+          360,
+          345,
+          355
+        ],
+        [
+          409,
+          409,
+          409
+        ],
+        [
+          457,
+          476,
+          463
+        ],
+        [
+          505,
+          542,
+          518
+        ],
+        [
+          555,
+          611,
+          573
+        ],
+        [
+          603,
+          682,
+          626
+        ],
+        [
+          651,
+          745,
+          680
+        ]
+      ]
+    }
+  },
+  "amenities": [
+    {
+      "id": "lobby",
+      "name": "Grand lobby",
+      "level": "Ground floor",
+      "info": "A limestone reception desk, a lounge and a staffed concierge.",
+      "access": "Enter through the step-free west drop-off. Guests check in at reception.",
+      "x": 1080,
+      "y": 777,
+      "media": "lobby"
+    },
+    {
+      "id": "lifts",
+      "name": "Lift lobby",
+      "level": "All floors",
+      "info": "Two passenger lifts with tactile controls and voice announcements.",
+      "access": "Follow the level passage behind reception. Use a resident key to reach the flats.",
+      "x": 1265,
+      "y": 712,
+      "media": "lifts"
+    },
+    {
+      "id": "garden",
+      "name": "Palm garden",
+      "level": "Ground floor",
+      "info": "A sheltered garden with shaded seating and a paved walking loop.",
+      "access": "Take the south door from the lobby. The garden path is step-free and open to residents.",
+      "x": 874,
+      "y": 712,
+      "media": "garden"
+    },
+    {
+      "id": "roof",
+      "name": "Roof terrace",
+      "level": "Above floor 9",
+      "info": "A planted deck, shaded seating and an open-air dining area.",
+      "access": "Take either lift to the terrace. Resident key access from 6 am to 10 pm.",
+      "x": 1278,
+      "y": 110,
+      "media": "roof"
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "metro",
+      "name": "Crest station",
+      "kind": "Transit",
+      "x": 240,
+      "y": -340,
+      "info": "The neighborhood rail stop, just beyond the north end of the park."
+    },
+    {
+      "id": "park",
+      "name": "Canopy park",
+      "kind": "Park",
+      "x": 300,
+      "y": 40,
+      "info": "Broad lawns, a running loop and a shaded playground east of the building."
+    },
+    {
+      "id": "school",
+      "name": "Palm Grove School",
+      "kind": "School",
+      "x": 120,
+      "y": 330,
+      "info": "A neighborhood primary school with its entrance on Palm Avenue."
+    },
+    {
+      "id": "market",
+      "name": "West End Market",
+      "kind": "Shopping",
+      "x": -165,
+      "y": 230,
+      "info": "Produce stalls, a bakery and everyday groceries near the promenade."
+    },
+    {
+      "id": "clinic",
+      "name": "Bay clinic",
+      "kind": "Healthcare",
+      "x": -60,
+      "y": -255,
+      "info": "A local outpatient center on the north side of the square."
+    }
+  ],
+  "floors": [
+    {
+      "id": "1",
+      "level": 1,
+      "core": "Stairs · Lift lobby · Stairs",
+      "ceiling": 2.9,
+      "units": [
+        {
+          "id": "N101",
+          "beds": 1,
+          "sides": [
+            "west",
+            "north"
+          ],
+          "width": 8,
+          "height": 10,
+          "area": 71,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                6,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                4,
+                2.5,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N101-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 5.6
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4,
+                4,
+                1.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                5.5,
+                4,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                0,
+                8,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N101-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 5.6
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                4,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N101-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 5.6
+              }
+            }
+          ]
+        },
+        {
+          "id": "N102",
+          "beds": 3,
+          "sides": [
+            "east",
+            "north"
+          ],
+          "width": 15,
+          "height": 10,
+          "area": 141,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                9.5,
+                4,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N102-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 5.6
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4.5,
+                4,
+                5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                4,
+                4.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                9,
+                0,
+                6,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N102-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 5.6
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                4.5,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N102-second-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 5.6
+              }
+            },
+            {
+              "id": "third",
+              "name": "Third bedroom",
+              "short": "Bed 3",
+              "rect": [
+                0,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Twin beds with integrated storage and oak flooring.",
+              "media": "third",
+              "view": {
+                "id": "N102-third-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 5.6
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                6.5,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "shower",
+              "name": "Shower room",
+              "short": "Bath 2",
+              "rect": [
+                3,
+                7.5,
+                3.5,
+                2.5
+              ],
+              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                13.5,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N102-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 5.6
+              }
+            }
+          ]
+        },
+        {
+          "id": "N103",
+          "beds": 2,
+          "sides": [
+            "west",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                8.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N103-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 5.6
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                5.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                9,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N103-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 5.6
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                7,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N103-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 5.6
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                5.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N103-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 5.6
+              }
+            }
+          ]
+        },
+        {
+          "id": "N104",
+          "beds": 2,
+          "sides": [
+            "east",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                6,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N104-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 5.6
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                2.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                4.5,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N104-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 5.6
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                0,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N104-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 5.6
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                3,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                10,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N104-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 5.6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "level": 2,
+      "core": "Stairs · Lift lobby · Stairs",
+      "ceiling": 2.9,
+      "units": [
+        {
+          "id": "N201",
+          "beds": 1,
+          "sides": [
+            "west",
+            "north"
+          ],
+          "width": 8,
+          "height": 10,
+          "area": 71,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                6,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                4,
+                2.5,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N201-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 8.9
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4,
+                4,
+                1.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                5.5,
+                4,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                0,
+                8,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N201-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 8.9
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                4,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N201-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 8.9
+              }
+            }
+          ]
+        },
+        {
+          "id": "N202",
+          "beds": 3,
+          "sides": [
+            "east",
+            "north"
+          ],
+          "width": 15,
+          "height": 10,
+          "area": 141,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                9.5,
+                4,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N202-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 8.9
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4.5,
+                4,
+                5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                4,
+                4.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                9,
+                0,
+                6,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N202-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 8.9
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                4.5,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N202-second-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 8.9
+              }
+            },
+            {
+              "id": "third",
+              "name": "Third bedroom",
+              "short": "Bed 3",
+              "rect": [
+                0,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Twin beds with integrated storage and oak flooring.",
+              "media": "third",
+              "view": {
+                "id": "N202-third-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 8.9
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                6.5,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "shower",
+              "name": "Shower room",
+              "short": "Bath 2",
+              "rect": [
+                3,
+                7.5,
+                3.5,
+                2.5
+              ],
+              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                13.5,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N202-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 8.9
+              }
+            }
+          ]
+        },
+        {
+          "id": "N203",
+          "beds": 2,
+          "sides": [
+            "west",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                8.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N203-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 8.9
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                5.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                9,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N203-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 8.9
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                7,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N203-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 8.9
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                5.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N203-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 8.9
+              }
+            }
+          ]
+        },
+        {
+          "id": "N204",
+          "beds": 2,
+          "sides": [
+            "east",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                6,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N204-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 8.9
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                2.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                4.5,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N204-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 8.9
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                0,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N204-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 8.9
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                3,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                10,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N204-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 8.9
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "level": 3,
+      "core": "Stairs · Lift lobby · Stairs",
+      "ceiling": 2.9,
+      "units": [
+        {
+          "id": "N301",
+          "beds": 1,
+          "sides": [
+            "west",
+            "north"
+          ],
+          "width": 8,
+          "height": 10,
+          "area": 71,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                6,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                4,
+                2.5,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N301-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 12.2
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4,
+                4,
+                1.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                5.5,
+                4,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                0,
+                8,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N301-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 12.2
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                4,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N301-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 12.2
+              }
+            }
+          ]
+        },
+        {
+          "id": "N302",
+          "beds": 3,
+          "sides": [
+            "east",
+            "north"
+          ],
+          "width": 15,
+          "height": 10,
+          "area": 141,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                9.5,
+                4,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N302-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 12.2
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4.5,
+                4,
+                5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                4,
+                4.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                9,
+                0,
+                6,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N302-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 12.2
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                4.5,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N302-second-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 12.2
+              }
+            },
+            {
+              "id": "third",
+              "name": "Third bedroom",
+              "short": "Bed 3",
+              "rect": [
+                0,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Twin beds with integrated storage and oak flooring.",
+              "media": "third",
+              "view": {
+                "id": "N302-third-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 12.2
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                6.5,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "shower",
+              "name": "Shower room",
+              "short": "Bath 2",
+              "rect": [
+                3,
+                7.5,
+                3.5,
+                2.5
+              ],
+              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                13.5,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N302-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 12.2
+              }
+            }
+          ]
+        },
+        {
+          "id": "N303",
+          "beds": 2,
+          "sides": [
+            "west",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                8.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N303-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 12.2
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                5.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                9,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N303-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 12.2
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                7,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N303-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 12.2
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                5.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N303-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 12.2
+              }
+            }
+          ]
+        },
+        {
+          "id": "N304",
+          "beds": 2,
+          "sides": [
+            "east",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                6,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N304-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 12.2
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                2.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                4.5,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N304-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 12.2
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                0,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N304-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 12.2
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                3,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                10,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N304-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 12.2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "level": 4,
+      "core": "Stairs · Lift lobby · Stairs",
+      "ceiling": 2.9,
+      "units": [
+        {
+          "id": "N401",
+          "beds": 1,
+          "sides": [
+            "west",
+            "north"
+          ],
+          "width": 8,
+          "height": 10,
+          "area": 71,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                6,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                4,
+                2.5,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N401-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 15.5
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4,
+                4,
+                1.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                5.5,
+                4,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                0,
+                8,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N401-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 15.5
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                4,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N401-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 15.5
+              }
+            }
+          ]
+        },
+        {
+          "id": "N402",
+          "beds": 3,
+          "sides": [
+            "east",
+            "north"
+          ],
+          "width": 15,
+          "height": 10,
+          "area": 141,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                9.5,
+                4,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N402-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 15.5
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4.5,
+                4,
+                5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                4,
+                4.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                9,
+                0,
+                6,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N402-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 15.5
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                4.5,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N402-second-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 15.5
+              }
+            },
+            {
+              "id": "third",
+              "name": "Third bedroom",
+              "short": "Bed 3",
+              "rect": [
+                0,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Twin beds with integrated storage and oak flooring.",
+              "media": "third",
+              "view": {
+                "id": "N402-third-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 15.5
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                6.5,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "shower",
+              "name": "Shower room",
+              "short": "Bath 2",
+              "rect": [
+                3,
+                7.5,
+                3.5,
+                2.5
+              ],
+              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                13.5,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N402-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 15.5
+              }
+            }
+          ]
+        },
+        {
+          "id": "N403",
+          "beds": 2,
+          "sides": [
+            "west",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                8.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N403-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 15.5
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                5.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                9,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N403-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 15.5
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                7,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N403-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 15.5
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                5.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N403-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 15.5
+              }
+            }
+          ]
+        },
+        {
+          "id": "N404",
+          "beds": 2,
+          "sides": [
+            "east",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                6,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N404-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 15.5
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                2.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                4.5,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N404-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 15.5
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                0,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N404-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 15.5
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                3,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                10,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N404-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 15.5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "level": 5,
+      "core": "Stairs · Lift lobby · Stairs",
+      "ceiling": 2.9,
+      "units": [
+        {
+          "id": "N501",
+          "beds": 1,
+          "sides": [
+            "west",
+            "north"
+          ],
+          "width": 8,
+          "height": 10,
+          "area": 71,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                6,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                4,
+                2.5,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N501-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 18.8
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4,
+                4,
+                1.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                5.5,
+                4,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                0,
+                8,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N501-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 18.8
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                4,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N501-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 18.8
+              }
+            }
+          ]
+        },
+        {
+          "id": "N502",
+          "beds": 3,
+          "sides": [
+            "east",
+            "north"
+          ],
+          "width": 15,
+          "height": 10,
+          "area": 141,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                9.5,
+                4,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N502-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 18.8
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4.5,
+                4,
+                5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                4,
+                4.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                9,
+                0,
+                6,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N502-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 18.8
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                4.5,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N502-second-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 18.8
+              }
+            },
+            {
+              "id": "third",
+              "name": "Third bedroom",
+              "short": "Bed 3",
+              "rect": [
+                0,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Twin beds with integrated storage and oak flooring.",
+              "media": "third",
+              "view": {
+                "id": "N502-third-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 18.8
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                6.5,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "shower",
+              "name": "Shower room",
+              "short": "Bath 2",
+              "rect": [
+                3,
+                7.5,
+                3.5,
+                2.5
+              ],
+              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                13.5,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N502-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 18.8
+              }
+            }
+          ]
+        },
+        {
+          "id": "N503",
+          "beds": 2,
+          "sides": [
+            "west",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                8.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N503-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 18.8
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                5.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                9,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N503-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 18.8
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                7,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N503-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 18.8
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                5.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N503-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 18.8
+              }
+            }
+          ]
+        },
+        {
+          "id": "N504",
+          "beds": 2,
+          "sides": [
+            "east",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                6,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N504-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 18.8
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                2.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                4.5,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N504-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 18.8
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                0,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N504-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 18.8
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                3,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                10,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N504-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 18.8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "level": 6,
+      "core": "Stairs · Lift lobby · Stairs",
+      "ceiling": 2.9,
+      "units": [
+        {
+          "id": "N601",
+          "beds": 1,
+          "sides": [
+            "west",
+            "north"
+          ],
+          "width": 8,
+          "height": 10,
+          "area": 71,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                6,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                4,
+                2.5,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N601-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 22.1
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4,
+                4,
+                1.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                5.5,
+                4,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                0,
+                8,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N601-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 22.1
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                4,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N601-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 22.1
+              }
+            }
+          ]
+        },
+        {
+          "id": "N602",
+          "beds": 3,
+          "sides": [
+            "east",
+            "north"
+          ],
+          "width": 15,
+          "height": 10,
+          "area": 141,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                9.5,
+                4,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N602-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 22.1
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4.5,
+                4,
+                5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                4,
+                4.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                9,
+                0,
+                6,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N602-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 22.1
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                4.5,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N602-second-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 22.1
+              }
+            },
+            {
+              "id": "third",
+              "name": "Third bedroom",
+              "short": "Bed 3",
+              "rect": [
+                0,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Twin beds with integrated storage and oak flooring.",
+              "media": "third",
+              "view": {
+                "id": "N602-third-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 22.1
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                6.5,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "shower",
+              "name": "Shower room",
+              "short": "Bath 2",
+              "rect": [
+                3,
+                7.5,
+                3.5,
+                2.5
+              ],
+              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                13.5,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N602-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 22.1
+              }
+            }
+          ]
+        },
+        {
+          "id": "N603",
+          "beds": 2,
+          "sides": [
+            "west",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                8.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N603-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 22.1
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                5.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                9,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N603-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 22.1
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                7,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N603-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 22.1
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                5.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N603-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 22.1
+              }
+            }
+          ]
+        },
+        {
+          "id": "N604",
+          "beds": 2,
+          "sides": [
+            "east",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                6,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N604-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 22.1
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                2.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                4.5,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N604-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 22.1
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                0,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N604-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 22.1
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                3,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                10,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N604-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 22.1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "level": 7,
+      "core": "Stairs · Lift lobby · Stairs",
+      "ceiling": 2.9,
+      "units": [
+        {
+          "id": "N701",
+          "beds": 1,
+          "sides": [
+            "west",
+            "north"
+          ],
+          "width": 8,
+          "height": 10,
+          "area": 71,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                6,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                4,
+                2.5,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N701-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 25.4
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4,
+                4,
+                1.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                5.5,
+                4,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                0,
+                8,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N701-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 25.4
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                4,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N701-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 25.4
+              }
+            }
+          ]
+        },
+        {
+          "id": "N702",
+          "beds": 3,
+          "sides": [
+            "east",
+            "north"
+          ],
+          "width": 15,
+          "height": 10,
+          "area": 141,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                9.5,
+                4,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N702-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 25.4
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4.5,
+                4,
+                5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                4,
+                4.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                9,
+                0,
+                6,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N702-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 25.4
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                4.5,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N702-second-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 25.4
+              }
+            },
+            {
+              "id": "third",
+              "name": "Third bedroom",
+              "short": "Bed 3",
+              "rect": [
+                0,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Twin beds with integrated storage and oak flooring.",
+              "media": "third",
+              "view": {
+                "id": "N702-third-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 25.4
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                6.5,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "shower",
+              "name": "Shower room",
+              "short": "Bath 2",
+              "rect": [
+                3,
+                7.5,
+                3.5,
+                2.5
+              ],
+              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                13.5,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N702-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 25.4
+              }
+            }
+          ]
+        },
+        {
+          "id": "N703",
+          "beds": 2,
+          "sides": [
+            "west",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                8.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N703-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 25.4
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                5.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                9,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N703-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 25.4
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                7,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N703-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 25.4
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                5.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N703-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 25.4
+              }
+            }
+          ]
+        },
+        {
+          "id": "N704",
+          "beds": 2,
+          "sides": [
+            "east",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                6,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N704-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 25.4
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                2.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                4.5,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N704-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 25.4
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                0,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N704-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 25.4
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                3,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                10,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N704-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 25.4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "level": 8,
+      "core": "Stairs · Lift lobby · Stairs",
+      "ceiling": 2.9,
+      "units": [
+        {
+          "id": "N801",
+          "beds": 1,
+          "sides": [
+            "west",
+            "north"
+          ],
+          "width": 8,
+          "height": 10,
+          "area": 71,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                6,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                4,
+                2.5,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N801-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 28.7
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4,
+                4,
+                1.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                5.5,
+                4,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                0,
+                8,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N801-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 28.7
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                4,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N801-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 28.7
+              }
+            }
+          ]
+        },
+        {
+          "id": "N802",
+          "beds": 3,
+          "sides": [
+            "east",
+            "north"
+          ],
+          "width": 15,
+          "height": 10,
+          "area": 141,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                9.5,
+                4,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N802-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 28.7
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4.5,
+                4,
+                5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                4,
+                4.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                9,
+                0,
+                6,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N802-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 28.7
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                4.5,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N802-second-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 28.7
+              }
+            },
+            {
+              "id": "third",
+              "name": "Third bedroom",
+              "short": "Bed 3",
+              "rect": [
+                0,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Twin beds with integrated storage and oak flooring.",
+              "media": "third",
+              "view": {
+                "id": "N802-third-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 28.7
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                6.5,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "shower",
+              "name": "Shower room",
+              "short": "Bath 2",
+              "rect": [
+                3,
+                7.5,
+                3.5,
+                2.5
+              ],
+              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                13.5,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N802-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 28.7
+              }
+            }
+          ]
+        },
+        {
+          "id": "N803",
+          "beds": 2,
+          "sides": [
+            "west",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                8.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N803-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 28.7
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                5.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                9,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N803-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 28.7
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                7,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N803-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 28.7
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                5.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N803-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 28.7
+              }
+            }
+          ]
+        },
+        {
+          "id": "N804",
+          "beds": 2,
+          "sides": [
+            "east",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                6,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N804-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 28.7
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                2.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                4.5,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N804-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 28.7
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                0,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N804-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 28.7
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                3,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                10,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N804-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 28.7
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "level": 9,
+      "core": "Stairs · Lift lobby · Stairs",
+      "ceiling": 2.9,
+      "units": [
+        {
+          "id": "N901",
+          "beds": 1,
+          "sides": [
+            "west",
+            "north"
+          ],
+          "width": 8,
+          "height": 10,
+          "area": 71,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                6,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                4,
+                2.5,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N901-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 32
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4,
+                4,
+                1.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                5.5,
+                4,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                0,
+                8,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N901-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 32
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                4,
+                7.5,
+                2,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N901-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 32
+              }
+            }
+          ]
+        },
+        {
+          "id": "N902",
+          "beds": 3,
+          "sides": [
+            "east",
+            "north"
+          ],
+          "width": 15,
+          "height": 10,
+          "area": 141,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                9.5,
+                4,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N902-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 32
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                4.5,
+                4,
+                5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                4,
+                4.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                9,
+                0,
+                6,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N902-main-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 32
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                4.5,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N902-second-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 32
+              }
+            },
+            {
+              "id": "third",
+              "name": "Third bedroom",
+              "short": "Bed 3",
+              "rect": [
+                0,
+                0,
+                4.5,
+                4
+              ],
+              "info": "Twin beds with integrated storage and oak flooring.",
+              "media": "third",
+              "view": {
+                "id": "N902-third-north",
+                "opening": "window",
+                "direction": "north",
+                "media": "north",
+                "eyeHeight": 32
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                6.5,
+                7.5,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "shower",
+              "name": "Shower room",
+              "short": "Bath 2",
+              "rect": [
+                3,
+                7.5,
+                3.5,
+                2.5
+              ],
+              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                13.5,
+                4,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N902-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 32
+              }
+            }
+          ]
+        },
+        {
+          "id": "N903",
+          "beds": 2,
+          "sides": [
+            "west",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                8.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                1.5,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N903-living-west",
+                "opening": "window",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 32
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                5.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                9,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                0,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N903-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 32
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                7,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N903-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 32
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                5.5,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                0,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N903-balcony-west",
+                "opening": "balcony",
+                "direction": "west",
+                "media": "west",
+                "eyeHeight": 32
+              }
+            }
+          ]
+        },
+        {
+          "id": "N904",
+          "beds": 2,
+          "sides": [
+            "east",
+            "south"
+          ],
+          "width": 11.5,
+          "height": 10,
+          "area": 106,
+          "rooms": [
+            {
+              "id": "entry",
+              "name": "Entry hall",
+              "short": "Hall",
+              "rect": [
+                0,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Flush stone threshold, oak shoe cabinet and a full-height mirror.",
+              "media": "entry"
+            },
+            {
+              "id": "living",
+              "name": "Living room",
+              "short": "Living",
+              "rect": [
+                6,
+                0,
+                4,
+                6
+              ],
+              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "media": "living",
+              "view": {
+                "id": "N904-living-east",
+                "opening": "window",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 32
+              }
+            },
+            {
+              "id": "dining",
+              "name": "Dining room",
+              "short": "Dining",
+              "rect": [
+                2.5,
+                2.5,
+                3.5,
+                3.5
+              ],
+              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "media": "dining"
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "short": "Kitchen",
+              "rect": [
+                0,
+                2.5,
+                2.5,
+                3.5
+              ],
+              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "media": "kitchen"
+            },
+            {
+              "id": "main",
+              "name": "Main bedroom",
+              "short": "Bed 1",
+              "rect": [
+                4.5,
+                6,
+                7,
+                4
+              ],
+              "info": "Engineered oak, a built-in wardrobe and a king bed.",
+              "media": "main",
+              "view": {
+                "id": "N904-main-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 32
+              }
+            },
+            {
+              "id": "second",
+              "name": "Second bedroom",
+              "short": "Bed 2",
+              "rect": [
+                0,
+                6,
+                4.5,
+                4
+              ],
+              "info": "Oak floor, double bed, writing desk and wardrobe.",
+              "media": "second",
+              "view": {
+                "id": "N904-second-south",
+                "opening": "window",
+                "direction": "south",
+                "media": "south",
+                "eyeHeight": 32
+              }
+            },
+            {
+              "id": "bath",
+              "name": "Bathroom",
+              "short": "Bath",
+              "rect": [
+                3,
+                0,
+                3,
+                2.5
+              ],
+              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "media": "bath"
+            },
+            {
+              "id": "balcony",
+              "name": "Balcony",
+              "short": "Deck",
+              "rect": [
+                10,
+                0,
+                1.5,
+                6
+              ],
+              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "media": "balcony",
+              "view": {
+                "id": "N904-balcony-east",
+                "opening": "balcony",
+                "direction": "east",
+                "media": "east",
+                "eyeHeight": 32
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

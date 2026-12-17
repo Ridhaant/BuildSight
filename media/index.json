@@ -1,0 +1,603 @@
+{
+  "close": {
+    "id": "close",
+    "file": "media/close.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-e8f869e4-2694-4c2d-85b4-ac5e4ad34d42.png",
+    "prompt": "hero",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": null,
+    "size": [
+      1672,
+      941
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "close",
+    "small": {
+      "file": "media/close-small.webp",
+      "size": [
+        1100,
+        619
+      ]
+    }
+  },
+  "aerial": {
+    "id": "aerial",
+    "file": "media/aerial.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-ae423f7b-b1d7-48c9-b17e-06b743afcb32.png",
+    "prompt": "wide",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": null,
+    "size": [
+      1672,
+      941
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "aerial",
+    "small": {
+      "file": "media/aerial-small.webp",
+      "size": [
+        960,
+        540
+      ]
+    },
+    "clip": {
+      "id": "arrival",
+      "file": "media/arrival.mp4",
+      "kind": "Rendered motion over AI visualization",
+      "duration": 10,
+      "source": "aerial",
+      "frames": 240,
+      "fps": 24,
+      "size": [
+        1280,
+        720
+      ],
+      "format": "AVC SDR BT.709 8-bit 4:2:0",
+      "captureDate": null,
+      "usage": "Generated for fictional tour",
+      "workflow": "checks/motion.cjs"
+    },
+    "reference": "close"
+  },
+  "living": {
+    "id": "living",
+    "file": "media/living.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-4eccb47c-f233-446f-9574-1924cfc96c62.png",
+    "prompt": "rooms",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 3,
+      "top": 3,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "living"
+  },
+  "dining": {
+    "id": "dining",
+    "file": "media/dining.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-4eccb47c-f233-446f-9574-1924cfc96c62.png",
+    "prompt": "rooms",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 839,
+      "top": 3,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "dining"
+  },
+  "kitchen": {
+    "id": "kitchen",
+    "file": "media/kitchen.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-4eccb47c-f233-446f-9574-1924cfc96c62.png",
+    "prompt": "rooms",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 3,
+      "top": 473,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "kitchen"
+  },
+  "entry": {
+    "id": "entry",
+    "file": "media/entry.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-4eccb47c-f233-446f-9574-1924cfc96c62.png",
+    "prompt": "rooms",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 839,
+      "top": 473,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "entry"
+  },
+  "main": {
+    "id": "main",
+    "file": "media/main.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-592b8619-968e-48ab-97b6-b7b752a9273f.png",
+    "prompt": "sleep",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 3,
+      "top": 3,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "main"
+  },
+  "second": {
+    "id": "second",
+    "file": "media/second.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-592b8619-968e-48ab-97b6-b7b752a9273f.png",
+    "prompt": "sleep",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 839,
+      "top": 3,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "second"
+  },
+  "third": {
+    "id": "third",
+    "file": "media/third.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-592b8619-968e-48ab-97b6-b7b752a9273f.png",
+    "prompt": "sleep",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 3,
+      "top": 473,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "third"
+  },
+  "bath": {
+    "id": "bath",
+    "file": "media/bath.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-592b8619-968e-48ab-97b6-b7b752a9273f.png",
+    "prompt": "sleep",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 839,
+      "top": 473,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "bath"
+  },
+  "west": {
+    "id": "west",
+    "file": "media/west.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-86d15c45-845d-4015-8512-8ce88dacccba.png",
+    "prompt": "views",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 3,
+      "top": 3,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "west"
+  },
+  "north": {
+    "id": "north",
+    "file": "media/north.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-86d15c45-845d-4015-8512-8ce88dacccba.png",
+    "prompt": "views",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 839,
+      "top": 3,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "north"
+  },
+  "east": {
+    "id": "east",
+    "file": "media/east.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-86d15c45-845d-4015-8512-8ce88dacccba.png",
+    "prompt": "views",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 3,
+      "top": 473,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "east"
+  },
+  "south": {
+    "id": "south",
+    "file": "media/south.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-86d15c45-845d-4015-8512-8ce88dacccba.png",
+    "prompt": "views",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 839,
+      "top": 473,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "south"
+  },
+  "lobby": {
+    "id": "lobby",
+    "file": "media/lobby.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-aca47050-2570-45db-8b90-9b6d05516522.png",
+    "prompt": "amenity",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 3,
+      "top": 3,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "lobby"
+  },
+  "lifts": {
+    "id": "lifts",
+    "file": "media/lifts.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-aca47050-2570-45db-8b90-9b6d05516522.png",
+    "prompt": "amenity",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 839,
+      "top": 3,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "lifts"
+  },
+  "garden": {
+    "id": "garden",
+    "file": "media/garden.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-aca47050-2570-45db-8b90-9b6d05516522.png",
+    "prompt": "amenity",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 3,
+      "top": 473,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "garden"
+  },
+  "roof": {
+    "id": "roof",
+    "file": "media/roof.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-aca47050-2570-45db-8b90-9b6d05516522.png",
+    "prompt": "amenity",
+    "seed": null,
+    "original": [
+      1672,
+      941
+    ],
+    "crop": {
+      "left": 839,
+      "top": 473,
+      "width": 830,
+      "height": 464
+    },
+    "size": [
+      830,
+      464
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "created": "2026-12-17",
+    "usage": "Generated for fictional tour",
+    "position": "roof"
+  },
+  "balcony": {
+    "id": "balcony",
+    "file": "media/balcony.webp",
+    "kind": "AI visualization",
+    "source": "black-forest-labs/FLUX.1-schnell",
+    "prompt": "balcony",
+    "seed": 1729,
+    "steps": 4,
+    "original": [
+      1024,
+      576
+    ],
+    "size": [
+      1024,
+      576
+    ],
+    "space": "srgb",
+    "depth": "uchar",
+    "usage": "Generated for fictional tour, Apache 2.0 model",
+    "position": "balcony",
+    "captureDate": null,
+    "created": "2026-12-17"
+  },
+  "balconies": {
+    "id": "balconies",
+    "file": "media/balconies.webp",
+    "kind": "AI visualization",
+    "source": "Built-in imagegen",
+    "sourceName": "exec-a5a8ecfe-80db-4e3e-bd49-3a77c024c631.png",
+    "prompt": "balconies",
+    "seed": null,
+    "original": [
+      1254,
+      1254
+    ],
+    "size": [
+      1254,
+      1254
+    ],
+    "depth": "uchar",
+    "space": "srgb",
+    "reference": "close",
+    "captureDate": null,
+    "usage": "Generated for fictional tour",
+    "position": "Shared demo balcony textures",
+    "bounds": [
+      10,
+      172,
+      326,
+      481,
+      635,
+      792,
+      947,
+      1095,
+      1243
+    ]
+  }
+}
