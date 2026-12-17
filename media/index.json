@@ -889,5 +889,89 @@
     "created": "2026-12-17",
     "usage": "Generated for fictional tour",
     "position": "marble"
+  },
+  "veneer": {
+    "id": "veneer",
+    "source": "https://polyhaven.com/a/oak_veneer_01",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/oak_veneer_01/oak_veneer_01_diff_4k.jpg",
+    "original": [
+      4096,
+      4096
+    ],
+    "sha256": "7e8c64811e580ef6664c20524606359c739e6fe030eff5c2c06c3482ecc8b1cf",
+    "usage": "CC0 1.0 · https://polyhaven.com/license",
+    "kind": "Surface texture",
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "position": "veneer",
+    "file": "media/veneer-1536.webp",
+    "size": [
+      1536,
+      1536
+    ],
+    "ultra": {
+      "file": "media/veneer-4096.webp",
+      "size": [
+        4096,
+        4096
+      ]
+    }
+  },
+  "planks": {
+    "id": "planks",
+    "source": "https://polyhaven.com/a/oak_wood_planks",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/oak_wood_planks/oak_wood_planks_diff_4k.jpg",
+    "original": [
+      4096,
+      4096
+    ],
+    "sha256": "aadbd93033fdfd15d875e85ce7da3558a8375ea282e55d6c3a3dd4ce5272f483",
+    "usage": "CC0 1.0 · https://polyhaven.com/license",
+    "kind": "Surface texture",
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "position": "planks",
+    "file": "media/planks-1536.webp",
+    "size": [
+      1536,
+      1536
+    ],
+    "ultra": {
+      "file": "media/planks-4096.webp",
+      "size": [
+        4096,
+        4096
+      ]
+    }
+  },
+  "plaster": {
+    "id": "plaster",
+    "source": "https://polyhaven.com/a/beige_wall_001",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/beige_wall_001/beige_wall_001_diff_4k.jpg",
+    "original": [
+      4096,
+      4096
+    ],
+    "sha256": "80062445c4122f72bd067cbc4ac511146c6a7de4a3bb4fe78237c9838e4def37",
+    "usage": "CC0 1.0 · https://polyhaven.com/license",
+    "kind": "Surface texture",
+    "depth": "uchar",
+    "space": "srgb",
+    "captureDate": null,
+    "position": "plaster",
+    "file": "media/plaster-1536.webp",
+    "size": [
+      1536,
+      1536
+    ],
+    "ultra": {
+      "file": "media/plaster-4096.webp",
+      "size": [
+        4096,
+        4096
+      ]
+    }
   }
 }

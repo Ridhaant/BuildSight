@@ -420,3 +420,297 @@
   z-index: 3;
   max-width: none;
 }
+.fittingRow {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  border-top: 1px solid #64563f24;
+  padding: 15px 3px;
+  gap: 18px;
+}
+.fittingRow small {
+  margin-top: 4px;
+  display: block;
+  color: #655f55;
+  font-size: 13px;
+  line-height: 1.42;
+}
+.fittingRow:hover {
+  background: #ece7dd;
+}
+/* Make the complete floor inventory visible even on portrait phones. */
+.house .hudBottom {
+  max-width: calc(100vw - 2 * var(--edge));
+  bottom: max(5.6%, 36px);
+}
+.house .stops {
+  flex-wrap: wrap;
+  gap: 3px;
+  border-radius: 24px;
+  width: max-content;
+  max-width: min(100%, 1140px);
+  margin-top: 14px;
+}
+.house .stops button {
+  padding: 5px 13px 5px 6px;
+  min-height: 42px;
+}
+.house .stops button b,
+.shortNext {
+  display: none;
+}
+.house .stops button:not(.active):hover {
+  background: #ffffff3b;
+}
+.house .stops button.active {
+  box-shadow: 0 2px 9px #17110c42;
+}
+.house .stops img {
+  width: 30px;
+  height: 30px;
+}
+.house .guidePlay {
+  color: #332815;
+  background: #fae1ab;
+  font-weight: 650;
+}
+.house .stopGuide {
+  padding: 6px;
+  width: 40px;
+  min-height: 40px;
+}
+.house .walkActions {
+  width: fit-content;
+  max-width: 100%;
+}
+.walkPad {
+  position: absolute;
+  bottom: max(25%, 192px);
+  right: var(--edge);
+  width: 86px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #fff9;
+  background: #15141052;
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  color: white;
+  box-shadow:
+    0 4px 18px #21180a26,
+    inset 0 0 0 6px #ffffff0b;
+  z-index: 2;
+}
+.walkPad span {
+  position: absolute;
+  inset: 18%;
+  border: 1px solid #fff5;
+  border-radius: 50%;
+}
+.walkPad span:before,
+.walkPad span:after {
+  content: '';
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 3px;
+  background: #fff;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 -37px white,
+    0 37px white,
+    37px 0 white,
+    -37px 0 white;
+}
+.walkPad span:after {
+  transform: translate(-50%, -50%) rotate(45deg);
+  opacity: 0.6;
+}
+.walkPad b {
+  position: absolute;
+  display: block;
+  width: 38%;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, #fffef8, #e9e1d1);
+  border-radius: 50%;
+  box-shadow: 0 4px 12px #0006;
+  pointer-events: none;
+}
+.walkPad:active {
+  background: #1514108a;
+  cursor: grabbing;
+}
+.walkPad:after {
+  content: 'Walk';
+  font: 600 11px/1.2 sans-serif;
+  text-shadow: 0 1px 5px #000;
+  top: calc(100% + 5px);
+  position: absolute;
+}
+.drawerOpen .walkPad {
+  display: none;
+}
+#app.walking #shade {
+  background: linear-gradient(#0a10185c, transparent 24%, transparent 54%, #0a0e11b8);
+}
+.house .kicker {
+  color: #fff;
+  text-shadow: 0 1px 7px #12110e;
+}
+@media (min-width: 761px) and (max-width: 1270px) {
+  .house .stops {
+    max-width: calc(100vw - 2 * var(--edge));
+    gap: 2px;
+  }
+  .house .stops button {
+    min-height: 36px;
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+  .house .stops button img {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .house .hudBottom {
+    left: 4%;
+    width: 92%;
+    max-width: 92%;
+    bottom: max(4.7%, 31px);
+  }
+  .house .hudBottom h1 {
+    font-size: clamp(26px, 7.8vw, 37px);
+    margin: 6px 0 12px;
+    max-width: 75%;
+  }
+  .house .stops {
+    width: 100%;
+    border-radius: 21px;
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 2px;
+  }
+  .house .stops button {
+    padding: 5px 2px;
+    min-height: 36px;
+    font-size: clamp(11px, 3vw, 14px);
+    gap: 0;
+  }
+  .house .stops button img,
+  .house .stops button:has(b) span,
+  .house .longNext {
+    display: none;
+  }
+  .house .stops button b,
+  .house .shortNext {
+    display: inline;
+    font-weight: 550;
+  }
+  .house .walkActions {
+    gap: 5px;
+  }
+  .house .pill {
+    padding: 7px 10px;
+    min-height: 38px;
+    gap: 5px;
+  }
+  .house .stopGuide {
+    width: 34px;
+    padding: 4px;
+  }
+  .walkPad {
+    width: 75px;
+    bottom: max(29%, 213px);
+    right: 5%;
+  }
+  .walkPad span:before,
+  .walkPad span:after {
+    box-shadow:
+      0 -31px white,
+      0 31px white,
+      31px 0 white,
+      -31px 0 white;
+  }
+  #app[data-mode='amenities'] .walkPad {
+    bottom: max(23%, 182px);
+  }
+}
+@media (max-width: 370px) {
+  .house .pill {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  .house .forward .shortNext {
+    display: none;
+  }
+  .house .forward {
+    min-width: 34px;
+  }
+  .house .stops button {
+    font-size: 10px;
+  }
+  .house .hudTop {
+    gap: 3px;
+  }
+}
+@media (max-height: 590px) {
+  .house .hudBottom {
+    bottom: 25px;
+  }
+  .house .hudTop {
+    top: 69px;
+  }
+  .house .hudBottom h1 {
+    font-size: 22px;
+    margin: 0 0 6px;
+  }
+  .house .stops {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 5px;
+    gap: 0;
+    padding: 3px;
+    border-radius: 15px;
+  }
+  .house .stops button {
+    font-size: 11px;
+    min-height: 30px;
+    flex: auto;
+    padding: 3px 6px;
+  }
+  .house .stops button img,
+  .house .stops button:has(b) span {
+    display: none;
+  }
+  .house .stops button b {
+    display: inline;
+    font-weight: 500;
+  }
+  .house .pill {
+    padding: 5px 9px;
+    min-height: 30px;
+    font-size: 11px;
+  }
+  .walkPad,
+  #app[data-mode='amenities'] .walkPad {
+    width: 62px;
+    bottom: 31%;
+    right: 4vw;
+  }
+  .walkPad span:before,
+  .walkPad span:after {
+    box-shadow:
+      0 -25px white,
+      0 25px white,
+      25px 0 white,
+      -25px 0 white;
+  }
+}

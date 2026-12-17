@@ -174,7 +174,7 @@ function flat(n, k) {
     4,
     livingWidth,
     6,
-    'Limestone floor, linen seating and full-height sliding glazing.',
+    'Linen sofa, pendant lights, TV console and sliding doors to the balcony.',
     side,
   )
   const d = 1.5 + livingWidth,
@@ -187,7 +187,9 @@ function flat(n, k) {
     4,
     remainder - (beds === 3 ? 4.5 : 2.5),
     3.5,
-    'Oak dining table, pendant lighting and a fitted sideboard.',
+    beds === 1
+      ? 'Oak dining table set for two under a pendant light.'
+      : 'Oak dining table set for four under a pendant light.',
   )
   add(
     'kitchen',
@@ -197,7 +199,8 @@ function flat(n, k) {
     4,
     beds === 3 ? 4.5 : 2.5,
     3.5,
-    'Stone worktops, a gas hob and full-height pantry storage.',
+    'Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.' +
+      (beds === 3 ? ' A separate island adds preparation space.' : ''),
   )
   const master = beds === 1 ? width : width - 4.5 * (beds - 1)
   add(
@@ -243,7 +246,7 @@ function flat(n, k) {
     7.5,
     beds === 1 ? 2 : 3,
     2.5,
-    'Textured stone tile, a walk-in shower and a vanity with drawers.',
+    'Glass shower, wall-hung toilet, basin, mirror and vanity storage.',
   )
   if (beds === 3)
     add(
@@ -254,7 +257,7 @@ function flat(n, k) {
       7.5,
       3.5,
       2.5,
-      'Stone basin, glazed shower enclosure and a recessed vanity.',
+      'Second shower with a glass partition, recessed shelving, toilet and stone vanity.',
       null,
       'bath',
     )
@@ -266,7 +269,7 @@ function flat(n, k) {
     4,
     1.5,
     6,
-    'Timber decking with a glazed balustrade and sliding doors.',
+    'Timber deck, outdoor chair and side table behind a glass balustrade.',
     side,
   )
   return { id, beds, sides: [side, end], width, height, area: width * height - 9, rooms }

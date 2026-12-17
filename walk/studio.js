@@ -1,6 +1,146 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
+// Bake a soft local occlusion volume once for this furnished plan. One trilinear
+// sample provides contact shadows even for walls and furniture away from the sun.
+function contactVolume(width, depth, batches) {
+  const density = Math.min(12, 176 / (Math.max(width, depth) + 1))
+  const nx = Math.ceil((width + 1) * density)
+  const nz = Math.ceil((depth + 1) * density)
+  const ny = Math.ceil(5.7 * density)
+  const plane = nx * ny
+  const data = new Uint8Array(plane * nz)
+  const scratch = new Uint8Array(data.length)
+  const scale = new T.Vector3(density / nx, density / ny, density / nz)
+  const bounds = new T.Box3()
+  const cube = new T.Box3(new T.Vector3(-0.5, -0.5, -0.5), new T.Vector3(0.5, 0.5, 0.5))
+  const cell = (x) => Math.round((x + 0.5) * density)
+  for (const { shape, mat, matrices } of batches.values()) {
+    if (shape === 'leaf' || mat.transparent || mat.isMeshBasicMaterial) continue
+    for (const matrix of matrices) {
+      bounds.copy(cube).applyMatrix4(matrix)
+      const { min, max } = bounds
+      if ((max.x - min.x) * (max.z - min.z) * (max.y - min.y) < 0.0012) continue
+      const x0 = Math.max(0, cell(min.x)),
+        x1 = Math.min(nx, cell(max.x))
+      const y0 = Math.max(0, cell(min.y)),
+        y1 = Math.min(ny, cell(max.y))
+      const z0 = Math.max(0, cell(min.z)),
+        z1 = Math.min(nz, cell(max.z))
+      if (x0 >= x1) continue
+      for (let z = z0; z < z1; z++)
+        for (let y = y0; y < y1; y++) {
+          const base = y * nx + z * plane
+          data.fill(shape === 'cushion' || shape === 'pot' ? 152 : 255, base + x0, base + x1)
+        }
+    }
+  }
+  // Separable binomial blur, with a padded half-metre margin.
+  function blur(src, dst, stride) {
+    const limit = src.length - 2 * stride
+    for (let i = stride * 2; i < limit; i++) {
+      dst[i] =
+        (src[i - 2 * stride] +
+          4 * src[i - stride] +
+          6 * src[i] +
+          4 * src[i + stride] +
+          src[i + 2 * stride] +
+          8) >>
+        4
+    }
+  }
+  blur(data, scratch, 1)
+  blur(scratch, data, nx)
+  blur(data, scratch, plane)
+  const texture = new T.Data3DTexture(scratch, nx, ny, nz)
+  texture.format = T.RedFormat
+  texture.minFilter = texture.magFilter = T.LinearFilter
+  texture.unpackAlignment = 1
+  texture.needsUpdate = true
+  return { texture, scale }
+}
+
+// These additions run alongside Three's own Phong and shadow code, preserving
+// instancing and its normal transforms for mirrored apartments.
+function finishSurface(mat, volume, mirror) {
+  const { fabric, panel, pitch, sheen } = mat.userData
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.contactMap = { value: volume.texture }
+    shader.uniforms.volumeScale = { value: volume.scale }
+    shader.uniforms.mirror = { value: mirror }
+    shader.uniforms.surface = { value: new T.Vector4(fabric || 0, panel || 0, pitch || 1, sheen || 0) }
+    const varyings = `
+      varying vec3 localPoint;
+      varying vec3 objectScale;
+      varying vec3 surfacePoint;
+      uniform vec4 surface;
+    `
+    shader.vertexShader =
+      varyings +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      localPoint = (instanceMatrix*vec4(position,1.)).xyz;
+      objectScale=vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+      surfacePoint = position;
+    `,
+      )
+    shader.fragmentShader =
+      varyings +
+      `
+      uniform highp sampler3D contactMap;
+      uniform vec3 volumeScale;
+      uniform vec3 mirror;
+    ` +
+      shader.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `
+      #ifdef USE_MAP
+        // Keep grain and weave at a stable scale on both a bedside table and a floor.
+        vec3 ax = abs(normalize(vNormal) * mat3(viewMatrix));
+        vec2 uvM = ax.y > max(ax.z,ax.x) ? localPoint.xz :
+          (ax.z > ax.x ? localPoint.xy : localPoint.zy);
+        vec3 base = texture2D(map,uvM / surface.z).rgb;
+        // Fine-grained limewash modulates the wall colour just slightly.
+        diffuseColor.rgb *= surface.x<-.5 ? clamp(.87+base*.43,.87,1.14) : base;
+        if(surface.x > .5) {
+          if(objectScale.y < .028 && min(objectScale.x,objectScale.z)>1.) {
+            // Woven edge and double border on low-pile rugs.
+            vec2 edge = (.5-abs(surfacePoint.xz))*objectScale.xz;
+            float m = min(edge.x,edge.y);
+            float band = smoothstep(.03,.035,m)*(1.-smoothstep(.073,.079,m));
+            band+=smoothstep(.09,.094,m)*(1.-smoothstep(.10,.105,m));
+            diffuseColor.rgb*=mix(vec3(.87,.86,.81),vec3(.31,.29,.24),band);
+          }
+        }
+      #endif
+    `,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `
+      vec3 localNormal = normalize(normal * mat3(viewMatrix)) * mirror;
+      vec3 probe = localPoint + localNormal * .108;
+      float blocked=texture(contactMap,(probe+.5)*volumeScale).r;
+      float contact=1.-.68*smoothstep(.135,.61,blocked);
+      outgoingLight *= contact;
+      // Soft, grazing highlights from the tall windows. The two vertical
+      // bands use the reflected view vector and move as the camera turns.
+      vec3 eye=normalize(vViewPosition);
+      vec3 refl = reflect(-eye,normal) * mat3(viewMatrix) * mirror;
+      float grazing = 1.-clamp(dot(eye,normal),0.,1.);
+      float strip = smoothstep(.22,.85,max(-refl.x,-refl.z))*(1.-smoothstep(.02,.57,abs(refl.y-.15)));
+      outgoingLight += vec3(1.,.9,.78) * surface.w * (strip+.09) * (.15+grazing*grazing) * contact;
+      if(surface.x>.5)outgoingLight+=diffuseColor.rgb*.24*grazing*grazing*contact;
+      if(surface.y>.5)diffuseColor.a+=grazing*grazing*.27;
+      #include <opaque_fragment>
+    `,
+        )
+  }
+}
+
 // World units are metres. All meshes and walk stops use the same plan coordinates.
 export function studio(scene, width, depth, settings, refresh) {
   const root = new T.Group()
@@ -19,12 +159,35 @@ export function studio(scene, width, depth, settings, refresh) {
     group = new T.Object3D()
   const geo = {
     box: new T.BoxGeometry(),
-    round: new RoundedBoxGeometry(1, 1, 1, 3, 0.12),
-    orb: new T.SphereGeometry(0.5, 18, 14),
-    cyl: new T.CylinderGeometry(0.5, 0.5, 1, 24),
-    pot: new T.CylinderGeometry(0.5, 0.36, 1, 18),
-    leaf: new T.SphereGeometry(0.5, 10, 7),
+    round: new RoundedBoxGeometry(1, 1, 1, 3, 0.18),
+    cushion: new T.BoxGeometry(1, 1, 1, 20, 20, 2),
+    orb: new T.SphereGeometry(0.5, 32, 18),
+    cyl: new T.CylinderGeometry(0.5, 0.5, 1, 32),
+    pot: new T.CylinderGeometry(0.5, 0.36, 1, 32),
+    leaf: new T.SphereGeometry(0.5, 8, 7),
   }
+  // Taper the filling toward the stitched perimeter. Shallow folds come from
+  // the corners, leaving a soft centre on the two broad faces.
+  const pillows = geo.cushion.attributes.position
+  for (let i = 0; i < pillows.count; i++) {
+    const x = pillows.getX(i),
+      y = pillows.getY(i),
+      z = pillows.getZ(i)
+    const a = 1 - 4 * x * x,
+      b = 1 - 4 * y * y
+    const folds = 0.07 * (1 - a * b) * (Math.sin(36 * x + 8 * y) * a + Math.sin(30 * y + 5 * x) * b)
+    const thickness = 0.11 + 0.89 * Math.pow(a * b, 0.49)
+    pillows.setXYZ(i, x * (1 - 0.095 * b), y * (1 - 0.103 * a), z * thickness * (1 + folds))
+  }
+  geo.cushion.computeVertexNormals()
+  const leaves = geo.leaf.attributes.position
+  for (let i = 0; i < leaves.count; i++) {
+    const x = leaves.getX(i),
+      y = leaves.getY(i),
+      z = leaves.getZ(i)
+    leaves.setXYZ(i, x * (0.98 - 0.45 * y), y, z + 1.3 * Math.abs(x) + 2.7 * y * y - 0.4)
+  }
+  geo.leaf.computeVertexNormals()
   function texture(key) {
     if (!maps.has(key)) {
       const m = new T.TextureLoader().load(
@@ -35,43 +198,83 @@ export function studio(scene, width, depth, settings, refresh) {
       )
       m.colorSpace = T.SRGBColorSpace
       m.anisotropy = 4
+      if (['oak', 'linen', 'marble', 'stone'].includes(key)) m.wrapS = m.wrapT = T.MirroredRepeatWrapping
+      if (['plaster', 'veneer', 'planks'].includes(key)) m.wrapS = m.wrapT = T.RepeatWrapping
       maps.set(key, m)
     }
     return maps.get(key)
   }
+  const oak = media.veneer ? 'veneer' : 'oak'
   const palette = {
-    wood: ['#fff6e7', 'oak'],
-    darkwood: ['#855e42', 'oak'],
-    stone: ['#fffbf3', 'stone'],
-    marble: ['#ffedd6', 'marble'],
-    cloth: ['#fff7ea', 'linen'],
-    sage: ['#8a9d78', 'linen'],
-    rust: ['#c87b56', 'linen'],
-    brass: ['#ac8051'],
-    white: ['#f3efe9'],
-    trim: ['#302720'],
+    wood: [media.veneer ? '#e2c5b1' : '#f6eee4', oak, 1.84, 0.09],
+    darkwood: ['#896248', oak, 1.84, 0.09],
+    floorboards: ['#f5ece5', media.planks ? 'planks' : 'oak', 2.75, 0.15],
+    stone: ['#f7f6f5', 'stone', 2.35, 0.16],
+    marble: ['#f9f3ee', 'marble', 1.45, 0.25],
+    cloth: ['#fffaf5', 'linen', 0.68],
+    sage: ['#91a992', 'linen', 0.68],
+    rust: ['#cd7148', 'linen', 0.68],
+    brass: ['#b38b57', null, 1, 0.68],
+    white: ['#f1eeeb', media.plaster ? 'plaster' : null, 2.3],
+    trim: ['#2e2928', null, 1, 0.12],
+    glass: ['#95bdca', null, 1, 0.68],
   }
+  palette.veneer = palette.wood
   function material(id) {
     if (id.isMaterial) return id
     if (!materials.has(id)) {
-      const [color, key] = palette[id] || [id]
+      if (id === 'opal') {
+        const opal = new T.ShaderMaterial({
+          vertexShader: `
+            varying vec3 n;
+            varying vec3 eye;
+            varying vec3 unit;
+            void main(){
+              vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.);
+              unit=position;
+              n=normalMatrix*mat3(instanceMatrix)*normal;
+              eye=-p.xyz;
+              gl_Position=projectionMatrix*p;
+            }`,
+          fragmentShader: `
+            varying vec3 n;
+            varying vec3 eye;
+            varying vec3 unit;
+            void main(){
+              float v=max(0.,dot(normalize(n),normalize(eye)));
+              vec3 diffuse=mix(vec3(.72,.36,.12),vec3(1.5,1.12,.79),sqrt(v));
+              float ribs=sin(atan(unit.x,unit.z)*40.);
+              gl_FragColor=vec4(diffuse*(.94+.06*ribs),1.);
+              #include <colorspace_fragment>
+            }`,
+        })
+        materials.set(id, opal)
+        return opal
+      }
+      const [color, key, pitch, sheen] = palette[id] || [id]
       const m =
         id === 'light'
           ? new T.MeshBasicMaterial({ color: 0xffefc7 })
           : id === 'glass'
             ? new T.MeshPhongMaterial({
-                color: 0xbad4dd,
+                color,
                 transparent: true,
-                opacity: 0.15,
+                opacity: 0.09,
                 depthWrite: false,
                 shininess: 95,
               })
             : new T.MeshPhongMaterial({
                 color,
                 map: key ? texture(key) : null,
-                shininess: id === 'brass' ? 75 : key === 'marble' ? 42 : 5,
-                specular: id === 'brass' ? 0x8a6232 : 0x151210,
+                shininess: id === 'brass' ? 85 : key === 'marble' ? 68 : key === 'stone' ? 38 : 12,
+                specular: id === 'brass' ? 0xb9965e : key === 'linen' ? 0x080706 : 0x251f1a,
               })
+      m.userData = {
+        fabric: key === 'linen' ? 1 : key === 'plaster' ? -1 : 0,
+        panel: id === 'glass' ? 1 : 0,
+        pitch,
+        sheen,
+      }
       materials.set(id, m)
     }
     return materials.get(id)
@@ -120,6 +323,27 @@ export function studio(scene, width, depth, settings, refresh) {
     shade(x, z, Math.max(0.65, w * 1.5), Math.max(0.65, d * 1.5))
   }
   function windowWall(x, z, len, alongX, h, breakAt = -10) {
+    // Glazing stops at the central sliding doors. Keep the opening clear for
+    // the camera on the way out to the terrace or garden.
+    const panes =
+      breakAt < 0
+        ? [[0, len]]
+        : [
+            [0, breakAt - 1.1],
+            [breakAt + 1.1, len],
+          ]
+    for (const [start, end] of panes) {
+      const center = (start + end) / 2
+      box(
+        'glass',
+        x + (alongX ? center : 0),
+        h * 0.5,
+        z + (alongX ? 0 : center),
+        alongX ? end - start : 0.01,
+        h - 0.12,
+        alongX ? 0.01 : end - start,
+      )
+    }
     for (let i = 0; i <= Math.round(len / 1.5); i++) {
       let v = (i * len) / Math.round(len / 1.5)
       if (Math.abs(v - breakAt) < 0.75) continue
@@ -169,6 +393,9 @@ export function studio(scene, width, depth, settings, refresh) {
          vec4 a=sampleFace(floor(angle),vec2(.5+f*.77,y));
          vec4 b=sampleFace(mod(floor(angle)+1.,4.),vec2(.5+(f-1.)*.77,y));
          gl_FragColor=mix(a,b,smoothstep(.36,.64,f));
+         // Fade the horizon images to sky and shadow near the poles.
+         gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.24,.37,.55),smoothstep(.91,1.44,y));
+         gl_FragColor.rgb=mix(vec3(.035,.04,.03),gl_FragColor.rgb,smoothstep(-.27,.08,y));
          #include <colorspace_fragment>
        }`,
       }),
@@ -181,6 +408,8 @@ export function studio(scene, width, depth, settings, refresh) {
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   function plant(x, z, s = 1, y = 0) {
     mesh('pot', 'stone', x, y + s * 0.24, z, 0.45 * s, 0.48 * s, 0.45 * s)
+    cyl('trim', x, y + 0.022 * s, z, 0.34 * s, 0.041 * s, 0.34 * s)
+    cyl('brass', x, y + 0.465 * s, z, 0.452 * s, 0.01 * s, 0.452 * s)
     cyl('#45301d', x, y + 0.48 * s, z, 0.43 * s, 0.02, 0.43 * s)
     shade(x, z, s * 0.82, s * 0.82, y + 0.013)
     for (let i = 0; i < 19; i++) {
@@ -217,19 +446,30 @@ export function studio(scene, width, depth, settings, refresh) {
     }
   }
   function fixture(x, z, h = 2.9, b = 2.15, r = 0.28) {
+    cyl('brass', x, h - 0.018, z, 0.118, 0.036, 0.118)
     cyl('trim', x, (h + b) / 2, z, 0.012, h - b, 0.012)
-    cyl('brass', x, b + 0.075, z, 0.06, 0.15, 0.06)
-    orb('light', x, b - 0.08, z, r, r * 0.82, r)
-    cyl('brass', x, b - 0.076, z, r * 1.01, 0.006, r * 1.01)
+    const top = b - 0.08 + r * 0.41
+    cyl('brass', x, top + 0.043, z, 0.048, 0.108, 0.048)
+    cyl('brass', x, top - 0.002, z, r * 0.35, 0.018, r * 0.35)
+    orb('opal', x, b - 0.08, z, r, r * 0.82, r)
+    cyl('brass', x, b - 0.08 - r * 0.41, z, r * 0.15, 0.009, r * 0.15)
   }
   function table(x, z, r, y = 0.42) {
     shade(x, z, r * 1.9, r * 1.9)
     cyl('darkwood', x, y / 2, z, r * 0.54, y, r * 0.54)
+    for (let i = 0; i < 40; i++) {
+      const a = (i * Math.PI) / 20
+      cyl('wood', x + Math.cos(a) * r * 0.271, y * 0.51, z + Math.sin(a) * r * 0.271, 0.029, y * 0.88, 0.029)
+    }
+    cyl('brass', x, 0.043, z, r * 0.57, 0.034, r * 0.57)
     cyl('marble', x, y, z, r, 0.07, r)
     cyl('brass', x, y - 0.035, z, r * 0.992, 0.018, r * 0.992)
     block(x, z, r * 0.77, r * 0.77, 0.13)
-    box('#ede1c7', x, y + 0.064, z, r * 0.32, 0.04, r * 0.26, 0.26)
-    box('trim', x, y + 0.097, z, r * 0.23, 0.03, r * 0.22, 0.1)
+    box('#ede1c7', x, y + 0.057, z, r * 0.32, 0.04, r * 0.26, 0.26)
+    box('trim', x, y + 0.08, z, r * 0.325, 0.006, r * 0.265, 0.26)
+    box('#b59266', x, y + 0.098, z, r * 0.23, 0.03, r * 0.22, 0.1)
+    box('trim', x, y + 0.115, z, r * 0.237, 0.005, r * 0.224, 0.1)
+    box('brass', x, y + 0.118, z, r * 0.13, 0.002, r * 0.018, 0.1)
     cyl('brass', x - r * 0.27, y + 0.046, z + 0.02, r * 0.17, 0.012, r * 0.17)
     cyl('stone', x - r * 0.27, y + 0.108, z + 0.02, r * 0.127, 0.115, r * 0.127)
     cyl('darkwood', x - r * 0.27, y + 0.167, z + 0.02, r * 0.1, 0.004, r * 0.1)
@@ -255,18 +495,33 @@ export function studio(scene, width, depth, settings, refresh) {
         0,
         0.14 * dir,
       )
-      round(
+      mesh(
+        'cushion',
         i === 1 ? 'sage' : 'rust',
         x + i * (w / 2 - 0.49),
         0.78,
         z,
-        0.47,
         0.48,
-        0.21,
+        0.465,
+        0.255,
         -0.29 * i * dir,
-        0.13 * i,
-        0.18 * dir,
+        0.23 * i,
+        -0.2 * dir,
       )
+      if (i === 1 || w > 2.5)
+        mesh(
+          'cushion',
+          i === 1 ? 'rust' : 'sage',
+          x + i * (w / 2 - 0.705),
+          0.705,
+          z - dir * 0.203,
+          0.475,
+          0.312,
+          0.23,
+          -i * 0.31 * dir,
+          i * 0.05,
+          -0.23 * dir,
+        )
     }
   }
   function art(x, y, z, w, h, id = 'west', yaw = 0) {
@@ -296,6 +551,14 @@ export function studio(scene, width, depth, settings, refresh) {
     root.add(l)
   }
   function finish() {
+    const volume = contactVolume(width, depth, batches)
+    const mirror = new T.Vector3(sx, 1, sz)
+    for (const mat of materials.values()) if (mat.isMeshPhongMaterial) finishSurface(mat, volume, mirror)
+    // Free the shared volume with the first material on scene changes.
+    materials
+      .values()
+      .next()
+      .value?.addEventListener('dispose', () => volume.texture.dispose())
     for (const { shape, mat, matrices } of batches.values()) {
       const inst = new T.InstancedMesh(geo[shape], mat, matrices.length)
       matrices.forEach((matrix, i) => inst.setMatrixAt(i, matrix))
@@ -303,7 +566,7 @@ export function studio(scene, width, depth, settings, refresh) {
       inst.receiveShadow = !mat.isMeshBasicMaterial
       root.add(inst)
     }
-    const amb = new T.HemisphereLight(0xe7f2ff, 0xf8e6d6, 1.66)
+    const amb = new T.HemisphereLight(0xe7f2ff, 0xf8e6d6, 1.73)
     scene.add(amb)
     const sun = new T.DirectionalLight(0xffe5c1, 3.15)
     sun.target.position.set(width / 2, 0, depth / 2)

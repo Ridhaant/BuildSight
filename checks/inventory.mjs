@@ -5,8 +5,12 @@ const json = (path) => JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, 
 const media = json('media/index.json')
 const prompts = json('media/prompts.json')
 for (const m of Object.values(media)) {
-  assert(prompts[m.prompt], m.id)
-  for (const a of [m, m.small, m.clip].filter(Boolean)) assert(statSync(a.file).size > 0, a.file)
+  if (m.kind === 'Surface texture') {
+    assert(m.source.startsWith('https://polyhaven.com/a/') && m.usage.includes('CC0'), m.id)
+    assert.equal(m.sha256.length, 64)
+    assert.deepEqual(m.ultra.size, [4096, 4096])
+  } else assert(prompts[m.prompt], m.id)
+  for (const a of [m, m.small, m.clip, m.ultra].filter(Boolean)) assert(statSync(a.file).size > 0, a.file)
 }
 for (const property of ['aravalli', 'nandi']) {
   const data = validate(json('data/' + property + '.json'), media)

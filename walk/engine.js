@@ -9,11 +9,20 @@ const smooth = (t) => t * t * (3 - 2 * t)
 function release(scene) {
   const resources = new Set()
   scene?.traverse((obj) => {
+    if (obj.isReflector) resources.add(obj.getRenderTarget())
     if (obj.isInstancedMesh) resources.add(obj)
     if (obj.shadow) resources.add(obj.shadow)
     for (const u of Object.values(obj.material?.uniforms || {}))
       if (u.value?.isTexture) resources.add(u.value)
-    for (const item of [obj.material, obj.material?.map, obj.geometry]) if (item) resources.add(item)
+    for (const item of [
+      obj.material,
+      obj.material?.map,
+      obj.material?.bumpMap,
+      obj.material?.normalMap,
+      obj.geometry,
+      obj.material?.userData?.contactMap,
+    ])
+      if (item?.dispose) resources.add(item)
   })
   for (const r of resources) r.dispose()
 }
@@ -35,13 +44,21 @@ export function createTour(host) {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
-  const normalRatio = Math.min(1.6, devicePixelRatio)
-  renderer.setPixelRatio(normalRatio)
+  const maxSide = Math.min(
+    3840,
+    context.getParameter(context.MAX_RENDERBUFFER_SIZE),
+    context.getParameter(context.MAX_TEXTURE_SIZE),
+  )
+  const pixelBudget = 3840 * 2160
+  let motionPixels = innerWidth < 760 ? 940000 : 1650000,
+    inMotion = false
   const canvas = renderer.domElement
   canvas.className = 'viewport'
   canvas.setAttribute('aria-label', 'Drag to look around. Tap the floor to walk or use W A S D.')
   canvas.tabIndex = 0
   const camera = new T.PerspectiveCamera(64, 1, 0.045, 125)
+  camera.layers.enable(1)
+  const reflections = !!context.getExtension('EXT_color_buffer_float')
   const ray = new T.Raycaster(),
     ground = new T.Plane(new T.Vector3(0, 1, 0), 0)
   let ctx,
@@ -65,7 +82,14 @@ export function createTour(host) {
     on = (el, key, fn) => el.addEventListener(key, fn, { signal: controller.signal })
   const hint = document.createElement('div')
   hint.className = 'hintWalk'
-  host.replaceChildren(canvas, hint)
+  const stick = document.createElement('div')
+  stick.className = 'walkPad'
+  stick.setAttribute('aria-label', 'Drag to walk in any direction')
+  stick.innerHTML = '<span></span><b></b>'
+  const thumb = stick.querySelector('b')
+  let drive = null,
+    manual = false
+  host.replaceChildren(canvas, hint, stick)
   const refresh = () => {
     if (!dead && !raf) raf = requestAnimationFrame(frame)
   }
@@ -76,7 +100,6 @@ export function createTour(host) {
     camera.aspect = w / h
     camera.fov = street ? (ctx.a.id === 'promenade' ? 68 : 48) : camera.aspect < 0.83 ? 83 : 65
     camera.updateProjectionMatrix()
-    renderer.setSize(w, h, false)
     refresh()
   }
   function panorama() {
@@ -106,31 +129,43 @@ export function createTour(host) {
           ? 'roof'
           : 'ground'
         : 'flat-' + ctx.u.id
+    const model = next + (!street && ctx.ultra ? '-uhd' : '')
     const destination = area || street ? ctx.a.id : ctx.r.id + (ctx.s.mode === 'view' ? '-view' : '')
-    if (identity === next && key === destination && !ctx.revisit) {
+    if (identity === model && key === destination && !ctx.revisit) {
       if (ctx.reduced && moving) settle()
       refresh()
       return
     }
+    const carryPose = identity && identity.replace(/-uhd$/, '') === next && key === destination
     key = destination
-    if (identity !== next) {
+    manual = false
+    drive = null
+    thumb.style.transform = ''
+    keys.clear()
+    if (identity !== model) {
       moving = drag = null
       keys.clear()
-      identity = next
+      identity = model
       release(scene)
       scene = new T.Scene()
       scene.background = new T.Color('#e8dcc6')
       if (street) panorama()
       else {
-        world = (area ? common : apartment)(scene, ctx, refresh)
+        const sources = ctx.ultra
+          ? Object.fromEntries(
+              Object.entries(ctx.media).map(([k, m]) => [k, m.ultra ? { ...m, ...m.ultra } : m]),
+            )
+          : ctx.media
+        world = (area ? common : apartment)(scene, { ...ctx, media: sources, reflections }, refresh)
         nav = navigation(world)
         const target = world.stops[key] || Object.values(world.stops)[0]
-        pose = { ...target, ...nav.snap(target) }
+        if (!carryPose) pose = { ...target, ...nav.snap(target) }
         renderer.shadowMap.needsUpdate = true
       }
       if (!ctx.reduced) canvas.animate([{ opacity: 0.24 }, { opacity: 1 }], { duration: 460 })
     } else if (!street) travel(world.stops[key])
     else pose.yaw = ctx.a.id === 'promenade' ? 0.56 : 0
+    stick.hidden = street
     hint.textContent = street ? 'Drag to look around' : 'Drag to look · Tap the floor to walk'
     hint.hidden = false
     host.dataset.moving = moving ? 'yes' : 'no'
@@ -259,6 +294,7 @@ export function createTour(host) {
     moving = null
   }
   function advance(now, dt) {
+    if (hold) return
     if (moving) {
       moving.elapsed = (moving.elapsed || 0) + Math.min(145, Math.max(0, now - moving.start))
       moving.start = now
@@ -277,25 +313,70 @@ export function createTour(host) {
       pose.z = p.z
       pose.yaw = yaw(t)
       pose.pitch = T.MathUtils.lerp(from.pitch, dest.pitch, smooth(t))
-    } else if (keys.size) {
+    } else if (keys.size || drive) {
       const down = (k) => Number(keys.has(k))
       pose.yaw += dt * 1.53 * (down('arrowleft') - down('arrowright'))
       pose.pitch += dt * (down('arrowup') - down('arrowdown'))
       if (!street) {
-        const axis = down('w') - down('s'),
-          strafe = down('d') - down('a')
-        const dx = (Math.cos(pose.yaw) * strafe - Math.sin(pose.yaw) * axis) * dt * 2
-        const dz = (-Math.sin(pose.yaw) * strafe - Math.cos(pose.yaw) * axis) * dt * 2
+        const axis = down('w') - down('s') - (drive?.z || 0),
+          strafe = down('d') - down('a') + (drive?.x || 0)
+        const pace = (dt * 1.72) / Math.max(1, Math.hypot(axis, strafe))
+        const dx = (Math.cos(pose.yaw) * strafe - Math.sin(pose.yaw) * axis) * pace
+        const dz = (-Math.sin(pose.yaw) * strafe - Math.cos(pose.yaw) * axis) * pace
         if (nav.valid(pose.x + dx, pose.z)) pose.x += dx
         if (nav.valid(pose.x, pose.z + dz)) pose.z += dz
       }
     }
   }
+  function updateRoom() {
+    if (!manual || area || street) return
+    const here = ctx.u.rooms.find(
+      ({ rect: [x, z, w, d] }) => pose.x >= x && pose.x < x + w && pose.z >= z && pose.z < z + d,
+    )
+    if (!here || here.id === key || here.id + '-view' === key) return
+    key = here.id
+    host.dataset.location = key
+    ctx.crossed?.(here)
+    markers()
+  }
+  function draw(active, elapsed) {
+    const w = host.clientWidth,
+      h = host.clientHeight
+    if (!w || !h) return
+    // Adapt only while moving. A stationary camera uses the display resolution
+    // or a freshly rendered high-detail frame, up to a 4K UHD pixel budget.
+    if (inMotion && active && elapsed > 0) {
+      if (elapsed > 48) motionPixels = Math.max(345000, motionPixels * 0.81)
+      else if (elapsed < 23) motionPixels = Math.min(2450000, motionPixels * 1.035)
+    }
+    inMotion = active
+    const factor = Math.min(
+      maxSide / Math.max(w, h),
+      Math.sqrt(pixelBudget / (w * h)),
+      ctx.ultra && !street ? Infinity : Math.max(1, devicePixelRatio),
+      active ? Math.sqrt(motionPixels / (w * h)) : Infinity,
+    )
+    let width = Math.round(w * factor),
+      height = Math.round(h * factor)
+    if (
+      active &&
+      Math.abs(canvas.width - width) < width * 0.15 &&
+      Math.abs(canvas.height - height) < height * 0.15
+    ) {
+      width = canvas.width
+      height = canvas.height
+    }
+    if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false)
+    renderer.render(scene, camera)
+    host.dataset.resolution = canvas.width + '×' + canvas.height
+  }
   function frame(now) {
     raf = 0
     if (dead || !scene) return
-    advance(now, Math.min(0.06, (now - last) / 1000))
+    const elapsed = now - last
+    advance(now, Math.min(0.06, elapsed / 1000))
     last = now
+    updateRoom()
     if (street) {
       const full = ctx.a.id === 'promenade'
       const limit = (full ? 3.09 : 1.68) - Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect)
@@ -304,20 +385,58 @@ export function createTour(host) {
     } else pose.pitch = clamp(pose.pitch, -1.23, 1.2)
     camera.position.set(pose.x, 1.6, pose.z)
     camera.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ')
-    // Bound fragment cost while in motion, then redraw at display quality.
-    const active = !street && (moving || drag || keys.size)
-    const ratio = active
-      ? Math.min(normalRatio, Math.sqrt(530000 / Math.max(1, host.clientWidth * host.clientHeight)))
-      : normalRatio
-    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
-    renderer.render(scene, camera)
+    for (const obj of scene.children)
+      if (obj.isReflector) {
+        obj.visible = distance(pose, obj.position) < 2.85
+      }
+    draw(!!(!hold && (moving || drag || keys.size || drive)), elapsed)
     pin()
     host.dataset.camera = [pose.x, pose.z, pose.yaw, pose.pitch].map((n) => n.toFixed(3)).join(',')
     host.dataset.moving = moving ? 'yes' : 'no'
-    if (moving || keys.size) refresh()
+    if (!hold && (moving || keys.size || drive)) refresh()
+    else if (!moving && !drag && !drive && !street) ctx.rest?.(key)
   }
+  function pause(value) {
+    hold = value
+    if (moving) moving.start = performance.now()
+    refresh()
+  }
+  function takeControl() {
+    ctx.interrupt?.()
+    hold = false
+    manual = true
+    moving = null
+    hint.hidden = true
+  }
+  function steer(e) {
+    if (stick.hidden || !stick.hasPointerCapture(e.pointerId)) return
+    const rect = stick.getBoundingClientRect()
+    const x = e.clientX - rect.x - rect.width * 0.5,
+      z = e.clientY - rect.y - rect.height * 0.5
+    const span = rect.width * 0.32,
+      div = Math.max(span, Math.hypot(x, z))
+    drive = { x: x / div, z: z / div }
+    thumb.style.setProperty('transform', 'translate(' + drive.x * span + 'px,' + drive.z * span + 'px)')
+    refresh()
+  }
+  function releaseStick() {
+    drive = null
+    thumb.style.transform = ''
+    refresh()
+  }
+  on(stick, 'pointerdown', (e) => {
+    e.preventDefault()
+    stick.setPointerCapture(e.pointerId)
+    takeControl()
+    steer(e)
+  })
+  on(stick, 'pointermove', steer)
+  on(stick, 'lostpointercapture', releaseStick)
+  on(stick, 'pointerup', releaseStick)
+  on(stick, 'pointercancel', releaseStick)
   on(canvas, 'pointerdown', (e) => {
     if (!e.isPrimary) return
+    takeControl()
     drag = { x: e.clientX, y: e.clientY, yaw: pose.yaw, pitch: pose.pitch }
     canvas.setPointerCapture(e.pointerId)
     hint.hidden = true
@@ -371,16 +490,45 @@ export function createTour(host) {
     )
       return
     e.preventDefault()
+    takeControl()
     keys.add(key)
     hint.hidden = true
     moving = null
     refresh()
   })
-  on(window, 'keyup', (e) => keys.delete(e.key.toLowerCase()))
+  on(window, 'keyup', (e) => {
+    keys.delete(e.key.toLowerCase())
+    refresh()
+  })
   on(window, 'blur', () => {
     keys.clear()
     drag = null
+    releaseStick()
   })
+  function snapshot() {
+    if (!scene || street || maxSide < 3840) throw Error('4K is unavailable on this device')
+    const portrait = camera.aspect < 1
+    const width = portrait ? 2160 : 3840,
+      height = portrait ? 3840 : 2160
+    const shot = camera.clone()
+    shot.aspect = width / height
+    shot.updateProjectionMatrix()
+    return new Promise((resolve, reject) => {
+      try {
+        renderer.setSize(width, height, false)
+        renderer.render(scene, shot)
+        if (context.drawingBufferWidth !== width || context.drawingBufferHeight !== height)
+          throw Error('4K is unavailable on this device')
+        canvas.toBlob(
+          (blob) => (blob ? resolve(blob) : reject(Error('Cannot save this frame'))),
+          'image/jpeg',
+          0.97,
+        )
+      } finally {
+        refresh()
+      }
+    })
+  }
   function destroy() {
     dead = true
     controller.abort()
@@ -390,7 +538,8 @@ export function createTour(host) {
     renderer.forceContextLoss()
     canvas.remove()
     hint.remove()
+    stick.remove()
     marks.forEach((m) => m.btn.remove())
   }
-  return { visit, destroy, resize }
+  return { visit, destroy, resize, pause, snapshot }
 }

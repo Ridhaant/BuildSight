@@ -1,5 +1,5 @@
-import { byId, validate } from './data.mjs'
-import { icon } from './icons.js'
+import { byId, validate } from './data.mjs?v=homes1'
+import { icon } from './icons.js?v=homes1'
 import { targets, roomPlan, floorPlan, mapScene, cap, hotspot } from './scenes.js?v=walk3'
 import { createStillTour } from './fallback.js?v=walk3'
 const $ = (s) => document.querySelector(s)
@@ -36,6 +36,9 @@ let reduced =
   (localStorage.getItem('bs-motion') ?? String(matchMedia('(prefers-reduced-motion: reduce)').matches)) ===
   'true'
 let playing = false
+const autoUHD = !small && Math.max(innerWidth, innerHeight) * devicePixelRatio >= 3800
+let ultra = (localStorage.getItem('bs-uhd') ?? String(autoUHD)) === 'true' || params.get('quality') === '4k'
+let tour = null
 let walker,
   engine,
   run = 0,
@@ -83,19 +86,24 @@ function url() {
   for (const k of fields) if (s[k]) hash.set(k, s[k])
   return '#' + hash
 }
-function go(change, replace = false) {
+function go(change, replace = false, action = '') {
+  if (drawer === 'features') drawer = ''
+  if (action !== 'continue') endTour()
   if (change.mode && change.mode !== s.mode) drawer = ''
   if (change.spot || change.room || change.floor) drawer = ''
   finish()
   if (change.floor && change.floor !== s.floor) change.detail = ''
   normalize({ ...s, ...change })
+  if (action === 'enter' && walk() && !reduced && inside()) beginTour()
   if (location.hash !== url()) history[replace ? 'replaceState' : 'pushState'](null, '', url())
   render(!!(change.room || change.spot))
 }
 function load() {
+  endTour()
   drawer = ''
   finish()
   normalize(Object.fromEntries(new URLSearchParams(location.hash.slice(1))))
+  if (params.get('tour') === '1' && walk() && inside() && !reduced && run === 0) beginTour()
   render()
 }
 function controls() {
@@ -194,6 +202,123 @@ function floorPanel() {
       : '')
   )
 }
+// Route order follows the kitchen and bedroom corridor before the terrace.
+// Reuse the current scene and let each walk settle before timing a stop.
+function beginTour() {
+  endTour()
+  const available = inside() ? u.rooms : spots()
+  const current = inside() ? r.id : a.id
+  const order = inside()
+    ? ['living', 'dining', 'kitchen', 'entry', 'shower', 'bath', 'third', 'second', 'main', 'balcony']
+    : []
+  const stops = [...new Set([current, ...order, ...available.map((q) => q.id)])].filter((id) =>
+    byId(available, id),
+  )
+  tour = { stops, i: 0, paused: false, timer: 0 }
+}
+function endTour() {
+  if (!tour) return
+  clearTimeout(tour.timer)
+  tour = null
+  walker?.pause?.(false)
+}
+function rest(id) {
+  if (!tour || tour.paused || tour.timer || tour.stops[tour.i] !== id) return
+  const active = tour
+  tour.timer = setTimeout(
+    () => {
+      if (tour !== active) return
+      tour.timer = 0
+      if (document.hidden || !pop.hidden) {
+        rest(id)
+        return
+      }
+      advanceTour()
+    },
+    tour.i === 0 ? 4400 : 2900,
+  )
+}
+function advanceTour() {
+  if (!tour) return
+  clearTimeout(tour.timer)
+  tour.timer = 0
+  walker?.pause?.(false)
+  tour.paused = false
+  const id = tour.stops[++tour.i]
+  if (!id) {
+    endTour()
+    content.innerHTML = immersive()
+    $('#status').textContent = 'Tour complete'
+    return
+  }
+  go(inside() ? { mode: 'unit', room: id } : { spot: id }, true, 'continue')
+}
+function interrupt() {
+  if (!tour) return
+  endTour()
+  content.innerHTML = immersive()
+}
+function crossed(room) {
+  if (!inside() || !walk()) return
+  r = room
+  s.mode = 'unit'
+  s.room = room.id
+  app.dataset.mode = 'unit'
+  history.replaceState(null, '', url())
+  content.innerHTML = immersive()
+  $('#status').textContent = 'Flat ' + u.id + ', ' + r.name
+  document.title = p.name + ' · Flat ' + u.id + ' · ' + r.name + ' | BuildSight'
+}
+function guideControls(length) {
+  if (!tour)
+    return btn(
+      'guide:start',
+      icon('play', 16) + (inside() ? 'Tour all ' + length + ' rooms' : 'Tour amenities'),
+      'pill guidePlay',
+    )
+  return (
+    btn(
+      'guide:pause',
+      icon(tour.paused ? 'play' : 'pause', 16) +
+        (tour.paused ? 'Resume' : 'Pause') +
+        ' · ' +
+        (tour.i + 1) +
+        '/' +
+        length,
+      'pill guidePlay',
+    ) + btn('guide:end', icon('close', 16), 'pill glass stopGuide', 'End tour')
+  )
+}
+function features() {
+  return panel(
+    'Inside flat ' + u.id,
+    '<p>Choose a room to see its fittings and furniture.</p>' +
+      u.rooms
+        .map((q) =>
+          btn(
+            'room:' + q.id,
+            `<span><strong>${q.name}</strong><small>${q.info || 'Details unavailable'}</small></span>` +
+              icon('next', 16),
+            'fittingRow',
+          ),
+        )
+        .join(''),
+    'drawer:features',
+    u.beds + ' bed · ' + u.area + ' m²',
+  )
+}
+const compactRoom = {
+  entry: 'Entry',
+  living: 'Living',
+  dining: 'Dining',
+  kitchen: 'Kitchen',
+  main: 'Bedroom 1',
+  second: 'Bedroom 2',
+  third: 'Bedroom 3',
+  bath: 'Bathroom',
+  shower: 'Shower',
+  balcony: 'Balcony',
+}
 function immersive() {
   const flat = inside(),
     area = s.mode === 'amenities',
@@ -203,11 +328,11 @@ function immersive() {
   const act = flat ? 'room' : 'spot'
   const heading = flat ? (s.mode === 'view' ? cap(r.view.direction) + ' view' : r.name) : loc.name
   const summary = flat
-    ? 'Flat ' + u.id + ' · Floor ' + pad(f.level)
+    ? 'Flat ' + u.id + ' · ' + u.beds + ' bed · ' + (tour ? 'Guided tour' : dest.length + ' rooms')
     : area
       ? a.level
       : 'Worli, Mumbai · ' + Math.round(Math.hypot(a.x, a.y)) + ' m'
-  const target = dest[(index + 1) % dest.length]
+  const target = tour ? byId(dest, tour.stops[tour.i + 1]) : dest[(index + 1) % dest.length]
   const open = drawer === 'info'
   const actions = flat
     ? btn('back', icon('back', 16) + 'Floor ' + pad(f.level), 'pill glass') +
@@ -221,18 +346,31 @@ function immersive() {
     flat && r.view
       ? btn(
           s.mode === 'view' ? 'return' : 'view',
-          icon('eye', 16) + (s.mode === 'view' ? 'Back inside' : 'View from this ' + r.view.opening),
-          'pill',
+          icon('eye', 16) +
+            (s.mode === 'view' ? 'Back inside' : r.view.opening === 'balcony' ? 'Outlook' : 'Window'),
+          'pill glass',
+          s.mode === 'view' ? 'Back inside' : 'View from this ' + r.view.opening,
         )
       : ''
-  const card = flat ? detail() : places()
-  return `<section class="journey">
- <div class="hudTop">${actions}${flat ? btn('switch', icon('flats', 16) + 'Flats', 'pill glass') : ''}</div>
+  const card = !open ? '' : flat ? detail() : places()
+  const pass = flat || area
+  const forward = target
+    ? btn(
+        tour ? 'guide:next' : act + ':' + target.id,
+        (pass
+          ? '<span class="longNext">' + target.name + '</span><span class="shortNext">Next</span>'
+          : 'Next · ' + target.name) + icon('arrow', 16),
+        'pill glass forward',
+        (pass ? 'Walk to ' : 'Next · ') + target.name,
+      )
+    : ''
+  return `<section class="journey ${pass ? 'house' : ''}">
+ <div class="hudTop">${actions}${flat ? btn('switch', icon('flats', 16) + 'Flats', 'pill glass') : area ? btn('drawer:features', icon('flats', 16) + 'Inside flat ' + u.id, 'pill glass') : ''}</div>
  <div class="hudBottom"><div class="kicker">${summary}</div><h1>${heading}</h1>
- <div class="walkActions">${opening}${btn(act + ':' + target.id, (s.mode === 'neighborhood' ? 'Next' : 'Walk to') + ' · ' + target.name + icon('arrow', 16), 'pill glass')}</div>
- <div class="stops glass" aria-label="Destinations">${dest.map((q) => btn(act + ':' + q.id, `<img alt="" src="${src(q.media)}"><span>${q.name}</span>`, q === loc ? 'active' : '')).join('')}</div>
+ <div class="walkActions">${pass ? guideControls(dest.length) : ''}${forward}${opening}</div>
+ <div class="stops glass" aria-label="Destinations">${dest.map((q) => btn(act + ':' + q.id, `<img alt="" src="${src(q.media)}"><span>${q.name}</span>${flat ? '<b>' + (compactRoom[q.id] || q.short || q.name) + '</b>' : ''}`, q === loc ? 'active' : '', q.name)).join('')}</div>
  </div></section>
- ${open ? card.replace('data-do="' + (flat ? 'back' : 'home') + '"', 'data-do="drawer:info"') : ''}`
+ ${drawer === 'features' ? features() : open ? card.replace('data-do="' + (flat ? 'back' : 'home') + '"', 'data-do="drawer:info"') : ''}`
 }
 function startWorld(revisit) {
   const token = ++run
@@ -244,14 +382,15 @@ function startWorld(revisit) {
     delete scene.dataset.moving
     return
   }
-  const state = { p, s, f, u, r, a, media, reduced, revisit }
+  const state = { p, s, f, u, r, a, media, reduced, revisit, ultra, rest, crossed, interrupt }
   if (!walker && !still && !('WebGL2RenderingContext' in window)) still = true
   if (still) {
     walker ??= createStillTour(scene)
     walker.visit(state)
+    rest(inside() ? r.id : a?.id)
     return
   }
-  engine ??= import('./engine.js?v=walk3')
+  engine ??= import('./engine.js?v=homes1')
   engine
     .then(({ createTour }) => {
       if (token !== run) return
@@ -302,6 +441,7 @@ function detail() {
     `<div class="spec">${u.beds} bed · ${u.area ?? '–'} m² · ${u.sides.map(cap).join(' / ')}</div>
  <div class="planLabel">Select a room <span>↑ N</span></div>
  ${roomPlan(u, r)}
+ ${walk() ? btn('drawer:features', icon('flats', 16) + 'All in-home amenities' + icon('next', 16), 'link') : ''}
  <div class="paging">${btn('move:-1', icon('back'), 'close', 'Previous room')}<h3>${r.name}</h3>${btn('move:1', icon('next'), 'close', 'Next room')}</div>
  ${v ? `<p>${cap(view.direction)} · ${byId(p.sides, view.direction).outlook || 'Outlook unavailable'} · ${view.eyeHeight == null ? '–' : Number(view.eyeHeight.toFixed(2))} m eye level above grade.</p>${p.demo ? '<p>Illustrative outlook shared across floors. Sightlines and obstructions are unverified.</p>' : ''}` : `<b class="dims">${r.rect[2]} × ${r.rect[3]} m · ${f.ceiling ?? '–'} m ceiling</b><p>${r.info || 'Details unavailable'}</p>`}
  ${v ? btn('return', icon('back') + 'Back to ' + r.name, 'dark') : view?.media ? btn('view', icon('eye') + 'View from this ' + view.opening, 'dark') : '<small>No documented view</small>'}
@@ -435,7 +575,7 @@ function render(revisit = false) {
       : 'none',
   )
   if (floor && p.walkModel === 'crest' && !small && !engine && !still) {
-    engine = import('./engine.js?v=walk3').catch(() => null)
+    engine = import('./engine.js?v=homes1').catch(() => null)
   }
   if (changed) {
     scene.style.transition = 'none'
@@ -527,7 +667,9 @@ function render(revisit = false) {
           ? 'AI still preview'
           : map
             ? 'AI street view'
-            : '3D walkthrough'
+            : ultra
+              ? '3D · 4K mode'
+              : '3D walkthrough'
         : map
           ? 'Illustrative map'
           : label(id)),
@@ -624,6 +766,13 @@ function settings(which) {
     `<div class="title"><h3>${which === 'settings' ? 'Tour settings' : 'Choose façade'}</h3>${btn('dismiss', icon('close'), 'close', 'Dismiss')}</div>` +
     (which === 'settings'
       ? `<label><input type="checkbox" id="motion" ${reduced ? 'checked' : ''}> Reduce motion</label>
+ ${
+   p.walkModel === 'crest' && !still
+     ? `<label><input type="checkbox" id="ultra" ${ultra ? 'checked' : ''}> 4K detail for 3D views</label>
+ <small>Uses high resolution surfaces and up to 3840 pixels on the long edge at rest. Motion quality adjusts to your device.</small>
+ ${(inside() || s.mode === 'amenities') && walker?.snapshot ? btn('snapshot', 'Save 4K view', 'link') : ''}`
+     : ''
+ }
  ${btn('share', icon('share', 16) + 'Copy view link', 'link')}
  <p>${p.demo ? 'Fictional property. Images and views are AI illustrations. Opposite façades share textures.' : 'Check media labels for provenance.'}</p>
  <small>Use ↑ ↓ for floors and ← → for façades. Inside, drag to look and tap the floor to walk, or use WASD and the arrow keys. Esc goes back.</small>`
@@ -648,8 +797,47 @@ function back() {
 }
 function choose(act) {
   const [op, b, c] = act.split(':')
-  if (!['settings', 'compass', 'share', 'back'].includes(op)) pop.hidden = true
+  if (!['settings', 'compass', 'share', 'back', 'snapshot'].includes(op)) pop.hidden = true
   switch (op) {
+    case 'snapshot': {
+      const save = $('[data-do=snapshot]')
+      save.disabled = true
+      save.textContent = 'Rendering…'
+      const download = inside() ? 'flat-' + u.id + '-' + r.id : a.id
+      Promise.resolve()
+        .then(() => walker.snapshot())
+        .then((blob) => {
+          const link = document.createElement('a')
+          link.href = URL.createObjectURL(blob)
+          link.download = 'BuildSight-' + download + '-4K.jpg'
+          link.click()
+          setTimeout(() => URL.revokeObjectURL(link.href), 20000)
+          save.textContent = 'Save 4K view'
+        })
+        .catch(() => (save.textContent = '4K unavailable on this device'))
+        .finally(() => (save.disabled = false))
+      break
+    }
+    case 'guide':
+      if (b === 'next') {
+        advanceTour()
+        break
+      }
+      if (b === 'start') {
+        beginTour()
+        go(inside() ? { mode: 'unit', room: r.id } : { spot: a.id }, true, 'continue')
+        break
+      }
+      if (b === 'end') endTour()
+      else if (tour) {
+        tour.paused = !tour.paused
+        clearTimeout(tour.timer)
+        tour.timer = 0
+        walker?.pause?.(tour.paused)
+        if (still && !tour.paused) rest(tour.stops[tour.i])
+      }
+      content.innerHTML = immersive()
+      break
     case 'home':
       zoom = 1
       go({ mode: 'building' })
@@ -667,7 +855,8 @@ function choose(act) {
       const level = byId(p.floors, c)
       const side = s.mode === 'floor' && f === level && ['north', 'east'].includes(s.side) ? s.side : b
       const choice = level.units.find((q) => q.sides.includes(side))
-      if (choice) go({ mode: 'unit', side, floor: c, flat: choice.id, room: 'living', from: 'floor' })
+      if (choice)
+        go({ mode: 'unit', side, floor: c, flat: choice.id, room: 'living', from: 'floor' }, false, 'enter')
       else go({ mode: 'floor', side, floor: c })
       break
     }
@@ -682,9 +871,10 @@ function choose(act) {
       choose('enter:' + u.id)
       break
     case 'enter':
-      go({ mode: 'unit', flat: b, room: 'living', from: 'floor' })
+      go({ mode: 'unit', flat: b, room: 'living', from: 'floor' }, false, 'enter')
       break
     case 'drawer':
+      endTour()
       drawer = drawer === b ? '' : b
       render()
       break
@@ -695,13 +885,17 @@ function choose(act) {
       step(+b)
       break
     case 'unit':
-      go({
-        mode: 'unit',
-        flat: b,
-        room: 'entry',
-        from: s.mode,
-        side: (s.mode === 'flats' && s.orient) || s.side,
-      })
+      go(
+        {
+          mode: 'unit',
+          flat: b,
+          room: 'entry',
+          from: s.mode,
+          side: (s.mode === 'flats' && s.orient) || s.side,
+        },
+        false,
+        'enter',
+      )
       break
     case 'sample':
       go({ mode: c === 'view' ? 'view' : 'unit', flat: sample().id, room: b, from: 'building', side: 'west' })
@@ -780,7 +974,19 @@ function events() {
   })
   document.addEventListener('change', (e) => {
     if (e.target.dataset.key) go({ [e.target.dataset.key]: e.target.value })
+    if (e.target.id === 'ultra') {
+      ultra = e.target.checked
+      localStorage.setItem('bs-uhd', String(ultra))
+      if (params.has('quality')) {
+        const address = new URL(location.href)
+        address.searchParams.delete('quality')
+        history.replaceState(null, '', address)
+      }
+      endTour()
+      render()
+    }
     if (e.target.id === 'motion') {
+      endTour()
       reduced = e.target.checked
       localStorage.setItem('bs-motion', reduced)
       finish()
@@ -905,8 +1111,8 @@ function events() {
 try {
   if (!/^[a-z0-9-]+$/i.test(property)) throw Error('Invalid property')
   const [data, assets] = await Promise.all([
-    get('data/' + property + '.json?v=walk3'),
-    get('media/index.json?v=walk3'),
+    get('data/' + property + '.json?v=homes1'),
+    get('media/index.json?v=homes1'),
   ])
   media = assets
   p = validate(data, assets)

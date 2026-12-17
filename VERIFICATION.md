@@ -10,6 +10,8 @@ The tower uses the aerial image for floor selection and zoom. Both fixtures use 
 - The browser recorded intermediate camera positions on the same canvas during the walks from the living room to the main bedroom, to the balcony, and from the lobby to the garden. The roof, promenade, market and optional map opened. The navigation test passed 582 ordered routes and 582 mid-walk changes of destination for the four distinct floor plans and two shared spaces.
 - Both property inventories passed validation. All 36 flat links opened the correct entry state. Tests also covered façade filters, the corner plan, opening directions, browser history and reload, motion preferences, a missing photo on a throttled connection, and draggable previews with WebGL disabled.
 - Chromium used software WebGL. Touch emulation does not measure performance on physical phones. The interiors are real-time renders and the neighborhood views are generated illustrations of a fictional site.
+- The ten-stop tour in flat 602 ran from the living room through the dining room, kitchen, entry, shower room, bathroom, three bedrooms and balcony. The checks exercised pause and resume, the movement pad and room controls in a 390 × 844 viewport.
+- A 1280 × 720 Chromium window with the high-detail setting produced a 3840 × 2160 WebGL drawing buffer. The browser fetched three 4096-pixel surfaces and decoded the exported kitchen JPEG at 3840 × 2160. This tests the render and export dimensions. It does not establish photographic accuracy, HDR output or a guaranteed frame rate.
 
 ## Reproduce the checks
 
@@ -34,6 +36,9 @@ python -m playwright install chromium
 python checks/zoom.py
 python checks/verify.py
 python checks/walk.py
+python checks/rooms.py --mobile
+python checks/guide.py
+python checks/uhd.py
 ```
 
 ## Optional asset rebuild
@@ -45,11 +50,14 @@ npm install --no-save --package-lock=false three@0.180.0 esbuild sharp@0.35.6 @n
 node checks/fixtures.mjs
 node checks/pack.cjs ../source-frames
 node checks/walk-assets.cjs ../source-frames
+node checks/surfaces.cjs ../source-frames
 node checks/motion.cjs
 node checks/inventory.mjs
 ```
 
 Run `walk-assets.cjs` **after** `pack.cjs`. The base pack resets the manifest. The second pass adds six neighborhood scenes and the oak, stone, linen and marble textures. Recheck clip alignment, floor hit areas and material crops after changing sources.
+
+The final texture pass compresses the 4096 × 4096 diffuse JPEGs for [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01), [Oak Wood Planks](https://polyhaven.com/a/oak_wood_planks) and [Beige Wall 001](https://polyhaven.com/a/beige_wall_001) to 1536 and 4096 pixel WebPs. Poly Haven provides them under its [CC0 asset license](https://polyhaven.com/license). Source URLs and SHA-256 hashes are in `media/index.json`. Keep the original JPEG filenames shown by each download URL when rebuilding.
 
 ## Media evidence and limitations
 

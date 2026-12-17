@@ -20,7 +20,7 @@ export function validate(p, assets) {
     if (id == null) return
     const asset = assets[id]
     check(asset?.id === id, 'media ' + id)
-    for (const variant of [asset, asset.small, asset.clip].filter(Boolean)) {
+    for (const variant of [asset, asset.small, asset.clip, asset.ultra].filter(Boolean)) {
       check(/^media\/[\w./-]+$/.test(variant.file) && !variant.file.includes('..'), 'path ' + id)
     }
   }

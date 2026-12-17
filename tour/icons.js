@@ -1,4 +1,6 @@
 const paths = {
+  play: 'M7 4 20 12 7 20Z',
+  pause: 'M8 5v14M16 5v14',
   building: 'M4 21V5l11-3v19M15 8l5 2v11M2 21h20M8 8h.5m2.5-1h.5M8 12h.5m2.5-1h.5M8 16h.5m2.5-1h.5',
   flats: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   amenities:

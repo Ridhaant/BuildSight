@@ -294,7 +294,7 @@
                 2.5,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "101-living-west",
@@ -314,7 +314,7 @@
                 1.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for two under a pendant light.",
               "media": "dining"
             },
             {
@@ -327,7 +327,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -360,7 +360,7 @@
                 2,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -373,7 +373,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "101-balcony-west",
@@ -419,7 +419,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "102-living-east",
@@ -439,7 +439,7 @@
                 5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -452,7 +452,7 @@
                 4.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry. A separate island adds preparation space.",
               "media": "kitchen"
             },
             {
@@ -525,7 +525,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -538,7 +538,7 @@
                 3.5,
                 2.5
               ],
-              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "info": "Second shower with a glass partition, recessed shelving, toilet and stone vanity.",
               "media": "bath"
             },
             {
@@ -551,7 +551,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "102-balcony-east",
@@ -597,7 +597,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "103-living-west",
@@ -617,7 +617,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -630,7 +630,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -683,7 +683,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -696,7 +696,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "103-balcony-west",
@@ -742,7 +742,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "104-living-east",
@@ -762,7 +762,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -775,7 +775,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -828,7 +828,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -841,7 +841,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "104-balcony-east",
@@ -895,7 +895,7 @@
                 2.5,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "201-living-west",
@@ -915,7 +915,7 @@
                 1.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for two under a pendant light.",
               "media": "dining"
             },
             {
@@ -928,7 +928,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -961,7 +961,7 @@
                 2,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -974,7 +974,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "201-balcony-west",
@@ -1020,7 +1020,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "202-living-east",
@@ -1040,7 +1040,7 @@
                 5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -1053,7 +1053,7 @@
                 4.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry. A separate island adds preparation space.",
               "media": "kitchen"
             },
             {
@@ -1126,7 +1126,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -1139,7 +1139,7 @@
                 3.5,
                 2.5
               ],
-              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "info": "Second shower with a glass partition, recessed shelving, toilet and stone vanity.",
               "media": "bath"
             },
             {
@@ -1152,7 +1152,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "202-balcony-east",
@@ -1198,7 +1198,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "203-living-west",
@@ -1218,7 +1218,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -1231,7 +1231,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -1284,7 +1284,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -1297,7 +1297,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "203-balcony-west",
@@ -1343,7 +1343,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "204-living-east",
@@ -1363,7 +1363,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -1376,7 +1376,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -1429,7 +1429,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -1442,7 +1442,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "204-balcony-east",
@@ -1496,7 +1496,7 @@
                 2.5,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "301-living-west",
@@ -1516,7 +1516,7 @@
                 1.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for two under a pendant light.",
               "media": "dining"
             },
             {
@@ -1529,7 +1529,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -1562,7 +1562,7 @@
                 2,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -1575,7 +1575,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "301-balcony-west",
@@ -1621,7 +1621,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "302-living-east",
@@ -1641,7 +1641,7 @@
                 5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -1654,7 +1654,7 @@
                 4.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry. A separate island adds preparation space.",
               "media": "kitchen"
             },
             {
@@ -1727,7 +1727,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -1740,7 +1740,7 @@
                 3.5,
                 2.5
               ],
-              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "info": "Second shower with a glass partition, recessed shelving, toilet and stone vanity.",
               "media": "bath"
             },
             {
@@ -1753,7 +1753,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "302-balcony-east",
@@ -1799,7 +1799,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "303-living-west",
@@ -1819,7 +1819,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -1832,7 +1832,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -1885,7 +1885,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -1898,7 +1898,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "303-balcony-west",
@@ -1944,7 +1944,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "304-living-east",
@@ -1964,7 +1964,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -1977,7 +1977,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -2030,7 +2030,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -2043,7 +2043,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "304-balcony-east",
@@ -2097,7 +2097,7 @@
                 2.5,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "401-living-west",
@@ -2117,7 +2117,7 @@
                 1.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for two under a pendant light.",
               "media": "dining"
             },
             {
@@ -2130,7 +2130,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -2163,7 +2163,7 @@
                 2,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -2176,7 +2176,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "401-balcony-west",
@@ -2222,7 +2222,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "402-living-east",
@@ -2242,7 +2242,7 @@
                 5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -2255,7 +2255,7 @@
                 4.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry. A separate island adds preparation space.",
               "media": "kitchen"
             },
             {
@@ -2328,7 +2328,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -2341,7 +2341,7 @@
                 3.5,
                 2.5
               ],
-              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "info": "Second shower with a glass partition, recessed shelving, toilet and stone vanity.",
               "media": "bath"
             },
             {
@@ -2354,7 +2354,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "402-balcony-east",
@@ -2400,7 +2400,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "403-living-west",
@@ -2420,7 +2420,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -2433,7 +2433,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -2486,7 +2486,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -2499,7 +2499,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "403-balcony-west",
@@ -2545,7 +2545,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "404-living-east",
@@ -2565,7 +2565,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -2578,7 +2578,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -2631,7 +2631,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -2644,7 +2644,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "404-balcony-east",
@@ -2698,7 +2698,7 @@
                 2.5,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "501-living-west",
@@ -2718,7 +2718,7 @@
                 1.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for two under a pendant light.",
               "media": "dining"
             },
             {
@@ -2731,7 +2731,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -2764,7 +2764,7 @@
                 2,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -2777,7 +2777,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "501-balcony-west",
@@ -2823,7 +2823,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "502-living-east",
@@ -2843,7 +2843,7 @@
                 5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -2856,7 +2856,7 @@
                 4.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry. A separate island adds preparation space.",
               "media": "kitchen"
             },
             {
@@ -2929,7 +2929,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -2942,7 +2942,7 @@
                 3.5,
                 2.5
               ],
-              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "info": "Second shower with a glass partition, recessed shelving, toilet and stone vanity.",
               "media": "bath"
             },
             {
@@ -2955,7 +2955,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "502-balcony-east",
@@ -3001,7 +3001,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "503-living-west",
@@ -3021,7 +3021,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -3034,7 +3034,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -3087,7 +3087,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -3100,7 +3100,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "503-balcony-west",
@@ -3146,7 +3146,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "504-living-east",
@@ -3166,7 +3166,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -3179,7 +3179,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -3232,7 +3232,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -3245,7 +3245,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "504-balcony-east",
@@ -3299,7 +3299,7 @@
                 2.5,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "601-living-west",
@@ -3319,7 +3319,7 @@
                 1.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for two under a pendant light.",
               "media": "dining"
             },
             {
@@ -3332,7 +3332,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -3365,7 +3365,7 @@
                 2,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -3378,7 +3378,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "601-balcony-west",
@@ -3424,7 +3424,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "602-living-east",
@@ -3444,7 +3444,7 @@
                 5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -3457,7 +3457,7 @@
                 4.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry. A separate island adds preparation space.",
               "media": "kitchen"
             },
             {
@@ -3530,7 +3530,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -3543,7 +3543,7 @@
                 3.5,
                 2.5
               ],
-              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "info": "Second shower with a glass partition, recessed shelving, toilet and stone vanity.",
               "media": "bath"
             },
             {
@@ -3556,7 +3556,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "602-balcony-east",
@@ -3602,7 +3602,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "603-living-west",
@@ -3622,7 +3622,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -3635,7 +3635,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -3688,7 +3688,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -3701,7 +3701,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "603-balcony-west",
@@ -3747,7 +3747,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "604-living-east",
@@ -3767,7 +3767,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -3780,7 +3780,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -3833,7 +3833,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -3846,7 +3846,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "604-balcony-east",
@@ -3900,7 +3900,7 @@
                 2.5,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "701-living-west",
@@ -3920,7 +3920,7 @@
                 1.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for two under a pendant light.",
               "media": "dining"
             },
             {
@@ -3933,7 +3933,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -3966,7 +3966,7 @@
                 2,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -3979,7 +3979,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "701-balcony-west",
@@ -4025,7 +4025,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "702-living-east",
@@ -4045,7 +4045,7 @@
                 5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -4058,7 +4058,7 @@
                 4.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry. A separate island adds preparation space.",
               "media": "kitchen"
             },
             {
@@ -4131,7 +4131,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -4144,7 +4144,7 @@
                 3.5,
                 2.5
               ],
-              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "info": "Second shower with a glass partition, recessed shelving, toilet and stone vanity.",
               "media": "bath"
             },
             {
@@ -4157,7 +4157,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "702-balcony-east",
@@ -4203,7 +4203,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "703-living-west",
@@ -4223,7 +4223,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -4236,7 +4236,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -4289,7 +4289,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -4302,7 +4302,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "703-balcony-west",
@@ -4348,7 +4348,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "704-living-east",
@@ -4368,7 +4368,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -4381,7 +4381,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -4434,7 +4434,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -4447,7 +4447,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "704-balcony-east",
@@ -4501,7 +4501,7 @@
                 2.5,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "801-living-west",
@@ -4521,7 +4521,7 @@
                 1.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for two under a pendant light.",
               "media": "dining"
             },
             {
@@ -4534,7 +4534,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -4567,7 +4567,7 @@
                 2,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -4580,7 +4580,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "801-balcony-west",
@@ -4626,7 +4626,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "802-living-east",
@@ -4646,7 +4646,7 @@
                 5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -4659,7 +4659,7 @@
                 4.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry. A separate island adds preparation space.",
               "media": "kitchen"
             },
             {
@@ -4732,7 +4732,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -4745,7 +4745,7 @@
                 3.5,
                 2.5
               ],
-              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "info": "Second shower with a glass partition, recessed shelving, toilet and stone vanity.",
               "media": "bath"
             },
             {
@@ -4758,7 +4758,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "802-balcony-east",
@@ -4804,7 +4804,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "803-living-west",
@@ -4824,7 +4824,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -4837,7 +4837,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -4890,7 +4890,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -4903,7 +4903,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "803-balcony-west",
@@ -4949,7 +4949,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "804-living-east",
@@ -4969,7 +4969,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -4982,7 +4982,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -5035,7 +5035,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -5048,7 +5048,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "804-balcony-east",
@@ -5102,7 +5102,7 @@
                 2.5,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "901-living-west",
@@ -5122,7 +5122,7 @@
                 1.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for two under a pendant light.",
               "media": "dining"
             },
             {
@@ -5135,7 +5135,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -5168,7 +5168,7 @@
                 2,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -5181,7 +5181,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "901-balcony-west",
@@ -5227,7 +5227,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "902-living-east",
@@ -5247,7 +5247,7 @@
                 5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -5260,7 +5260,7 @@
                 4.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry. A separate island adds preparation space.",
               "media": "kitchen"
             },
             {
@@ -5333,7 +5333,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -5346,7 +5346,7 @@
                 3.5,
                 2.5
               ],
-              "info": "Stone basin, glazed shower enclosure and a recessed vanity.",
+              "info": "Second shower with a glass partition, recessed shelving, toilet and stone vanity.",
               "media": "bath"
             },
             {
@@ -5359,7 +5359,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "902-balcony-east",
@@ -5405,7 +5405,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "903-living-west",
@@ -5425,7 +5425,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -5438,7 +5438,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -5491,7 +5491,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -5504,7 +5504,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "903-balcony-west",
@@ -5550,7 +5550,7 @@
                 4,
                 6
               ],
-              "info": "Limestone floor, linen seating and full-height sliding glazing.",
+              "info": "Linen sofa, pendant lights, TV console and sliding doors to the balcony.",
               "media": "living",
               "view": {
                 "id": "904-living-east",
@@ -5570,7 +5570,7 @@
                 3.5,
                 3.5
               ],
-              "info": "Oak dining table, pendant lighting and a fitted sideboard.",
+              "info": "Oak dining table set for four under a pendant light.",
               "media": "dining"
             },
             {
@@ -5583,7 +5583,7 @@
                 2.5,
                 3.5
               ],
-              "info": "Stone worktops, a gas hob and full-height pantry storage.",
+              "info": "Stone worktops, sink, hob, oven, extractor, fridge and full-height pantry.",
               "media": "kitchen"
             },
             {
@@ -5636,7 +5636,7 @@
                 3,
                 2.5
               ],
-              "info": "Textured stone tile, a walk-in shower and a vanity with drawers.",
+              "info": "Glass shower, wall-hung toilet, basin, mirror and vanity storage.",
               "media": "bath"
             },
             {
@@ -5649,7 +5649,7 @@
                 1.5,
                 6
               ],
-              "info": "Timber decking with a glazed balustrade and sliding doors.",
+              "info": "Timber deck, outdoor chair and side table behind a glass balustrade.",
               "media": "balcony",
               "view": {
                 "id": "904-balcony-east",
