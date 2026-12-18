@@ -1,10 +1,16 @@
 # Exploring the World Towers
 
-Run `python serve.py --no-browser` and open [the local site](http://127.0.0.1:8789/). The default explorer works without an inference server or WebGL. The bundled elevation and photos work locally. The video players, film previews, maps, municipal documents, articles and brochures require an internet connection.
+Run `python serve.py --no-browser` and open [the local site](http://127.0.0.1:8789/). The interactive interiors use WebGL 2 with still previews when WebGL is disabled. The bundled exterior, rooms and photos work locally. Optional videos, maps, municipal documents, articles and brochures require an internet connection.
 
 ## How it works
 
-Point to a floor and hold for a second, or choose a tower and scroll, swipe or use the numbered rail. The gold band enlarges on the same exterior after a one-second pause. Tap the band, its floating number or **Explore level**. **All levels** jumps across the tower. The up and down arrows change levels, left and right switch towers, Home and End jump to the extremes, and Escape closes a panel. The sliders icon opens motion settings and sources.
+Point to a floor and hold for a second, or choose a tower and scroll, swipe or use the numbered rail. Tap the highlighted terrace, its number or **Walk inside**. **All levels** jumps across the tower. The up and down arrows change levels, left and right switch towers, Home and End jump to the extremes, and Escape closes a panel. The sliders icon opens motion settings and sources.
+
+The camera approaches the terrace and starts walking into the living room. Drag to look. Tap the floor or use the round pad or WASD to walk. **Rooms** shows the current camera position, destinations and other wing examples. Select the eye icon to approach a window or balcony. **Tour all** walks a circuit from your current room. Reduced motion makes room changes immediate and disables the automatic tour. The sliders inside the tour offer optional rendering up to 4K at rest and JPEG export on supported devices.
+
+[Walk inside World View](http://127.0.0.1:8789/#tower=view&level=42&section=walk&room=living&wing=A1) or [start at the pool](http://127.0.0.1:8789/#tower=crest&level=30&section=walk&room=pool). Shared areas include the lobby, lifts, garden, roof terrace and the connected pool, gym and spa. The pool and other club previews are stills rendered from the same model.
+
+The level index controls the illustrative outlook height. [Room geometry](estate/layout.js) uses two furnished layouts, mirrored orientations and tower-specific finishes. The model borrows the bedroom counts and wing codes from the brochure examples. It does not reproduce the floor plan of any particular apartment. Two [generated terrace textures](estate/terrace-prompts.txt) supply close-up detail in [the exterior renderer](estate/facade.js). The storeys reuse illustrated bays. The sea link and skyline photo credits are in [the gallery manifest](estate/photos.js).
 
 **Residences** opens the wing diagram. Pick a code to see the bedroom count, a layout detail, the relevant PDF page and which drawing to read. On World Crest, switch between 9–18 and 19 upwards. Some mobile PDF readers ignore page anchors. The interface prints the page number as a fallback.
 

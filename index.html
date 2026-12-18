@@ -30,7 +30,9 @@
     </script>
     <link rel="preload" href="media/sans.woff2" as="font" crossorigin />
     <link rel="preload" href="estate/images/skyline.webp" as="image" />
-    <link rel="stylesheet" href="estate/world.css?v=wt1" />
+    <link rel="stylesheet" href="estate/world.css?v=walk2" />
+    <link rel="stylesheet" href="estate/residence.css?v=walk2" />
+    <link rel="preload" href="estate/images/terraces.webp" as="image" />
   </head>
   <body>
     <main id="estate" aria-label="The World Towers, Mumbai">
@@ -72,12 +74,20 @@
       <div role="status" id="status"></div>
       <dialog id="panel" aria-labelledby="panel-title"></dialog>
     </main>
+    <section id="residence" aria-label="Interactive residence" hidden>
+      <div id="walkScene"></div>
+      <div class="walkShade"></div>
+      <div id="walkHeading"></div>
+      <div id="walkBar"></div>
+      <div id="walkDrawer" hidden></div>
+      <div id="walkNotice" role="status"></div>
+    </section>
     <noscript
       >Enable JavaScript for the tower explorer.
       <a href="https://www.lodhagroup.com/projects/residential-property-in-worli/lodha-world-towers"
         >Lodha project details</a
       ></noscript
     >
-    <script type="module" src="estate/world.js?v=wt1"></script>
+    <script type="module" src="estate/world.js?v=walk2"></script>
   </body>
 </html>

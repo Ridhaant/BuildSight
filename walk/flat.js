@@ -3,7 +3,7 @@ import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
 import { DoubleSide, LatheGeometry, Mesh, MeshPhongMaterial, PlaneGeometry, Vector2 } from 'three'
 
 export function apartment(scene, settings, refresh) {
-  const { u, f } = settings,
+  const { u, f, estate } = settings,
     w = u.width,
     h = f.ceiling
   const {
@@ -35,7 +35,8 @@ export function apartment(scene, settings, refresh) {
   }
   const dims = (key) => local(u.rooms.find((q) => q.id === key))
   const d = dims('dining')[0],
-    living = d - 1.5
+    living = d - 1.5,
+    wide = estate && living > 5.5
   // Use the same finishes throughout the flat and batch the small fittings.
   const steel = new MeshPhongMaterial({ color: 0x938d84, specular: 0xfaf4de, shininess: 42 })
   const porcelain = new MeshPhongMaterial({
@@ -210,16 +211,18 @@ export function apartment(scene, settings, refresh) {
       box('sage', mid, 0.016, 8 + edge * (1.71 - inset), living - 0.25 - inset * 2, 0.001, 0.016)
     }
   // Entertainment console along the bedroom partition opposite the sofa.
-  box('wood', mid, 0.378, 4.238, living - 0.38, 0.316, 0.34)
-  box('marble', mid, 0.55, 4.238, living - 0.35, 0.036, 0.356)
+  const mediaX = wide ? 3.03 : mid,
+    mediaWidth = wide ? 2.84 : living - 0.38
+  box('wood', mediaX, 0.378, 4.238, mediaWidth, 0.316, 0.34)
+  box('marble', mediaX, 0.55, 4.238, mediaWidth + 0.03, 0.036, 0.356)
   for (let i = 1; i < 4; i++)
-    box('trim', mid + ((i - 2) * (living - 0.38)) / 4, 0.378, 4.41, 0.008, 0.32, 0.006)
-  box('trim', mid, 1.267, 4.105, 1.527, 0.875, 0.083)
-  box(enamel, mid, 1.267, 4.151, 1.49, 0.837, 0.018)
-  round('trim', mid, 0.603, 4.307, 0.9, 0.072, 0.102)
-  books(mid - (living - 0.95) * 0.42, 0.57, 4.24, 0.15)
-  plant(mid + (living - 0.95) * 0.42, 4.245, 0.41, 0.568)
-  block(mid, 4.237, living - 0.35, 0.36, 0.16)
+    box('trim', mediaX + ((i - 2) * mediaWidth) / 4, 0.378, 4.41, 0.008, 0.32, 0.006)
+  box('trim', mediaX, 1.267, 4.105, 1.527, 0.875, 0.083)
+  box(enamel, mediaX, 1.267, 4.151, 1.49, 0.837, 0.018)
+  round('trim', mediaX, 0.603, 4.307, 0.9, 0.072, 0.102)
+  books(mediaX - (mediaWidth - 0.57) * 0.42, 0.57, 4.24, 0.15)
+  plant(mediaX + (mediaWidth - 0.57) * 0.42, 4.245, 0.41, 0.568)
+  block(mediaX, 4.237, mediaWidth + 0.03, 0.36, 0.16)
   sofa(mid, 9.23, Math.min(living - 0.26, 2.92))
   table(mid, 7.96, Math.min(0.98, living * 0.32))
   for (let i = 0; i < 3; i++)
@@ -297,8 +300,8 @@ export function apartment(scene, settings, refresh) {
         0.3 * Math.cos(j),
       )
   }
-  const sx = dw < 2 ? dx + 0.56 : dw > 4 ? dx + 4 : dx + 0.833,
-    sz = dw < 2 ? 4.25 : 7.24,
+  const sx = wide ? dx + 0.27 : dw < 2 ? dx + 0.56 : dw > 4 ? dx + 4 : dx + 0.833,
+    sz = wide ? 9.71 : dw < 2 ? 4.25 : 7.24,
     sw = dw < 2 ? 1 : 1.32
   box('wood', sx, 0.47, sz, sw, 0.72, 0.33)
   box('stone', sx, 0.84, sz, sw + 0.035, 0.04, 0.37)
@@ -577,7 +580,7 @@ export function apartment(scene, settings, refresh) {
     root.add(textile)
   }
   // Bedroom row
-  for (const rm of u.rooms.filter((q) => ['main', 'second', 'third'].includes(q.id))) {
+  for (const rm of u.rooms.filter((q) => ['main', 'second', 'third', 'fourth'].includes(q.id))) {
     const [x, , b] = local(rm),
       door = opening(x, 4, b)
     wall(x, 2, 0.12, 4, h)

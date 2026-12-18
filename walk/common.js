@@ -1,5 +1,9 @@
 import { studio } from './studio.js'
+import { club } from './club.js'
 export function common(scene, settings, refresh) {
+  if (settings.estate && ['pool', 'gym', 'spa'].includes(settings.a.id)) {
+    return club(scene, settings, refresh)
+  }
   const roof = settings.a.id === 'roof'
   const {
     box,

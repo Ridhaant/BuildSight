@@ -76,11 +76,11 @@ def check_motion(page, mobile):
     check_level(page, "one", 51)
     print(f"PASS {'touch' if mobile else 'wheel'} step, reversal, zoom after {delay:.0f} ms", flush=True)
 
-    # Tap the highlighted ribbon in the scene, not a duplicate rail control.
-    if mobile:
-        page.touchscreen.tap(180, 342)
-    else:
-        page.mouse.click(850, 428)
+    # The ribbon now enters 3D, covered by immersive.py. The info control
+    # preserves the documents, drawings and reference media.
+    assert page.locator("#detail").evaluate("c => c.width >= c.clientWidth")
+    assert page.locator("#camera").evaluate("el => getComputedStyle(el).visibility === 'hidden'")
+    act(page, "info", "#hud", mobile)
     page.locator('#panel[open][data-section="floor"]').wait_for()
     assert "51" in page.locator("#panel-title").inner_text()
     assert "House of Contours" in page.locator("#panel").inner_text()

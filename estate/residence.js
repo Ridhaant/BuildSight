@@ -1,0 +1,365 @@
+import { icon } from '../tour/icons.js'
+import { makeHome, examples, facilities, planSVG } from './layout.js?v=walk2'
+import { createStillTour } from '../tour/fallback.js'
+const root = document.getElementById('residence'),
+  host = document.getElementById('walkScene')
+const heading = document.getElementById('walkHeading'),
+  bar = document.getElementById('walkBar')
+const drawer = document.getElementById('walkDrawer'),
+  notice = document.getElementById('walkNotice')
+const btn = (cmd, html, label = '', cls = '') =>
+  `<button type="button" data-walk="${cmd}" class="${cls}" ${label ? 'aria-label="' + label + '" title="' + label + '"' : ''}>${html}</button>`
+const small = (cmd, key, label) => btn(cmd, icon(key, 18), label, 'wRound')
+let resources
+export function warmup() {
+  if (!resources) {
+    resources = Promise.all([
+      import('../tour/engine.js?v=walk2'),
+      fetch('media/index.json').then((r) => {
+        if (!r.ok) throw Error()
+        return r.json()
+      }),
+    ])
+    resources.catch(() => {
+      resources = null
+    })
+  }
+  return resources
+}
+export function residence({ leave, change, share }) {
+  let engine,
+    media,
+    t,
+    level,
+    u,
+    room,
+    area = false,
+    view = false,
+    reduced = false,
+    auto = false,
+    ready = false,
+    fallback = false
+  let timer,
+    toastTimer,
+    generation = 0,
+    menu = '',
+    didRest = false,
+    remaining = 0
+  let ultra =
+    localStorage.getItem('world-uhd') === 'true' ||
+    (!localStorage.getItem('world-uhd') && Math.max(screen.width, screen.height) * devicePixelRatio >= 3600)
+  const list = () => (area ? facilities : u.rooms)
+  const active = () => !root.hidden
+  const linked = () => ({ room: room.id, wing: u.plan.code, ...(view ? { outlook: '1' } : {}) })
+  const message = (text) => {
+    clearTimeout(toastTimer)
+    notice.textContent = text
+    toastTimer = setTimeout(() => {
+      notice.textContent = ''
+    }, 3200)
+  }
+  function stop() {
+    clearTimeout(timer)
+    timer = null
+    if (auto) {
+      auto = false
+      paintBar()
+    }
+  }
+  function guide() {
+    if (!auto || !ready || !didRest || timer || menu) return
+    timer = setTimeout(() => {
+      timer = null
+      if (!auto || menu) return
+      const next = list()[(list().indexOf(room) + 1) % list().length]
+      if (remaining-- <= 0) {
+        stop()
+        message('Tour complete · Walk freely or pick another room')
+        return
+      }
+      navigate(next.id, true)
+    }, 2350)
+  }
+  function updateHeading() {
+    heading.innerHTML = `<div class="walkTrail">
+    ${btn('exit', icon('back', 17) + '<span>' + t.name + '</span>', 'Back to ' + t.name, 'wPill')}
+    <span>Level ${level} <i></i> ${area ? 'Amenities' : u.beds + ' bed · ' + u.plan.code}</span></div>
+    <div class="walkActions">${small('share', 'share', 'Share this room') + small('options', 'settings', 'Tour settings') + small('exit', 'close', 'Exit walkthrough')}</div>`
+  }
+  function paintBar() {
+    const i = list().indexOf(room)
+    bar.innerHTML = `<div class="roomTitle"><div class="walkEyebrow">${fallback ? 'Still preview' : area ? 'Illustrative amenities' : 'Illustrative residence'} · ${i + 1} / ${list().length}</div>
+    <h2>${view ? 'Outlook' : room.name}</h2></div>
+    <div class="walkDock">
+    ${btn('rooms', icon('flats', 17) + (area ? 'Places' : 'Rooms'), '', 'wMain')}
+    ${small('prev', 'back', 'Previous stop') + small('next', 'next', 'Next stop')}
+    ${!fallback && !reduced ? btn('guide', icon(auto ? 'pause' : 'play', 15) + (auto ? 'Pause' : 'Tour all'), auto ? 'Pause tour' : 'Tour all stops', 'wTour') : ''}
+    ${!area && room.view ? small('view', view ? 'replay' : 'eye', view ? 'Back to room' : 'Walk to the ' + room.view.opening) : ''}
+    </div>
+    <div class="walkQuick">${area ? btn('room:living', icon('building', 16) + 'Residence', '', 'wPill') : btn('places', icon('amenities', 16) + 'Amenities', '', 'wPill')}</div>`
+  }
+  function closeDrawer() {
+    drawer.hidden = true
+    drawer.innerHTML = ''
+    menu = ''
+    if (ready) engine.pause?.(false)
+    guide()
+  }
+  function camera(p) {
+    const marker = drawer.querySelector('.avatar')
+    if (marker)
+      marker.setAttribute('transform', `translate(${p.x} ${p.z}) rotate(${(-p.yaw * 180) / Math.PI})`)
+  }
+  function show(name) {
+    if (!ready) return
+    if (menu === name) return closeDrawer()
+    menu = name
+    clearTimeout(timer)
+    timer = null
+    engine.pause?.(true)
+    const rooms = name === 'rooms' && !area
+    const options = name === 'options'
+    const stops = rooms ? u.rooms : facilities
+    const title = options ? 'Walk settings' : rooms ? 'Your rooms' : 'Amenities'
+    const items = stops
+      .map((r, i) => btn('room:' + r.id, `<span>${i + 1}</span>${r.name}`, '', room === r ? 'selected' : ''))
+      .join('')
+    drawer.innerHTML = `<aside><div class="drawerHead"><h3>${title}</h3>${small('dismiss', 'close', 'Close menu')}</div>
+    ${
+      options
+        ? `<p>Drag to look around. Tap the ground, use the walking pad or press W A S D to move. Choose a destination to walk there automatically.</p>
+    ${!fallback ? btn('ultra', icon('full', 16) + '4K rendering · ' + (ultra ? 'On' : 'Off'), '', 'optionRow') + btn('save', icon('down', 16) + 'Save 4K view', '', 'optionRow') : ''}
+    <p>The residence and amenities are illustrative 3D models. Room layouts, finishes and window views are approximate. Estate photography is credited in Gallery.</p>
+    ${btn('details', icon('info', 16) + 'Level details and plans', '', 'optionRow')}`
+        : `${rooms ? planSVG(u, room) : ''}<div class="destinationList">${items}</div>
+    ${
+      rooms
+        ? `<div class="walkEyebrow">Compare layouts · ${t.name}</div><div class="wingList">${examples(
+            t,
+            level,
+          )
+            .map((q) =>
+              btn('wing:' + q.code, q.code + ' · ' + q.beds + 'BR', '', u.plan === q ? 'selected' : ''),
+            )
+            .join('')}</div>
+    <p>Model layouts are illustrative. Wing codes and bedroom counts follow brochure examples.</p>`
+        : btn('room:living', icon('back', 16) + 'Return to residence', '', 'optionRow')
+    }`
+    }
+   </aside>`
+    drawer.hidden = false
+    const [x, z, yaw] = (host.dataset.camera || '0,0,0').split(',').map(Number)
+    camera({ x, z, yaw })
+    drawer.querySelector('[data-walk="dismiss"]').focus({ preventScroll: true })
+  }
+  function visit(arrive = false) {
+    didRest = false
+    const settings = {
+      p: { amenities: facilities },
+      f: { level, ceiling: 3.12 },
+      u,
+      r: room,
+      a: room,
+      media,
+      s: { mode: area ? 'amenities' : view ? 'view' : 'unit' },
+      reduced,
+      ultra,
+      revisit: true,
+      arrive,
+      estate: { level, tower: t.id, beds: u.beds, wing: u.plan.code, count: t.count },
+      blocked: () => !!menu,
+      frame: camera,
+      rest: () => {
+        didRest = true
+        guide()
+      },
+      interrupt: stop,
+      crossed: (here) => {
+        if (!active()) return
+        room = here
+        view = false
+        paintBar()
+        change()
+      },
+    }
+    engine.visit(settings)
+    updateHeading()
+    paintBar()
+    if (fallback) {
+      host.dataset.location = room.id
+      host.dataset.moving = 'no'
+    }
+  }
+  function navigate(id, continuing = false, outlook = false) {
+    if (!continuing) stop()
+    clearTimeout(timer)
+    timer = null
+    const target = [...u.rooms, ...facilities].find((x) => x.id === id)
+    if (!target) return
+    area = facilities.includes(target)
+    room = target
+    view = !!outlook && !!room.view
+    didRest = false
+    closeDrawer()
+    visit()
+    change()
+  }
+  function close() {
+    generation++
+    stop()
+    ready = false
+    root.hidden = true
+    document.getElementById('estate').inert = false
+    closeDrawer()
+    engine?.destroy()
+    engine = null
+    host.replaceChildren()
+    for (const k of ['camera', 'resolution', 'moving', 'location']) delete host.dataset[k]
+    notice.textContent = ''
+    clearTimeout(toastTimer)
+    heading.innerHTML = bar.innerHTML = ''
+  }
+  async function open(tower, n, params, motion, animate) {
+    if (active()) close()
+    const epoch = ++generation
+    t = tower
+    level = n
+    reduced = motion
+    fallback = false
+    u = makeHome(t, level, params.wing)
+    area = facilities.some((q) => q.id === params.room)
+    room = list().find((q) => q.id === params.room) || u.rooms[0]
+    view = !!room.view && params.outlook === '1'
+    root.className = 'arriving'
+    root.hidden = false
+    document.getElementById('estate').inert = true
+    notice.textContent = 'Entering ' + (area ? room.name : t.name + ' · Level ' + level)
+    updateHeading()
+    try {
+      const [[module, assets]] = await Promise.all([
+        warmup(),
+        new Promise((resolve) => setTimeout(resolve, animate && !reduced ? 530 : 0)),
+      ])
+      if (generation !== epoch) return
+      media = { ...assets }
+      for (const id of ['pool', 'gym', 'spa']) media[id] = { file: 'estate/images/club-' + id + '.webp' }
+      try {
+        engine = module.createTour(host)
+        visit(animate && !area && !view)
+      } catch (err) {
+        console.warn('3D unavailable', err)
+        engine?.destroy()
+        fallback = true
+        engine = createStillTour(host)
+        visit()
+      }
+      if (generation !== epoch) return
+      ready = true
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (generation !== epoch) return
+          root.className = reduced ? 'instant' : 'insideHome'
+          notice.textContent = ''
+          if (fallback) message('WebGL unavailable · Browse still previews')
+          host.querySelector('canvas,.stillView')?.focus({ preventScroll: true })
+        }),
+      )
+    } catch (err) {
+      if (generation !== epoch) return
+      notice.innerHTML = 'Unable to load the tour. ' + btn('retry', 'Try again')
+      console.error(err)
+    }
+  }
+  async function action(value) {
+    const [key, arg] = value.split(':')
+    if (key === 'exit' || key === 'details') {
+      close()
+      leave(key === 'details')
+      return
+    }
+    if (key === 'retry') {
+      open(t, level, linked(), reduced, false)
+      return
+    }
+    if (key === 'share') {
+      share()
+      return
+    }
+    if (!ready) return
+    switch (key) {
+      case 'room':
+        navigate(arg)
+        break
+      case 'prev':
+      case 'next': {
+        const choices = list()
+        navigate(
+          choices[(choices.indexOf(room) + (key === 'next' ? 1 : -1) + choices.length) % choices.length].id,
+        )
+        break
+      }
+      case 'view':
+        navigate(room.id, false, !view)
+        break
+      case 'guide':
+        if (auto) {
+          stop()
+          engine.pause(true)
+          message('Paused · Tap the floor or choose a room to walk')
+          return
+        }
+        auto = true
+        remaining = list().length - 1
+        engine.pause(false)
+        paintBar()
+        if (didRest) guide()
+        else if (host.dataset.moving === 'no') navigate(room.id, true)
+        break
+      case 'places':
+      case 'rooms':
+      case 'options':
+        show(key)
+        break
+      case 'dismiss':
+        closeDrawer()
+        break
+      case 'wing':
+        u = makeHome(t, level, arg)
+        navigate('living')
+        break
+      case 'ultra':
+        ultra = !ultra
+        localStorage.setItem('world-uhd', String(ultra))
+        closeDrawer()
+        visit()
+        message(ultra ? '4K rendering at rest' : 'Display resolution')
+        break
+      case 'save':
+        try {
+          const blob = await engine.snapshot(),
+            a = document.createElement('a')
+          a.href = URL.createObjectURL(blob)
+          a.download = t.id + '-' + level + '-' + room.id + '-4k.jpg'
+          a.click()
+          setTimeout(() => URL.revokeObjectURL(a.href), 9000)
+        } catch {
+          message('4K export unavailable on this device')
+        }
+        break
+    }
+  }
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-walk],[data-do]')
+    if (b) action(b.dataset.walk || b.dataset.do.replace('spot:', 'room:'))
+    else if (e.target === drawer) closeDrawer()
+  })
+  window.addEventListener('keydown', (e) => {
+    if (!active()) return
+    if (e.key === 'Escape') action(menu ? 'dismiss' : 'exit')
+    if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) action('rooms')
+  })
+  window.addEventListener('resize', () => {
+    if (ready) engine.resize()
+  })
+  return { active, open, close, linked, message }
+}

@@ -13,6 +13,8 @@ const compiled = esbuild.buildSync({
       export {apartment} from './walk/flat.js'
       export {common} from './walk/common.js'
       export {navigation} from './walk/path.js'
+      export {makeHome,examples} from './estate/layout.js'
+      export {towers} from './estate/towers.js'
     `,
   },
   bundle: true,
@@ -129,6 +131,45 @@ for (const [id, expected] of [
   )
 }
 const split = navigation({ width: 4, depth: 4, blocks: [[1.9, 0, 2.1, 4]] })
+const { makeHome, examples, towers } = library.exports
+const checked = new Set()
+for (const tower of towers) {
+  for (let level = 1; level <= tower.count; level++) {
+    for (const p of examples(tower, level)) {
+      const u = makeHome(tower, level, p.code)
+      assert.equal(u.beds, p.beds)
+      assert.equal(u.rooms.length, p.beds + 7)
+      const key = tower.id + '-' + p.code + '-' + p.beds
+      if (checked.has(key)) continue
+      checked.add(key)
+      const estate = { tower: tower.id, level, count: tower.count, wing: p.code, beds: p.beds }
+      const f = { level, ceiling: 3.12 }
+      const world = apartment(new Scene(), { estate, f, u, media }, () => {})
+      audit(
+        key,
+        world,
+        u.rooms.flatMap((r) => (r.view ? [r.id, r.id + '-view'] : [r.id])),
+      )
+      for (const r of u.rooms) {
+        const [x, z, w, d] = r.rect,
+          p = world.stops[r.id]
+        assert.ok(p.x >= x && p.x <= x + w && p.z >= z && p.z <= z + d, key + ' room mismatch ' + r.id)
+      }
+    }
+  }
+}
+assert.equal(checked.size, 19)
+for (const reflections of [true, false]) {
+  audit(
+    'Club W',
+    common(
+      new Scene(),
+      { estate: { tower: 'one', level: 51, count: 78 }, a: { id: 'pool' }, reflections, media },
+      () => {},
+    ),
+    ['pool', 'gym', 'spa'],
+  )
+}
 const a = { x: 1, z: 1 }
 assert.deepEqual(split.route(a, { x: 3, z: 1 }), [], 'cannot cross a solid wall')
 const edge = split.snap({ x: 1.91, z: 1 })

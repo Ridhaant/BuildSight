@@ -2,7 +2,10 @@
 
 ## World Towers explorer
 
-With the local server running, run `python checks/estate.py` and `python checks/residences.py`. Both require Python Playwright and its Chromium browser. Either accepts the deployed URL as its first argument.
+With the local server running, run `python checks/estate.py`, `python checks/immersive.py` and `python checks/residences.py`. Each requires Python Playwright and Chromium and accepts the deployed URL as its first argument.
+
+- The immersive test taps the selected terrace, checks WebGL camera movement, walks to the kitchen and main bedroom, restores a room link, exits and returns to the same floor. It flags video service requests during those interactions.
+- `node checks/routes.cjs` builds the actual scenes and checks collision avoidance, interrupted walks and destinations across the 19 wing examples, both clubhouse reflection modes and the original demo. Run `node checks/build.cjs` after changing the walk engine or geometry.
 
 - Desktop and emulated phone checks cover wheel and swipe reversal, a one-second pause, increasing image scale on the same exterior, tapping the highlighted band, link restoration, the 217 level controls and the extremes of each tower. The media checks cover the gallery, credits, amenities and neighbourhood.
 - The plan test taps the wing labels, compares 19 choices against the brochure pages and checks both World Crest tiers. It checks four film destinations and the saved amenities timestamp with off-site requests blocked. This isolates navigation from streaming availability.

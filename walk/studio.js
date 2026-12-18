@@ -62,7 +62,7 @@ function contactVolume(width, depth, batches) {
 
 // These additions run alongside Three's own Phong and shadow code, preserving
 // instancing and its normal transforms for mirrored apartments.
-function finishSurface(mat, volume, mirror) {
+function finishSurface(mat, volume, mirror, residence) {
   const { fabric, panel, pitch, sheen } = mat.userData
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.contactMap = { value: volume.texture }
@@ -135,10 +135,37 @@ function finishSurface(mat, volume, mirror) {
       outgoingLight += vec3(1.,.9,.78) * surface.w * (strip+.09) * (.15+grazing*grazing) * contact;
       if(surface.x>.5)outgoingLight+=diffuseColor.rgb*.24*grazing*grazing*contact;
       if(surface.y>.5)diffuseColor.a+=grazing*grazing*.27;
+      ${
+        residence
+          ? `
+      // Cool window light decays into warm reflected light along the gallery.
+      float nearDeck = (1.-smoothstep(1.5,8.4,localPoint.x))*smoothstep(3.8,4.8,localPoint.z);
+      float nearBedroom = 1.-smoothstep(.6,4.5,localPoint.z);
+      float windowLight = max(nearDeck,nearBedroom);
+      float rim = smoothstep(2.4,3.1,localPoint.y);
+      outgoingLight *= mix(vec3(.95,.92,.88),vec3(1.08,1.14,1.24),windowLight);
+      outgoingLight += diffuseColor.rgb * contact * (rim * vec3(.19,.12,.065) + .09 * windowLight);
+      // Project the reflected ray onto the glazing planes. Soft pane edges,
+      // narrow dividers and Fresnel give polished stone a moving sheen.
+      if (surface.w>.075 && localNormal.y>.8 && refl.y>.0){
+        bool byDeck=localPoint.z>4.;
+        float run=(byDeck?localPoint.x-1.5:localPoint.z)/max(.001,byDeck?-refl.x:-refl.z);
+        vec3 at=localPoint+refl*run;
+        float span=byDeck?at.z:at.x;
+        float pane=byDeck?smoothstep(3.87,4.25,span)*(1.-smoothstep(9.7,10.1,span)):smoothstep(.4,.75,at.y);
+        float edge=abs(fract((span-(byDeck?4.:0.))/1.5)-.5);
+        float view=pane*(1.-smoothstep(2.47,3.1,at.y))*step(.0,run)*(1.-smoothstep(8.,14.,run));
+        view*=mix(1.,.6,smoothstep(.41,.5,edge));
+        outgoingLight += vec3(.84,.93,1.)*contact*surface.w*view*(.25+2.3*grazing*grazing);
+      }
+      `
+          : ''
+      }
       #include <opaque_fragment>
     `,
         )
   }
+  mat.customProgramCacheKey = () => (residence ? 'world-interior' : 'base-interior')
 }
 
 // World units are metres. All meshes and walk stops use the same plan coordinates.
@@ -146,6 +173,7 @@ export function studio(scene, width, depth, settings, refresh) {
   const root = new T.Group()
   scene.add(root)
   const { u, media } = settings
+  const residence = u && settings.estate
   const sx = u?.sides[0] === 'east' ? -1 : 1,
     sz = u?.sides[1] === 'south' ? -1 : 1
   root.scale.set(sx, 1, sz)
@@ -188,10 +216,10 @@ export function studio(scene, width, depth, settings, refresh) {
     leaves.setXYZ(i, x * (0.98 - 0.45 * y), y, z + 1.3 * Math.abs(x) + 2.7 * y * y - 0.4)
   }
   geo.leaf.computeVertexNormals()
-  function texture(key) {
+  function texture(key, file = media[key]?.file) {
     if (!maps.has(key)) {
       const m = new T.TextureLoader().load(
-        media[key].file,
+        file,
         () => refresh(),
         undefined,
         () => refresh(),
@@ -218,6 +246,21 @@ export function studio(scene, width, depth, settings, refresh) {
     white: ['#f1eeeb', media.plaster ? 'plaster' : null, 2.3],
     trim: ['#2e2928', null, 1, 0.12],
     glass: ['#95bdca', null, 1, 0.68],
+  }
+  if (residence) {
+    // Separate sample finish schedules. All three reuse the same PBR source
+    // textures at the same physical grain scale, even on mirrored layouts.
+    const sets = {
+      one: ['#c5a28d', '#724b3c', '#fbf6ed', '#607676', '#c18b4e', '#c9a35e', '#fff8ed', '#efe8e0'],
+      view: ['#fff1de', '#9e846f', '#f7fcff', '#668ca6', '#465474', '#bca47d', '#f1f6fa', '#e2eef7'],
+      crest: ['#d0bfa7', '#584841', '#fff6e4', '#548972', '#c97054', '#bf8354', '#f6efe0', '#f3e9da'],
+    }
+    const finishes = sets[residence.tower] || sets.one
+    ;['wood', 'darkwood', 'cloth', 'sage', 'rust', 'brass', 'white', 'stone'].forEach((id, i) => {
+      palette[id][0] = finishes[i]
+    })
+    palette.stone[3] = 0.26
+    palette.marble[3] = 0.4
   }
   palette.veneer = palette.wood
   function material(id) {
@@ -363,6 +406,10 @@ export function studio(scene, width, depth, settings, refresh) {
   // Blend adjacent views over the corners of one distant sky. The background
   // stays at the horizon as the visitor walks from the living room to the rail.
   function environment(ids, rise = 0, vertical = 0.83) {
+    if (residence) {
+      outlook()
+      return
+    }
     const uniforms = Object.fromEntries(ids.map((id, i) => ['face' + i, { value: texture(id) }]))
     uniforms.rise = { value: rise }
     uniforms.vertical = { value: vertical }
@@ -403,6 +450,109 @@ export function studio(scene, width, depth, settings, refresh) {
     sky.position.set(width / 2, 1.6, depth / 2)
     sky.renderOrder = 1
     root.add(sky)
+  }
+  function outlook() {
+    // Illustrative only. The full-sized photographs are also in the estate
+    // gallery, which links their authors and CC BY-SA licences. They represent
+    // distant scenery, never an assertion about a surveyed sightline.
+    const { tower, level, count } = residence
+    const altitude = Math.min(1, Math.max(0, (level - 1) / Math.max(1, count - 1)))
+    const coast = u.sides[0] === 'west'
+    const shift = { one: 0.0, view: 0.08, crest: -0.07 }[tower] || 0
+    const sky = new T.Mesh(
+      new T.SphereGeometry(94, 42, 26),
+      new T.ShaderMaterial({
+        side: T.BackSide,
+        depthWrite: false,
+        uniforms: {
+          shore: { value: texture('shore', 'estate/images/sea1.webp') },
+          urban: { value: texture('urban', 'estate/images/worli.webp') },
+          altitude: { value: altitude },
+          shift: { value: shift },
+          coast: { value: coast },
+          midpoint: { value: new T.Vector3(width * 0.5, 1.6, depth * 0.5) },
+        },
+        vertexShader: `
+          varying vec3 dir, eye;
+          uniform vec3 midpoint;
+          void main(){
+            eye=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz+midpoint;
+            dir=position;
+            gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+          }`,
+        fragmentShader: `
+          varying vec3 dir, eye;
+          uniform sampler2D shore, urban;
+          uniform float altitude,shift;
+          uniform bool coast;
+          // Compress only at the edge of a photograph. Looking up or down
+          // still changes the view after the edge would otherwise clamp.
+          float bounds(float y){
+            if(y<.23)return .23/(1.+(.23-y)*4.35);
+            if(y>.77)return 1.-.23/(1.+(y-.77)*4.35);
+            return y;
+          }
+          void main(){
+            vec3 unit=normalize(dir);
+            float h=asin(unit.y);
+            // Resolve which opening a ray exits before sampling. A single
+            // view can show the balcony and a bedroom doorway at once.
+            float run=(eye.x-1.5)/max(.001,-unit.x);
+            bool terrace=eye.z>4. && (eye.x<=1.5 || (unit.x<0. && eye.z+unit.z*run>=4.));
+            float a=terrace ? atan(-unit.z,-unit.x) : atan(unit.x,-unit.z);
+            float u=.5+atan(a*1.30)*.404 + shift*(1.-smoothstep(.42,1.16,abs(a)));
+            float elevation=abs(a)>.7 ? .04*smoothstep(.7,1.4,abs(a)) : 0.;
+            float v=terrace==coast ? .423+h*.84+altitude*.13 : .34+h*.72+altitude*.325;
+            vec2 uv=vec2(u,bounds(v+elevation));
+            vec3 color=terrace==coast ? texture2D(shore,uv).rgb : texture2D(urban,uv).rgb*vec3(1.08,.98,.92);
+            color=mix(color,vec3(.25,.38,.56),smoothstep(.91,1.48,v));
+            color=mix(color,vec3(.044,.058,.066),smoothstep(.0,.59,-v));
+            gl_FragColor=vec4(color,1.);
+            #include <colorspace_fragment>
+          }`,
+      }),
+    )
+    sky.position.set(width * 0.5, 1.6, depth * 0.5)
+    sky.renderOrder = 1
+    root.add(sky)
+
+    // Near towers are meshes, with a band of windows from the same city
+    // texture. Ground moves down by one window pitch per storey. Their
+    // varying distance creates parallax when walking along the balcony.
+    const material = new T.ShaderMaterial({
+      transparent: true,
+      uniforms: { pattern: { value: texture('urban') } },
+      vertexShader: `
+        varying vec2 coord;
+        varying float facing;
+        void main(){
+          coord=uv;
+          facing=normal.y>.5 ? 2. : normal.x>.5 ? .77 : normal.z>.5 ? 1. : .65;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+      fragmentShader: `
+        uniform sampler2D pattern;
+        varying vec2 coord;
+        varying float facing;
+        void main(){
+          vec3 ink=texture2D(pattern,vec2(.818+coord.x*.098,.29+.38*coord.y)).rgb;
+          ink=mix(ink*vec3(1.05,.97,.9)*facing,vec3(.32,.36,.42),.14);
+          if(facing>1.5)ink=vec3(.28,.27,.25);
+          gl_FragColor=vec4(ink, facing>1.5?1.:smoothstep(.0,.46,coord.y));
+          #include <colorspace_fragment>
+        }`,
+      depthWrite: false,
+    })
+    for (const [side, at, lower, span, levels] of [
+      [-1, 12, -48, 5.3, 29],
+      [1, 25, -34, 3.9, 38],
+    ]) {
+      const shape = new T.Mesh(new T.BoxGeometry(span, 26, span), material)
+      const x = side * at + width / 2
+      const offset = (levels - level) * 0.54 - 13
+      shape.position.set(coast ? x : lower, offset, coast ? lower : x)
+      root.add(shape)
+    }
   }
   let seed = 34
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -553,7 +703,8 @@ export function studio(scene, width, depth, settings, refresh) {
   function finish() {
     const volume = contactVolume(width, depth, batches)
     const mirror = new T.Vector3(sx, 1, sz)
-    for (const mat of materials.values()) if (mat.isMeshPhongMaterial) finishSurface(mat, volume, mirror)
+    for (const mat of materials.values())
+      if (mat.isMeshPhongMaterial) finishSurface(mat, volume, mirror, residence)
     // Free the shared volume with the first material on scene changes.
     materials
       .values()
@@ -568,9 +719,13 @@ export function studio(scene, width, depth, settings, refresh) {
     }
     const amb = new T.HemisphereLight(0xe7f2ff, 0xf8e6d6, 1.73)
     scene.add(amb)
-    const sun = new T.DirectionalLight(0xffe5c1, 3.15)
+    const sun = new T.DirectionalLight(
+      residence?.tower === 'view' ? 0xfff5e0 : 0xffe5c1,
+      residence ? 3.72 : 3.15,
+    )
     sun.target.position.set(width / 2, 0, depth / 2)
-    sun.position.copy(sun.target.position).add(new T.Vector3(-13 * sx, 6, -5 * sz))
+    const azimuth = residence?.tower === 'view' ? -9 : residence?.tower === 'crest' ? -3 : -5
+    sun.position.copy(sun.target.position).add(new T.Vector3(-13 * sx, 6, azimuth * sz))
     sun.castShadow = true
     const radius = Math.max(width, depth) * 0.82
     Object.assign(sun.shadow.camera, {

@@ -93,6 +93,10 @@ export function createTour(host) {
   const refresh = () => {
     if (!dead && !raf) raf = requestAnimationFrame(frame)
   }
+  on(canvas, 'webglcontextrestored', () => {
+    renderer.shadowMap.needsUpdate = true
+    refresh()
+  })
   function resize() {
     const w = host.clientWidth,
       h = host.clientHeight
@@ -125,9 +129,11 @@ export function createTour(host) {
     const next = street
       ? 'street-' + ctx.a.id
       : area
-        ? ctx.a.id === 'roof'
-          ? 'roof'
-          : 'ground'
+        ? ['pool', 'gym', 'spa'].includes(ctx.a.id)
+          ? 'club'
+          : ctx.a.id === 'roof'
+            ? 'roof'
+            : 'ground'
         : 'flat-' + ctx.u.id
     const model = next + (!street && ctx.ultra ? '-uhd' : '')
     const destination = area || street ? ctx.a.id : ctx.r.id + (ctx.s.mode === 'view' ? '-view' : '')
@@ -160,9 +166,18 @@ export function createTour(host) {
         nav = navigation(world)
         const target = world.stops[key] || Object.values(world.stops)[0]
         if (!carryPose) pose = { ...target, ...nav.snap(target) }
+        if (ctx.arrive && !ctx.reduced && key === 'living' && world.stops.balcony) {
+          const start = world.stops.balcony
+          pose = {
+            ...nav.snap(start),
+            yaw: Math.atan2(start.x - target.x, start.z - target.z),
+            pitch: -0.065,
+          }
+          travel(target)
+        }
         renderer.shadowMap.needsUpdate = true
       }
-      if (!ctx.reduced) canvas.animate([{ opacity: 0.24 }, { opacity: 1 }], { duration: 460 })
+      if (!ctx.reduced && !ctx.arrive) canvas.animate([{ opacity: 0.24 }, { opacity: 1 }], { duration: 460 })
     } else if (!street) travel(world.stops[key])
     else pose.yaw = ctx.a.id === 'promenade' ? 0.56 : 0
     stick.hidden = street
@@ -346,14 +361,18 @@ export function createTour(host) {
     // Adapt only while moving. A stationary camera uses the display resolution
     // or a freshly rendered high-detail frame, up to a 4K UHD pixel budget.
     if (inMotion && active && elapsed > 0) {
-      if (elapsed > 48) motionPixels = Math.max(345000, motionPixels * 0.81)
+      if (elapsed > 48)
+        motionPixels = Math.max(
+          ctx.estate && elapsed < 100 ? Math.min(820000, w * h) : 345000,
+          motionPixels * 0.81,
+        )
       else if (elapsed < 23) motionPixels = Math.min(2450000, motionPixels * 1.035)
     }
     inMotion = active
     const factor = Math.min(
       maxSide / Math.max(w, h),
       Math.sqrt(pixelBudget / (w * h)),
-      ctx.ultra && !street ? Infinity : Math.max(1, devicePixelRatio),
+      ctx.ultra && !street ? Infinity : Math.max(ctx.estate ? 1.2 : 1, devicePixelRatio),
       active ? Math.sqrt(motionPixels / (w * h)) : Infinity,
     )
     let width = Math.round(w * factor),
@@ -393,6 +412,7 @@ export function createTour(host) {
     pin()
     host.dataset.camera = [pose.x, pose.z, pose.yaw, pose.pitch].map((n) => n.toFixed(3)).join(',')
     host.dataset.moving = moving ? 'yes' : 'no'
+    if (ctx.frame) ctx.frame(pose, key)
     if (!hold && (moving || keys.size || drive)) refresh()
     else if (!moving && !drag && !drive && !street) ctx.rest?.(key)
   }
@@ -484,6 +504,7 @@ export function createTour(host) {
     const key = e.key.toLowerCase()
     if (
       e.target.closest('input,select,aside,#popover') ||
+      ctx?.blocked?.() ||
       e.ctrlKey ||
       e.metaKey ||
       !['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)

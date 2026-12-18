@@ -1,3 +1,4 @@
+import { facade } from './facade.js?v=walk2'
 // Reference coordinates in the original 1672 × 941 illustration. Each
 // knot gives x and its visible roof and podium heights, in pixels. The
 // storey index interpolates the curves and is independent of lift numbering.
@@ -71,7 +72,7 @@ export function elevation(scene, towers, select) {
     level = 0,
     tower = null,
     hover = null,
-    quiet = false,
+    tracking = false,
     phase = 'wide',
     reduced = false
   const wide = () => {
@@ -87,6 +88,7 @@ export function elevation(scene, towers, select) {
   function aim() {
     if (!tower) return wide()
     const close = phase === 'close',
+      entering = phase === 'enter',
       wideView = wide()
     const tight = w / h < 0.91
     const cx = centre(tower),
@@ -94,10 +96,22 @@ export function elevation(scene, towers, select) {
       span = points.at(-1)[0] - points[0][0]
     const [top, bottom] = edges(tower.id, cx)
     const cy = mix(bottom, top, (level - 0.5) / tower.count)
-    const k = Math.max(
-      wideView.k,
-      Math.min((w * (tight ? (close ? 0.83 : 0.55) : close ? 0.53 : 0.305)) / span, h / (close ? 118 : 248)),
-    )
+    const target = entering
+      ? tight
+        ? 0.43
+        : 0.58
+      : close
+        ? tight
+          ? 0.163
+          : 0.233
+        : tracking
+          ? tight
+            ? 0.104
+            : 0.137
+          : tight
+            ? 0.052
+            : 0.068
+    const k = Math.max(wideView.k, (w * 1.22) / span, (h * target * tower.count) / (bottom - top))
     return { k, x: w * (tight ? 0.46 : 0.59) - cx * k, y: h * (tight ? 0.405 : 0.476) - cy * k }
   }
   function schedule(ms) {
@@ -108,7 +122,7 @@ export function elevation(scene, towers, select) {
     scene.dataset.phase = phase
     function tick(t) {
       const p = reduced || !ms ? 1 : clamp((t - now) / ms, 0, 1)
-      const u = 1 - Math.pow(1 - p, 4)
+      const u = p * p * (3 - 2 * p)
       pose = { x: mix(a.x, b.x, u), y: mix(a.y, b.y, u), k: mix(a.k, b.k, u) }
       paint()
       if (p < 1) raf = requestAnimationFrame(tick)
@@ -117,7 +131,10 @@ export function elevation(scene, towers, select) {
     scene.dataset.settled = ''
     tick(now)
   }
-  let tag, hoverTimer
+  let tag, hoverTimer, detail
+  const terraces = facade(pen, () => {
+    if (pose) paint()
+  })
   function preview(f) {
     clearTimeout(hoverTimer)
     hover = f
@@ -130,8 +147,10 @@ export function elevation(scene, towers, select) {
   }
   function paint() {
     tag = null
+    detail = null
     const { x, y, k } = pose
     camera.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + k + ')'
+    camera.style.visibility = 'visible'
     pen.clearRect(0, 0, w, h)
     if (!tower) {
       for (const [i, t] of towers.entries()) {
@@ -155,6 +174,41 @@ export function elevation(scene, towers, select) {
       }
       const left = coords[0][0],
         right = coords.at(-1)[0]
+      if (tower) {
+        const [roof, base] = edges(t.id, mid)
+        const dh = ((base - roof) * k) / t.count
+        detail = terraces.draw(
+          w,
+          h,
+          t,
+          n,
+          x + mid * k,
+          y + base * k - (n - 0.5) * dh,
+          (right - left) * k,
+          dh,
+          phase === 'enter',
+        )
+        if (detail?.alpha >= 0.95) {
+          if (detail.alpha === 1 && detail.left === 0 && detail.right === w)
+            camera.style.visibility = 'hidden'
+          if (phase !== 'enter') {
+            const text = 'L ' + String(n).padStart(2, '0') + '   ·   Enter  ›'
+            tag = { x: detail.cx, y: detail.top }
+            pen.fillStyle = '#101d27ed'
+            pen.beginPath()
+            pen.roundRect(tag.x - 55, tag.y - 16, 110, 32, 16)
+            pen.fill()
+            pen.lineWidth = 1
+            pen.strokeStyle = '#ffe1a7'
+            pen.stroke()
+            pen.font = '600 12px DM, sans-serif'
+            pen.textAlign = 'center'
+            pen.fillStyle = '#fff8e6'
+            pen.fillText(text, tag.x, tag.y + 4)
+          }
+          return
+        }
+      }
       // Lift the illuminated façade ribbon out from the adjacent storeys.
       const path = new Path2D()
       const rail = (curve, offset, reverse = false) => {
@@ -251,7 +305,17 @@ export function elevation(scene, towers, select) {
     }
   }
   function at(x, y) {
-    if (tag && Math.abs(x - tag.x) <= 34 && Math.abs(y - tag.y) <= 18) return { t: tower, n: level }
+    if (tag && Math.abs(x - tag.x) <= 55 && Math.abs(y - tag.y) <= 18) return { t: tower, n: level }
+    if (detail && detail.alpha > 0.58 && x >= detail.left && x <= detail.right) {
+      const offset =
+        y < detail.top
+          ? Math.ceil((detail.top - y) / detail.height)
+          : y > detail.bottom
+            ? -Math.ceil((y - detail.bottom) / detail.height)
+            : 0
+      const n = level + offset
+      return n >= 1 && n <= tower.count ? { t: tower, n } : null
+    }
     const px = (x - pose.x) / pose.k,
       py = (y - pose.y) / pose.k
     for (const t of tower ? [tower] : towers) {
@@ -276,7 +340,7 @@ export function elevation(scene, towers, select) {
   function resize() {
     w = scene.clientWidth
     h = scene.clientHeight
-    dpr = Math.min(devicePixelRatio, 2)
+    dpr = Math.min(Math.max(devicePixelRatio, 1.25), 3, 4096 / Math.max(w, h), Math.sqrt(8500000 / (w * h)))
     canvas.width = w * dpr
     canvas.height = h * dpr
     pen.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -284,6 +348,7 @@ export function elevation(scene, towers, select) {
   }
   function set(t, n, instant = false) {
     const same = t && tower?.id === t.id
+    tracking = same && (phase === 'close' || tracking)
     clearTimeout(hoverTimer)
     tower = t
     level = n
@@ -293,7 +358,9 @@ export function elevation(scene, towers, select) {
     pins.hidden = !!tower
     scene.dataset.tower = t?.id || ''
     scene.dataset.floor = n || ''
-    schedule(!pose ? 0 : same ? 430 : 790)
+    schedule(
+      !pose || (instant && phase === 'close' && scene.dataset.settled === 'enter') ? 0 : same ? 390 : 790,
+    )
     if (t && !instant)
       delay = setTimeout(() => {
         phase = 'close'
@@ -348,6 +415,11 @@ export function elevation(scene, towers, select) {
   window.addEventListener('resize', resize)
   resize()
   return {
+    enter() {
+      clearTimeout(delay)
+      phase = 'enter'
+      schedule(650)
+    },
     set,
     at,
     reduce(value) {

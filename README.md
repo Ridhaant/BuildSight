@@ -1,6 +1,8 @@
 # BuildSight · The World Towers, Mumbai
 
-The default [tower explorer](https://ridhaant.github.io/BuildSight/) covers Lodha World One, World View and World Crest in Worli. Scroll or swipe vertically and pause for one second to enlarge the selected level. Tap the gold band to see its sources, a residence film and links to plans. **Residences** lets you compare published examples by wing. **Gallery** opens credited photographs of the site and surrounding area.
+The [tower explorer](https://ridhaant.github.io/BuildSight/) covers Lodha World One, World View and World Crest in Worli. Scroll or swipe vertically and pause for one second to enlarge the selected level. Tap the highlighted terrace or **Walk inside** to enter an illustrative 3D home. Use the walking pad, tap the floor or use WASD. Drag to look around. **Rooms** opens the interactive floor plan, **Tour all** walks through the home and **Amenities** takes you into shared spaces.
+
+The information button beside **All levels** opens the public records, original plans and optional films. **Residences** compares published examples by wing. **Gallery** opens credited photographs of the site and surrounding area.
 
 Run `python serve.py` and visit [the local explorer](http://127.0.0.1:8789/). The guide uses an illustrated elevation. Public floor references do not establish which apartments are available or the actual view from each window. See [the data and media guide](ESTATE.md) for coverage, source files and controls.
 

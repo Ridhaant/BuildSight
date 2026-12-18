@@ -1,0 +1,565 @@
+/* Shared 3D explorer */
+#residence {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  isolation: isolate;
+  overflow: hidden;
+  --pad: clamp(22px, 3.3vw, 74px);
+  background: #18242b;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#walkScene,
+#walkScene .viewport,
+.walkShade,
+.stillView {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#walkScene .viewport,
+.stillView {
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+#walkScene .viewport:active {
+  cursor: grabbing;
+}
+.stillView img {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+#estate.approaching #hud,
+#estate.approaching header,
+#estate.approaching #foot {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+#residence.arriving,
+#residence.insideHome {
+  background: transparent;
+}
+#residence.arriving #walkScene,
+#residence.arriving .walkShade,
+#residence.arriving #walkBar {
+  opacity: 0;
+  pointer-events: none;
+}
+#residence.insideHome #walkScene {
+  animation: enterRoom 0.58s ease-out;
+}
+#residence.insideHome #walkBar {
+  animation: enterRoom 0.68s ease-out;
+}
+@keyframes enterRoom {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.walkShade {
+  pointer-events: none;
+  background: linear-gradient(#0a121e8a, transparent 22%, transparent 64%, #061116b5);
+}
+#walkHeading,
+#walkBar {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+#walkHeading {
+  top: calc(var(--pad) * 0.75 + env(safe-area-inset-top));
+}
+#walkBar {
+  bottom: calc(4vh + env(safe-area-inset-bottom));
+  align-items: flex-end;
+}
+#residence button {
+  pointer-events: auto;
+  white-space: nowrap;
+}
+#residence button:hover {
+  color: #f7d9a4;
+}
+#residence .wRound,
+#residence .wPill,
+.walkDock,
+.walkMark,
+.walkPad,
+#walkNotice:not(:empty),
+#walkScene .hintWalk {
+  color: white;
+  background: #101e27af;
+  box-shadow:
+    inset 0 0 0 1px #ffffff3d,
+    0 5px 20px #070d1515;
+  border-radius: 40px;
+  backdrop-filter: blur(17px);
+}
+#residence .wRound {
+  width: 43px;
+  height: 43px;
+}
+#residence .wPill {
+  height: 43px;
+  padding: 0 17px;
+  font-size: 14px;
+}
+.walkTrail,
+.walkActions,
+.walkDock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.walkTrail > span {
+  font-size: 14px;
+  font-weight: 600;
+  text-shadow: 0 1px 8px #000;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-left: 7px;
+}
+.walkTrail i {
+  width: 4px;
+  height: 4px;
+  border-radius: 100%;
+  background: currentColor;
+}
+.walkDock {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  padding: 5px;
+  gap: 3px;
+  pointer-events: auto;
+}
+#residence .walkDock .wRound {
+  box-shadow: none;
+  background: none;
+}
+#residence .walkDock .wRound:hover,
+.wTour:hover {
+  background: #ffffff20;
+}
+.wMain,
+.wTour {
+  font-size: 14px;
+  min-height: 44px;
+  padding: 0 19px;
+  border-radius: 32px;
+}
+#residence .wMain {
+  background: #fffcf4;
+  color: #183037;
+  font-weight: 650;
+}
+#residence .wMain:hover {
+  background: #ffe6be;
+  color: #1b2328;
+}
+.roomTitle,
+.walkTrail {
+  text-shadow: 0 1px 7px #091c28aa;
+}
+.walkEyebrow {
+  font-size: 11px;
+  letter-spacing: 0.135em;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+.roomTitle h2 {
+  font-size: clamp(32px, 3.45vw, 62px);
+  line-height: 1.1;
+  margin: 7px 0 0;
+}
+#walkScene .hintWalk {
+  position: absolute;
+  left: 50%;
+  top: 13%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  pointer-events: none;
+  padding: 8px 14px;
+  white-space: nowrap;
+  animation: fadeHint 0.7s 5s forwards;
+}
+@keyframes fadeHint {
+  to {
+    opacity: 0;
+  }
+}
+.walkMark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 9px 14px;
+  font-size: 12px;
+  gap: 7px;
+}
+.walkMark:before {
+  content: '';
+  height: 7px;
+  width: 7px;
+  display: block;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fff3;
+}
+.walkMark:hover {
+  background: #172833;
+}
+.walkPad {
+  touch-action: none;
+  cursor: move;
+  pointer-events: auto;
+  width: 110px;
+  height: 110px;
+  position: absolute;
+  bottom: calc(10vh + 84px + env(safe-area-inset-bottom));
+  left: var(--pad);
+  display: grid;
+  place-items: center;
+  background: #0c182342;
+}
+.walkPad span {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  border: 1px solid #ffffff9e;
+}
+.walkPad span:before,
+.walkPad span:after {
+  content: '';
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: white;
+  left: calc(50% - 2px);
+  top: -2px;
+  box-shadow: 0 76px white;
+}
+.walkPad span:after {
+  left: -2px;
+  top: calc(50% - 2px);
+  box-shadow: 76px 0 white;
+}
+.walkPad b {
+  height: 38%;
+  width: 38%;
+  background: linear-gradient(#fffef6, #d5d4cf);
+  box-shadow: 0 3px 13px #080c1354;
+  border-radius: 50%;
+}
+#walkNotice:not(:empty) {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 18px;
+  font-size: 14px;
+  pointer-events: none;
+  text-align: center;
+}
+#walkDrawer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: #06141d42;
+  padding: 16px;
+  z-index: 5;
+}
+#walkDrawer aside {
+  width: min(415px, 100%);
+  background: #fbf8f0;
+  color: #18252c;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 23px;
+  border-radius: 24px;
+  box-shadow: 0 20px 80px #0b142433;
+}
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 12px;
+}
+.drawerHead h3 {
+  font:
+    400 34px Georgia,
+    serif;
+  letter-spacing: -0.05em;
+}
+#walkDrawer .wRound {
+  background: #ede9df;
+  color: #18252c;
+}
+.destinationList,
+.wingList,
+.walkChoices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.destinationList {
+  margin-bottom: 19px;
+}
+.wingList,
+.walkChoices {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 12px;
+}
+#walkDrawer button:not(.wRound) {
+  background: #edeae0;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 13px;
+  color: #263937;
+  padding: 0 11px;
+  gap: 8px;
+}
+#walkDrawer button.selected,
+#walkDrawer button:hover {
+  background: #1b3538;
+  color: white;
+}
+#walkDrawer .destinationList button {
+  justify-content: flex-start;
+}
+.destinationList span {
+  font-size: 11px;
+  min-width: 13px;
+  opacity: 0.72;
+}
+#walkDrawer p {
+  font-size: 13px;
+  color: #545f60;
+  line-height: 1.6;
+  margin: 14px 0 0;
+}
+#walkDrawer .optionRow {
+  width: 100%;
+  margin-top: 12px;
+}
+.livePlan {
+  margin: 2px auto 14px;
+  display: block;
+  width: 100%;
+  height: min(175px, 21vh);
+}
+.livePlan g {
+  cursor: pointer;
+}
+.livePlan g rect {
+  fill: #ece7d9;
+  stroke: #76817c;
+  stroke-width: 0.065;
+}
+.livePlan g text {
+  font: 550 0.66px DM;
+  fill: #374b48;
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.livePlan g:hover rect {
+  fill: #ffdfae;
+}
+.livePlan g.here rect {
+  fill: #225357;
+}
+.livePlan g.here text {
+  fill: white;
+}
+.levelBox .cta .moreInfo {
+  width: 48px;
+  padding: 0;
+}
+.clubPreview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.clubPreview .cover {
+  margin: 0;
+}
+.clubPreview .cover:first-child {
+  grid-column: 1 / -1;
+}
+.clubPreview .cover img {
+  height: auto;
+  aspect-ratio: 1.48;
+}
+.clubPreview .cover:first-child img {
+  aspect-ratio: 2.2;
+}
+.clubPreview .cover span {
+  font-size: 12px;
+  bottom: 9px;
+  left: 9px;
+  right: auto;
+  gap: 6px;
+  padding: 8px 10px;
+}
+@media (max-width: 940px), (max-height: 620px) {
+  #residence {
+    --pad: 16px;
+  }
+  #walkBar {
+    bottom: calc(23px + env(safe-area-inset-bottom));
+    padding-bottom: 68px;
+  }
+  .walkDock {
+    padding: 4px;
+  }
+  .walkEyebrow {
+    font-size: 10px;
+  }
+  .roomTitle h2 {
+    font-size: 34px;
+  }
+  #walkScene .walkPad {
+    bottom: calc(178px + env(safe-area-inset-bottom) + 5vh);
+  }
+  .walkTrail > span {
+    font-size: 12px;
+  }
+  #residence .wRound {
+    height: 38px;
+    width: 38px;
+  }
+  #residence .wPill,
+  .wMain,
+  .wTour {
+    font-size: 13px;
+    height: 39px;
+    min-height: 39px;
+    padding: 0 13px;
+  }
+  .walkActions,
+  .walkTrail,
+  .walkDock {
+    gap: 4px;
+  }
+}
+@media (max-width: 625px) {
+  .walkTrail {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .walkTrail > span {
+    margin-left: 2px;
+  }
+  #walkHeading {
+    align-items: flex-start;
+  }
+  #walkScene .hintWalk {
+    top: calc(92px + env(safe-area-inset-top));
+  }
+  #walkDrawer {
+    align-items: flex-end;
+    padding: 0;
+  }
+  #walkDrawer aside {
+    border-radius: 22px 22px 0 0;
+    max-height: 92dvh;
+    padding: 18px 16px calc(17px + env(safe-area-inset-bottom));
+  }
+  #walkDrawer button:not(.wRound) {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  #residence .walkQuick .wPill {
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .walkQuick {
+    position: absolute;
+    bottom: 68px;
+    right: 0;
+  }
+  .roomTitle h2 {
+    max-width: 63vw;
+    font-size: min(8.2vw, 37px);
+  }
+  .walkEyebrow {
+    font-size: 9px;
+    letter-spacing: 0.095em;
+  }
+  #walkScene .walkPad {
+    transform: scale(0.88);
+    transform-origin: bottom left;
+    bottom: calc(175px + env(safe-area-inset-bottom));
+  }
+  .levelBox .cta .moreInfo {
+    width: 40px;
+  }
+}
+@media (max-width: 355px) {
+  #residence .walkDock .wRound {
+    width: 32px;
+    height: 36px;
+  }
+  .wMain,
+  .wTour {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  #residence .walkQuick .wPill {
+    font-size: 11px;
+  }
+  .walkChoices button {
+    padding: 8px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #walkBar {
+    padding-bottom: 0;
+    bottom: 12px;
+  }
+  .roomTitle h2 {
+    font-size: 25px;
+  }
+  .walkEyebrow {
+    font-size: 8px;
+    letter-spacing: 0.04em;
+  }
+  .walkDock {
+    left: 54%;
+  }
+  #walkScene .walkPad {
+    bottom: 90px;
+    transform: scale(0.75);
+    transform-origin: bottom left;
+  }
+  #walkScene .hintWalk {
+    top: 19%;
+  }
+  .walkQuick {
+    position: absolute;
+    right: 0;
+    bottom: 61px;
+  }
+}

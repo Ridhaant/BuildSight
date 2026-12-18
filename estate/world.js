@@ -3,7 +3,8 @@ import { towers } from './towers.js?v=wt1'
 import { amenities, places, films as media } from './places.js?v=wt1'
 import { photos } from './photos.js?v=wt1'
 import { drawings } from './drawings.js?v=wt1'
-import { elevation } from './elevation.js?v=wt1'
+import { elevation } from './elevation.js?v=walk2'
+import { residence, warmup } from './residence.js?v=walk2'
 import { planKey } from './plans.js?v=wt1'
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)]
@@ -93,11 +94,33 @@ $('#markers').innerHTML = towers
   )
   .join('')
 const lens = elevation(scene, towers, select)
+const inside = residence({
+  share,
+  change: () => urlState(),
+  leave(details) {
+    shell.classList.remove('approaching')
+    exterior(true)
+    urlState()
+    if (details) openPanel('floor')
+  },
+})
+function enter(params = {}, restore = false) {
+  if (panel.open) closePanel(false)
+  if (!n) select(t)
+  const animate =
+    !restore && !reduced && !['pool', 'gym', 'spa', 'garden', 'roof', 'lifts', 'lobby'].includes(params.room)
+  if (animate) {
+    shell.classList.add('approaching')
+    lens.enter?.()
+  }
+  inside.open(t, n, params, reduced, animate)
+  urlState(restore)
+}
 lens.reduce(reduced)
 intro.innerHTML = `<div class="eyebrow">${icon('pin', 16)} Worli, Mumbai</div>
 <h1>The World<br> Towers</h1>
 <div class="byline">Lodha <i></i> 17 acres <i></i> 3 towers</div>
-<div class="cta">${button('explore', 'Explore floors ' + icon('arrow', 20), 'primary')}${button('watch:6', icon('play', 18) + 'Watch film', 'soft')}</div>`
+<div class="cta">${button('explore', 'Explore floors ' + icon('arrow', 20), 'primary')}${button('floor', icon('point', 18) + 'Walk inside', 'soft')}</div>`
 $('nav').innerHTML = nav.map(([a, name]) => button(a, name)).join('')
 $('.utilities').innerHTML =
   button('gallery', icon('layers', 17) + '<span>Gallery</span>', 'soft', 'Gallery') +
@@ -116,7 +139,10 @@ function urlState(replace = true) {
     args.set('tower', t.id)
     if (n) args.set('level', n)
   }
-  if (tab) {
+  if (inside.active()) {
+    args.set('section', 'walk')
+    for (const [key, val] of Object.entries(inside.linked())) args.set(key, val)
+  } else if (tab) {
     args.set('section', tab)
     if (idx) args.set('item', idx)
     if (tab === 'watch' && startAt) args.set('start', startAt)
@@ -146,6 +172,7 @@ function exterior(instant = false) {
       ? button('home', icon('back', 16) + 'All towers', 'return')
       : button('gallery', 'View real photos ' + icon('next', 14), 'credit'))
   if (n) {
+    warmup()
     const first = clamp(n - 3, 1, t.count - 6)
     const featuredHere = featured[t.id].includes(n),
       atTop = Math.round((100 * n) / t.count)
@@ -155,7 +182,7 @@ function exterior(instant = false) {
  <div class="eyebrow">${t.name} <i></i> ${t.count} ${t.type}</div>
  <h1>Level ${pad(n)}</h1>
  <p>${featuredHere ? 'Featured residence · See inside' : n / t.count < 0.33 ? 'Lower third' : n / t.count < 0.667 ? 'Middle third' : 'Upper third'}${featuredHere ? '' : ' · Illustrative index'}</p>
- <div class="cta">${button('floor', 'Explore level ' + icon('arrow', 19), 'primary')}${button('levels', icon('flats', 16) + 'All levels', 'soft')}</div>
+ <div class="cta">${button('floor', 'Walk inside ' + icon('arrow', 19), 'primary')}${button('levels', icon('flats', 16) + 'All levels', 'soft')}${button('info', icon('info', 18), 'soft moreInfo', 'Level details and plans')}</div>
  </div></div>
  <div class="ruler">
  <div class="railGlass">${button('step:1', icon('up', 17), '', 'Higher floor')}
@@ -182,7 +209,7 @@ function select(q, level, inspect = false, instant = false) {
   if (panel.open) closePanel(false)
   const v = useNumber(q, level)
   if (n === v && t.id === q.id && inspect) {
-    openPanel('floor')
+    enter()
     return
   }
   const entering = !n || t !== q
@@ -227,6 +254,8 @@ function switchTower(id) {
   urlState()
 }
 function readState() {
+  if (inside.active()) inside.close()
+  shell.classList.remove('approaching')
   const h = new URLSearchParams(location.hash.slice(1))
   if (panel.open) {
     panel.close()
@@ -240,6 +269,10 @@ function readState() {
   if (n) remembered[t.id] = n
   exterior()
   const section = h.get('section')
+  if (section === 'walk' && n) {
+    enter(Object.fromEntries(h), true)
+    return
+  }
   crestBand = h.has('tier') ? h.get('tier') === 'high' : undefined
   if (Object.hasOwn(sections, section) && (!['floor', 'levels'].includes(section) || n))
     openPanel(section, Number(h.get('item')) || 0, false, clamp(parseInt(h.get('start')) || 0, 0, 3600))
@@ -256,14 +289,6 @@ const details = (facts) => facts.map((f) => `<article><h3>${f.title}</h3><p>${f.
 const linked = (url, title) => external(url, title, 'source')
 const headerPhoto = (i) =>
   `<button class="cover" data-action="gallery:${i}"><img src="estate/images/${photos[i].preview}" alt="${photos[i].title}"><span>${icon('eye', 16)} View photograph</span></button>`
-function previewFilm(index, title, amenity = false) {
-  const v = films[index]
-  return `<button class="filmPreview" data-action="${amenity ? 'amenityFilm' : 'watch'}:${index}">
- <img src="https://i.ytimg.com/vi/${v.youtube}/hqdefault.jpg" alt="" referrerpolicy="no-referrer">
- <span class="playMark">${icon('play', 18)}</span>
- <span class="filmCaption"><b>${title}</b><small>${v.name} · ${v.credit}</small></span>
- </button>`
-}
 function levelPage() {
   const range = t.ranges.find((q) => n >= q.from && n <= q.to)
   const references = drawings.filter((q) => q.tower === t.id && q.levels.includes(n))
@@ -276,17 +301,18 @@ function levelPage() {
         ? 'Reference home · Floor ' + films[related].level
         : 'Reference home · ' + t.name
   return `<div class="panelSteps">${button('other:-1', icon('back', 16), 'circle', 'Previous level')}<span>${pad(n)} of ${t.count} · ${t.type}</span>${button('other:1', icon('next', 16), 'circle', 'Next level')}</div>
- ${previewFilm(related, title)}
+ ${button('floor', icon('point') + 'Walk inside in 3D ' + icon('arrow'), 'solid')}
  <div class="row">${button('plans', 'Floor plans ' + icon('layers', 17), 'solid')}${button('gallery:1', icon('eye', 16) + 'Façade photo', 'outline')}</div>
  <div class="box"><div class="cap">${range ? 'Published reference' : 'Storey index'}</div>
  <h3>${range?.title || 'Level ' + pad(n)}</h3>
  <p>${range?.text || 'The developer counts this many storeys, but the available records do not identify a corresponding residential floor at this number.'}</p>
  ${range ? linked(range.url, 'See original source') : ''}</div>
- <p class="fine">${match >= 0 ? '' : 'The film shows a different home in this tower. '}${note}</p>
+ <p class="fine">Interactive layouts and views are illustrative. ${note}</p>
  ${references.length ? '<h3>Drawing references</h3>' + references.map((ref) => `<article>${external(ref.url, ref.title)}<p>${ref.info}</p></article>`).join('') : ''}
  <h3>Inside ${t.name}</h3>${featured[t.id].map((i) => jumpRow(t, i)).join('')}
  ${headerPhoto(0)}
- ${details(t.facts)}${linked(t.url, 'Developer · Lodha')}`
+ ${details(t.facts)}${linked(t.url, 'Developer · Lodha')}
+ <div class="row">${button('watch:' + related, icon('play', 15) + 'Reference film · ' + title, 'outline')}</div>`
 }
 function levelGrid() {
   return (
@@ -311,20 +337,22 @@ function plansPage() {
   idx = clamp(Math.floor(idx), 0, t.plans.length - 1)
   return (
     towerButtons(true) +
-    `<div class="row">${button('watch:' + toFilm(t, n), icon('play', 16) + 'Tour a residence', 'solid')}${button('tower:' + t.id, 'Browse levels ' + icon('arrow', 15), 'outline')}</div>
+    `<div class="row">${button('enterWing', icon('point', 16) + 'Walk inside in 3D', 'solid')}${button('tower:' + t.id, 'Browse levels ' + icon('arrow', 15), 'outline')}</div>
  ${planKey(t, n, idx, crestBand)}
  <details><summary>All published examples · ${t.plans.length}</summary>
  ${t.plans.map((p, i) => `<a href="${p.url}" class="plan" target="_blank" rel="noopener noreferrer"><span class="number">${pad(i + 1)}</span><div><b>${p.name} · p. ${p.page}</b><p>${p.info}</p></div><span aria-hidden="true">↗</span></a>`).join('')}
  </details>
  <div class="cap">Featured homes</div>${featured[t.id].map((i) => jumpRow(t, i)).join('')}
  ${details(t.facts)}
- <article><h3>Interactive 3D sample</h3><p>A separate fictional flat demonstrates free walking and 4K rendering. No World Towers apartment is represented.</p>${linked('demo.html?tour=1#mode=unit&flat=602&room=living', 'Launch fictional demo')}</article>`
+ <article><h3>About the 3D residences</h3><p>Choose a wing to walk through a furnished model with that bedroom count. Geometry, fittings and window views are illustrative.</p></article>`
   )
 }
 function facilities() {
   const f = films.findIndex((v) => v.youtube === 'fEgkfLG5oOw')
   return `<p>Across the estate, five levels of Club W bring together sport, wellness and entertainment.</p>
- ${previewFilm(f, 'See amenities · 0:28', true)}
+ <div class="clubPreview">${['Pool', 'Gym', 'Spa'].map((label) => button('amenity:' + label.toLowerCase(), '<img src="estate/images/club-' + label.toLowerCase() + '.webp" alt=""><span>' + icon('point', 15) + 'Walk into ' + label.toLowerCase() + '</span>', 'cover')).join('')}</div>
+ <div class="walkChoices">${['Lobby', 'Garden', 'Roof'].map((label) => button('amenity:' + label.toLowerCase(), label + ' ' + icon('arrow', 15), 'solid')).join('')}</div>
+ <p class="fine">Choose a space to walk through its illustrative 3D model.</p>
  <div class="row">${linked('https://doc.squareyards.com/ProjectKnowledge/Brochure_527996ee6f824460b0892adc41d1f450.pdf#page=58', 'Estate plan · PDF p. 58')}</div>
  ${amenities
    .map(
@@ -334,7 +362,8 @@ function facilities() {
      ) => `<details ${i === 0 ? 'open' : ''}><summary><span class="number">${pad(i + 1)}</span>${a.name}</summary><p>${a.summary}</p>
  <ul>${a.items.map((name) => '<li>' + name + '</li>').join('')}</ul>${linked(a.url, 'Source · Lodha')}</details>`,
    )
-   .join('')}`
+   .join('')}
+ ${button('amenityFilm:' + f, icon('play', 16) + 'Reference film · Amenities', 'outline')}`
 }
 function nearby() {
   return `${headerPhoto(5)}<h3>Lodha Place, Worli</h3><p>Shankar Rao Naram Path, Mumbai 400013.</p>
@@ -377,7 +406,7 @@ function sources() {
   return `<div class="box"><h3>Independent property guide</h3><p>BuildSight is independent of Lodha. The exterior is an AI architectural illustration. Its gold bands locate approximate storeys. ${note}</p><p>Plans and films belong to their publishers. No live apartment inventory or surveyed window views were provided.</p></div>
  <label class="lineLink"><span>Reduce motion</span><input type="checkbox" id="motion" ${reduced ? 'checked' : ''}></label>
  ${button('share', icon('share', 15) + 'Copy this view', 'outline')}
- <div class="cap">Navigation</div><p>Choose a tower. Scroll or swipe up and down to move through levels. Pause for a second to zoom in. Tap the golden band to see details.</p>
+ <div class="cap">Navigation</div><p>Choose a tower. Scroll or swipe up and down to move through levels. Pause for a second to zoom in. Tap the highlighted level to enter a walkable 3D model. These illustrative homes, shared spaces and outlooks are independent reconstructions.</p>
  <p>Use arrow keys to change levels or towers. Home and End jump to the first and last level. Enter opens the level. Escape goes back.</p>
  ${linked('demo.html?tour=1#mode=unit&flat=602&room=living', 'Original fictional 3D walkthrough')}
  <div class="cap">Photography</div>${button('gallery', 'Photographs and credits ' + icon('arrow', 16), 'outline')}
@@ -456,6 +485,10 @@ async function share() {
       return
     }
     await navigator.clipboard.writeText(link)
+    if (inside.active()) {
+      inside.message('Room link copied')
+      return
+    }
     announce('Link copied')
     const b = panel.querySelector('[data-action=share]')
     if (b && b.classList.contains('copyLink')) {
@@ -475,6 +508,21 @@ async function share() {
 function act(value) {
   const [key, arg, num] = value.split(':')
   switch (key) {
+    case 'floor':
+      enter()
+      return
+    case 'info':
+      openPanel('floor')
+      return
+    case 'amenity':
+      enter({ room: arg })
+      return
+    case 'enterWing': {
+      const p = t.plans[idx]
+      if (t.id === 'crest' && idx < 4 && (!n || n >= 19 !== (idx % 2 === 1))) select(t, idx % 2 ? 30 : 12)
+      enter({ wing: p.code })
+      return
+    }
     case 'explore':
       select(t)
       return
@@ -559,7 +607,6 @@ document.addEventListener(
   (e) => {
     const img = e.target
     if (img.tagName !== 'IMG') return
-    if (img.closest('.filmPreview')) img.hidden = true
     if (img.classList.contains('full') && !img.dataset.fallback) {
       img.dataset.fallback = 'true'
       img.src = 'estate/images/' + photos[idx].preview
@@ -677,6 +724,7 @@ shell.addEventListener(
   { passive: false },
 )
 window.addEventListener('keydown', (e) => {
+  if (inside.active()) return
   if (panel.open) {
     if (e.target.closest('.zoomArea') && ['Enter', ' '].includes(e.key)) {
       e.preventDefault()
@@ -706,7 +754,7 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault()
     select(t, e.key === 'Home' ? 1 : t.count)
   }
-  if (n && e.key === 'Enter' && !e.target.closest('button,a')) openPanel('floor')
+  if (n && e.key === 'Enter' && !e.target.closest('button,a')) enter()
 })
 if (document.fullscreenEnabled) {
   $('.utilities').insertAdjacentHTML(
