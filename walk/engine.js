@@ -1,9 +1,8 @@
 import * as T from 'three'
 import { apartment } from './flat.js'
 import { common } from './common.js'
-import { navigation } from './path.js'
+import { navigation, cameraPath } from './path.js'
 const clamp = (v, min, max) => Math.max(min, Math.min(v, max))
-const angle = (t) => Math.atan2(Math.sin(t), Math.cos(t))
 const distance = (a, b) => Math.hypot(b.x - a.x, b.z - a.z)
 const smooth = (t) => t * t * (3 - 2 * t)
 function release(scene) {
@@ -26,10 +25,52 @@ function release(scene) {
   })
   for (const r of resources) r.dispose()
 }
+
+function prepareStaticModel(scene, compact) {
+  // Most furniture shares materials across the flat. Split only the most
+  // expensive batches into room-sized groups, so a view of the kitchen
+  // doesn't submit every bed and cushion outside the camera frustum.
+  const batches = []
+  scene.traverse((obj) => {
+    if (obj.isInstancedMesh && !obj.material.transparent) {
+      const indices = obj.geometry.index || obj.geometry.attributes.position
+      if (indices.count * obj.count >= 30000) batches.push(obj)
+    }
+    if (compact && obj.isReflector) obj.getRenderTarget().setSize(320, 320)
+    if (compact && obj.shadow) obj.shadow.mapSize.min(new T.Vector2(1024, 1024))
+  })
+  for (const obj of batches) {
+    const groups = new Map()
+    for (let i = 0; i < obj.count; i++) {
+      const matrix = new T.Matrix4()
+      obj.getMatrixAt(i, matrix)
+      const cell = Math.floor(matrix.elements[12] / 5) + ',' + Math.floor(matrix.elements[14] / 5)
+      if (!groups.has(cell)) groups.set(cell, [])
+      groups.get(cell).push(matrix)
+    }
+    if (groups.size < 2) continue
+    for (const group of groups.values()) {
+      const part = new T.InstancedMesh(obj.geometry, obj.material, group.length)
+      group.forEach((matrix, i) => part.setMatrixAt(i, matrix))
+      part.castShadow = obj.castShadow
+      part.receiveShadow = obj.receiveShadow
+      obj.parent.add(part)
+    }
+    obj.removeFromParent()
+    obj.dispose()
+  }
+  scene.updateMatrixWorld(true)
+  scene.matrixWorldAutoUpdate = false
+}
+
 export function createTour(host) {
   const surface = document.createElement('canvas')
+  const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 720
+  // High-density mobile screens already supersample CSS pixels. Avoid the
+  // extra multisample resolve on mobile tile renderers when that is the case.
+  const antialias = !(mobile && devicePixelRatio >= 2)
   const context = surface.getContext('webgl2', {
-    antialias: true,
+    antialias,
     alpha: false,
     powerPreference: 'high-performance',
   })
@@ -37,7 +78,7 @@ export function createTour(host) {
   const renderer = new T.WebGLRenderer({
     canvas: surface,
     context,
-    antialias: true,
+    antialias,
     alpha: false,
     powerPreference: 'high-performance',
   })
@@ -50,7 +91,10 @@ export function createTour(host) {
     context.getParameter(context.MAX_TEXTURE_SIZE),
   )
   const pixelBudget = 3840 * 2160
-  let motionPixels = innerWidth < 760 ? 940000 : 1650000,
+  const budgets = [340000, 510000, 760000, 1080000, 1560000, 2250000]
+  let tier = mobile ? 2 : 3,
+    slow = 0,
+    fast = 0,
     inMotion = false
   const canvas = renderer.domElement
   canvas.className = 'viewport'
@@ -88,6 +132,8 @@ export function createTour(host) {
   stick.innerHTML = '<span></span><b></b>'
   const thumb = stick.querySelector('b')
   let drive = null,
+    padPointer = null,
+    padRect,
     manual = false
   host.replaceChildren(canvas, hint, stick)
   const refresh = () => {
@@ -101,6 +147,7 @@ export function createTour(host) {
     const w = host.clientWidth,
       h = host.clientHeight
     if (!w || !h) return
+    padRect = null
     camera.aspect = w / h
     camera.fov = street ? (ctx.a.id === 'promenade' ? 68 : 48) : camera.aspect < 0.83 ? 83 : 65
     camera.updateProjectionMatrix()
@@ -163,6 +210,7 @@ export function createTour(host) {
             )
           : ctx.media
         world = (area ? common : apartment)(scene, { ...ctx, media: sources, reflections }, refresh)
+        if (ctx.estate) prepareStaticModel(scene, mobile && !ctx.ultra)
         nav = navigation(world)
         const target = world.stops[key] || Object.values(world.stops)[0]
         if (!carryPose) pose = { ...target, ...nav.snap(target) }
@@ -223,7 +271,7 @@ export function createTour(host) {
       h = host.clientHeight,
       occupied = []
     for (const { btn, target } of marks) {
-      btn.hidden = true
+      if (!btn.hidden) btn.hidden = true
       if (moving || drag || occupied.length >= 3) continue
       const v = new T.Vector3(target.x, 0.62, target.z).project(camera)
       if (v.z > 1 || v.z < 0 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1) continue
@@ -247,65 +295,14 @@ export function createTour(host) {
     if (!dest) return
     const path = nav.route(pose, dest)
     if (!path.length) return
-    const points = [{ ...pose }, ...path],
-      cumulative = [0]
-    for (let i = 1; i < points.length; i++)
-      cumulative.push(cumulative.at(-1) + distance(points[i - 1], points[i]))
-    const length = cumulative.at(-1)
-    const along = (d) => {
-      let i = 1
-      while (i < cumulative.length - 1 && d > cumulative[i]) i++
-      const f = clamp((d - cumulative[i - 1]) / (cumulative[i] - cumulative[i - 1] || 1), 0, 1)
-      return {
-        x: T.MathUtils.lerp(points[i - 1].x, points[i].x, f),
-        z: T.MathUtils.lerp(points[i - 1].z, points[i].z, f),
-      }
-    }
-    // Aim along the route before rounding a corner. Build the same smooth
-    // turn for every device, including the exact final viewing direction.
-    const headings = [pose.yaw],
-      steps = 96
-    let prev = pose.yaw
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps,
-        d = length * smooth(t),
-        here = along(d),
-        ahead = along(Math.min(length, d + 1.25))
-      if (distance(here, ahead) > 0.06) prev = Math.atan2(here.x - ahead.x, here.z - ahead.z)
-      const dir = headings[i - 1] + angle(prev - headings[i - 1])
-      headings.push(dir)
-    }
-    const final = headings[steps] + angle(dest.yaw - headings[steps])
-    const yaw = (t) => {
-      if (length < 0.9 || dest.keepHeading) return poseStart + angle(dest.yaw - poseStart) * smooth(t)
-      const index = t * steps,
-        k = Math.floor(index)
-      const dir = T.MathUtils.lerp(headings[k], headings[Math.min(steps, k + 1)], index - k)
-      return T.MathUtils.lerp(
-        T.MathUtils.lerp(poseStart, dir, smooth(Math.min(1, t / 0.32))),
-        final,
-        smooth(clamp((t - 0.55) / 0.45, 0, 1)),
-      )
-    }
-    const poseStart = pose.yaw
-    const turnTime = Math.abs(angle(headings[1] - poseStart)) + Math.abs(angle(final - headings[steps]))
-    moving = {
-      along,
-      yaw,
-      points,
-      length,
-      dest,
-      from: { ...pose },
-      start: performance.now(),
-      duration: clamp(520 + length * 335 + turnTime * 145, 780, 5900),
-    }
+    moving = { ...cameraPath({ ...pose }, dest, path), start: performance.now(), elapsed: 0 }
     if (ctx.reduced) settle()
     refresh()
   }
   function settle() {
     if (!moving) return
     if (moving.pan) pose.yaw = moving.to
-    else Object.assign(pose, moving.dest, moving.points.at(-1))
+    else moving.sample(1, pose)
     moving = null
   }
   function advance(now, dt) {
@@ -322,12 +319,7 @@ export function createTour(host) {
         pose.yaw = moving.from + (moving.to - moving.from) * smooth(t)
         return
       }
-      const { along, yaw, length, dest, from } = moving
-      const p = along(length * smooth(t))
-      pose.x = p.x
-      pose.z = p.z
-      pose.yaw = yaw(t)
-      pose.pitch = T.MathUtils.lerp(from.pitch, dest.pitch, smooth(t))
+      moving.sample(t, pose)
     } else if (keys.size || drive) {
       const down = (k) => Number(keys.has(k))
       pose.yaw += dt * 1.53 * (down('arrowleft') - down('arrowright'))
@@ -338,8 +330,16 @@ export function createTour(host) {
         const pace = (dt * 1.72) / Math.max(1, Math.hypot(axis, strafe))
         const dx = (Math.cos(pose.yaw) * strafe - Math.sin(pose.yaw) * axis) * pace
         const dz = (-Math.sin(pose.yaw) * strafe - Math.cos(pose.yaw) * axis) * pace
-        if (nav.valid(pose.x + dx, pose.z)) pose.x += dx
-        if (nav.valid(pose.x, pose.z + dz)) pose.z += dz
+        if (nav.clear(pose, { x: pose.x + dx, z: pose.z + dz }) && nav.valid(pose.x + dx, pose.z + dz)) {
+          pose.x += dx
+          pose.z += dz
+        } else {
+          // Slide along the free axis at a wall. Check the actual segment
+          // to avoid clipping the corner of a cabinet at a low frame rate.
+          if (nav.valid(pose.x + dx, pose.z) && nav.clear(pose, { x: pose.x + dx, z: pose.z })) pose.x += dx
+          else if (nav.valid(pose.x, pose.z + dz) && nav.clear(pose, { x: pose.x, z: pose.z + dz }))
+            pose.z += dz
+        }
       }
     }
   }
@@ -361,19 +361,24 @@ export function createTour(host) {
     // Adapt only while moving. A stationary camera uses the display resolution
     // or a freshly rendered high-detail frame, up to a 4K UHD pixel budget.
     if (inMotion && active && elapsed > 0) {
-      if (elapsed > 48)
-        motionPixels = Math.max(
-          ctx.estate && elapsed < 100 ? Math.min(820000, w * h) : 345000,
-          motionPixels * 0.81,
-        )
-      else if (elapsed < 23) motionPixels = Math.min(2450000, motionPixels * 1.035)
+      // A single shader compilation or texture upload must not oscillate
+      // the buffer size. Require sustained pressure, and ample headroom
+      // over a longer period before moving back up to a larger surface.
+      fast = elapsed < 20 ? fast + 1 : 0
+      slow = elapsed > 38 ? slow + (elapsed > 85 ? 2 : 1) : Math.max(0, slow - 1)
+      if (slow >= 5 || fast >= 48) {
+        tier = clamp(tier + (fast >= 48 ? 1 : -1), 0, budgets.length - 1)
+        slow = fast = 0
+      }
+    } else {
+      slow = fast = 0
     }
     inMotion = active
     const factor = Math.min(
       maxSide / Math.max(w, h),
       Math.sqrt(pixelBudget / (w * h)),
       ctx.ultra && !street ? Infinity : Math.max(ctx.estate ? 1.2 : 1, devicePixelRatio),
-      active ? Math.sqrt(motionPixels / (w * h)) : Infinity,
+      active ? Math.sqrt(budgets[tier] / (w * h)) : Infinity,
     )
     let width = Math.round(w * factor),
       height = Math.round(h * factor)
@@ -385,9 +390,11 @@ export function createTour(host) {
       width = canvas.width
       height = canvas.height
     }
-    if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false)
+    if (canvas.width !== width || canvas.height !== height) {
+      renderer.setSize(width, height, false)
+      host.dataset.resolution = canvas.width + '×' + canvas.height
+    }
     renderer.render(scene, camera)
-    host.dataset.resolution = canvas.width + '×' + canvas.height
   }
   function frame(now) {
     raf = 0
@@ -411,7 +418,8 @@ export function createTour(host) {
     draw(!!(!hold && (moving || drag || keys.size || drive)), elapsed)
     pin()
     host.dataset.camera = [pose.x, pose.z, pose.yaw, pose.pitch].map((n) => n.toFixed(3)).join(',')
-    host.dataset.moving = moving ? 'yes' : 'no'
+    const status = moving ? 'yes' : 'no'
+    if (host.dataset.moving !== status) host.dataset.moving = status
     if (ctx.frame) ctx.frame(pose, key)
     if (!hold && (moving || keys.size || drive)) refresh()
     else if (!moving && !drag && !drive && !street) ctx.rest?.(key)
@@ -429,8 +437,8 @@ export function createTour(host) {
     hint.hidden = true
   }
   function steer(e) {
-    if (stick.hidden || !stick.hasPointerCapture(e.pointerId)) return
-    const rect = stick.getBoundingClientRect()
+    if (stick.hidden || padPointer !== e.pointerId) return
+    const rect = (padRect ||= stick.getBoundingClientRect())
     const x = e.clientX - rect.x - rect.width * 0.5,
       z = e.clientY - rect.y - rect.height * 0.5
     const span = rect.width * 0.32,
@@ -439,13 +447,17 @@ export function createTour(host) {
     thumb.style.setProperty('transform', 'translate(' + drive.x * span + 'px,' + drive.z * span + 'px)')
     refresh()
   }
-  function releaseStick() {
+  function releaseStick(e) {
+    if (e && e.pointerId !== padPointer) return
+    padRect = padPointer = null
     drive = null
     thumb.style.transform = ''
     refresh()
   }
   on(stick, 'pointerdown', (e) => {
+    if (padPointer != null) return
     e.preventDefault()
+    padPointer = e.pointerId
     stick.setPointerCapture(e.pointerId)
     takeControl()
     steer(e)
@@ -455,14 +467,14 @@ export function createTour(host) {
   on(stick, 'pointerup', releaseStick)
   on(stick, 'pointercancel', releaseStick)
   on(canvas, 'pointerdown', (e) => {
-    if (!e.isPrimary) return
+    if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return
     takeControl()
-    drag = { x: e.clientX, y: e.clientY, yaw: pose.yaw, pitch: pose.pitch }
+    drag = { pointer: e.pointerId, x: e.clientX, y: e.clientY, yaw: pose.yaw, pitch: pose.pitch }
     canvas.setPointerCapture(e.pointerId)
     hint.hidden = true
   })
   on(canvas, 'pointermove', (e) => {
-    if (!drag || !e.isPrimary) return
+    if (drag?.pointer !== e.pointerId) return
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y
     if (Math.hypot(dx, dy) < 5) return
@@ -471,15 +483,16 @@ export function createTour(host) {
     pose.pitch = drag.pitch + dy * 0.0037
     refresh()
   })
-  on(canvas, 'pointercancel', () => {
+  on(canvas, 'pointercancel', (e) => {
+    if (drag?.pointer !== e.pointerId) return
     drag = null
     refresh()
   })
   on(canvas, 'pointerup', (e) => {
-    if (!drag || !e.isPrimary) return
+    if (drag?.pointer !== e.pointerId) return
     const tap = Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6
     drag = null
-    if (tap && !street) {
+    if (tap && !street && padPointer == null) {
       const b = canvas.getBoundingClientRect()
       ray.setFromCamera(
         { x: ((e.clientX - b.left) / b.width) * 2 - 1, y: 1 - ((e.clientY - b.top) / b.height) * 2 },

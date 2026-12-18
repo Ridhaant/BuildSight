@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 
 // Bake a soft local occlusion volume once for this furnished plan. One trilinear
 // sample provides contact shadows even for walls and furniture away from the sun.
-function contactVolume(width, depth, batches) {
+function contactVolume(width, depth, batches, lamps) {
   const density = Math.min(12, 176 / (Math.max(width, depth) + 1))
   const nx = Math.ceil((width + 1) * density)
   const nz = Math.ceil((depth + 1) * density)
@@ -52,8 +52,44 @@ function contactVolume(width, depth, batches) {
   blur(data, scratch, 1)
   blur(scratch, data, nx)
   blur(data, scratch, plane)
-  const texture = new T.Data3DTexture(scratch, nx, ny, nz)
-  texture.format = T.RedFormat
+  // The bedroom and washroom lights never move. Store their incident
+  // direction and falloff alongside the occlusion sample. This replaces
+  // up to seven per-pixel Phong lights in the larger homes.
+  let packed = scratch
+  if (lamps.length) {
+    packed = new Uint8ClampedArray(data.length * 4)
+    packed.fill(128)
+    for (let i = 0; i < data.length; i++) packed[i * 4] = scratch[i]
+    for (const { x, y, z, k, range } of lamps) {
+      const span = Math.min(3.8, range)
+      const x0 = Math.max(0, cell(x - span)),
+        x1 = Math.min(nx, cell(x + span))
+      const z0 = Math.max(0, cell(z - span)),
+        z1 = Math.min(nz, cell(z + span))
+      const scale = (64 * 0.73 * k) / Math.PI
+      for (let row = z0; row < z1; row++) {
+        const dz = z + 0.5 - (row + 0.5) / density
+        for (let j = 0; j < ny; j++) {
+          const dy = y + 0.5 - (j + 0.5) / density
+          const yz = dy * dy + dz * dz + 0.11
+          if (yz >= span * span) continue
+          let offset = (row * plane + j * nx + x0) * 4
+          for (let i = x0; i < x1; i++, offset += 4) {
+            const dx = x + 0.5 - (i + 0.5) / density
+            const dd = dx * dx + yz
+            if (dd >= span * span) continue
+            const f = 1 - (dd * dd) / span ** 4
+            const beam = (scale * f * f) / (dd * Math.sqrt(dd))
+            packed[offset + 1] += dx * beam
+            packed[offset + 2] += dy * beam
+            packed[offset + 3] += dz * beam
+          }
+        }
+      }
+    }
+  }
+  const texture = new T.Data3DTexture(new Uint8Array(packed.buffer), nx, ny, nz)
+  texture.format = lamps.length ? T.RGBAFormat : T.RedFormat
   texture.minFilter = texture.magFilter = T.LinearFilter
   texture.unpackAlignment = 1
   texture.needsUpdate = true
@@ -123,7 +159,8 @@ function finishSurface(mat, volume, mirror, residence) {
           `
       vec3 localNormal = normalize(normal * mat3(viewMatrix)) * mirror;
       vec3 probe = localPoint + localNormal * .108;
-      float blocked=texture(contactMap,(probe+.5)*volumeScale).r;
+      vec4 roomLight=texture(contactMap,(probe+.5)*volumeScale);
+      float blocked=roomLight.r;
       float contact=1.-.68*smoothstep(.135,.61,blocked);
       outgoingLight *= contact;
       // Soft, grazing highlights from the tall windows. The two vertical
@@ -139,6 +176,8 @@ function finishSurface(mat, volume, mirror, residence) {
         residence
           ? `
       // Cool window light decays into warm reflected light along the gallery.
+      vec3 incident=(roomLight.gba*255.-128.)/64.;
+      outgoingLight+=diffuseColor.rgb*vec3(1.,.71,.42)*max(0.,dot(localNormal,incident))*contact;
       float nearDeck = (1.-smoothstep(1.5,8.4,localPoint.x))*smoothstep(3.8,4.8,localPoint.z);
       float nearBedroom = 1.-smoothstep(.6,4.5,localPoint.z);
       float windowLight = max(nearDeck,nearBedroom);
@@ -174,6 +213,7 @@ export function studio(scene, width, depth, settings, refresh) {
   scene.add(root)
   const { u, media } = settings
   const residence = u && settings.estate
+  const style = residence && u.style
   const sx = u?.sides[0] === 'east' ? -1 : 1,
     sz = u?.sides[1] === 'south' ? -1 : 1
   root.scale.set(sx, 1, sz)
@@ -187,12 +227,31 @@ export function studio(scene, width, depth, settings, refresh) {
     group = new T.Object3D()
   const geo = {
     box: new T.BoxGeometry(),
-    round: new RoundedBoxGeometry(1, 1, 1, 3, 0.18),
+    round: new RoundedBoxGeometry(1, 1, 1, residence ? 2 : 3, 0.18),
     cushion: new T.BoxGeometry(1, 1, 1, 20, 20, 2),
     orb: new T.SphereGeometry(0.5, 32, 18),
-    cyl: new T.CylinderGeometry(0.5, 0.5, 1, 32),
+    cyl: new T.CylinderGeometry(0.5, 0.5, 1, residence ? 24 : 32),
     pot: new T.CylinderGeometry(0.5, 0.36, 1, 32),
     leaf: new T.SphereGeometry(0.5, 8, 7),
+  }
+  if (residence) {
+    // A full drop of gathered fabric. Pleats open towards the sill, where
+    // their uneven hem just touches the floor. Share it across all windows.
+    const drape = (geo.drape = new T.BoxGeometry(1, 1, 1, 1, 6, 66))
+    const points = drape.attributes.position
+    for (let i = 0; i < points.count; i++) {
+      const [x, y, z] = [points.getX(i), points.getY(i), points.getZ(i)]
+      const t = 0.5 - y
+      const a = 11 * Math.PI * z + 0.24 * Math.sin(21 * z + t * 2)
+      const fold = 0.33 * Math.cos(a) + 0.075 * Math.cos(2 * a + 0.7)
+      points.setXYZ(
+        i,
+        x * 0.08 + fold * (0.85 + t * 0.26),
+        y + 0.004 * t * t * Math.sin(a),
+        z * (0.86 + t * 0.14),
+      )
+    }
+    drape.computeVertexNormals()
   }
   // Taper the filling toward the stitched perimeter. Shallow folds come from
   // the corners, leaving a soft centre on the two broad faces.
@@ -254,13 +313,21 @@ export function studio(scene, width, depth, settings, refresh) {
       one: ['#c5a28d', '#724b3c', '#fbf6ed', '#607676', '#c18b4e', '#c9a35e', '#fff8ed', '#efe8e0'],
       view: ['#fff1de', '#9e846f', '#f7fcff', '#668ca6', '#465474', '#bca47d', '#f1f6fa', '#e2eef7'],
       crest: ['#d0bfa7', '#584841', '#fff6e4', '#548972', '#c97054', '#bf8354', '#f6efe0', '#f3e9da'],
+      sand: ['#fae6cd', '#805846', '#fff6e6', '#968775', '#c5714b', '#c69f6c', '#fff8ed', '#f7ede0'],
+      jade: ['#ba9b86', '#694c3c', '#fff5e9', '#528674', '#cd9c5d', '#bc9563', '#f4f6ef', '#f4f4ee'],
+      umber: ['#a08377', '#513a31', '#f2e4d9', '#b59879', '#b25d3d', '#c38f67', '#f8efe6', '#e6dcd3'],
     }
-    const finishes = sets[residence.tower] || sets.one
+    const finishes = sets[style] || sets[residence.tower] || sets.one
     ;['wood', 'darkwood', 'cloth', 'sage', 'rust', 'brass', 'white', 'stone'].forEach((id, i) => {
       palette[id][0] = finishes[i]
     })
     palette.stone[3] = 0.26
     palette.marble[3] = 0.4
+    palette.velvet = [
+      { sand: '#fff7e8', jade: '#316456', umber: '#bd7855' }[style] || '#f4ede1',
+      'linen',
+      0.48,
+    ]
   }
   palette.veneer = palette.wood
   function material(id) {
@@ -598,11 +665,14 @@ export function studio(scene, width, depth, settings, refresh) {
   function fixture(x, z, h = 2.9, b = 2.15, r = 0.28) {
     cyl('brass', x, h - 0.018, z, 0.118, 0.036, 0.118)
     cyl('trim', x, (h + b) / 2, z, 0.012, h - b, 0.012)
-    const top = b - 0.08 + r * 0.41
+    const rise = style === 'umber' ? 0.6 : style === 'jade' ? 0.275 : 0.41
+    const top = b - 0.08 + r * rise
     cyl('brass', x, top + 0.043, z, 0.048, 0.108, 0.048)
     cyl('brass', x, top - 0.002, z, r * 0.35, 0.018, r * 0.35)
-    orb('opal', x, b - 0.08, z, r, r * 0.82, r)
-    cyl('brass', x, b - 0.08 - r * 0.41, z, r * 0.15, 0.009, r * 0.15)
+    orb('opal', x, b - 0.08, z, r, r * 2 * rise, r)
+    if (style === 'jade') cyl('brass', x, b - 0.07, z, r * 1.1, 0.016, r * 1.1)
+    if (style === 'umber') cyl('brass', x, top - r * 0.12, z, r * 0.64, r * 0.32, r * 0.64)
+    cyl('brass', x, b - 0.08 - r * rise, z, r * 0.15, 0.009, r * 0.15)
   }
   function table(x, z, r, y = 0.42) {
     shade(x, z, r * 1.9, r * 1.9)
@@ -625,16 +695,18 @@ export function studio(scene, width, depth, settings, refresh) {
     cyl('darkwood', x - r * 0.27, y + 0.167, z + 0.02, r * 0.1, 0.004, r * 0.1)
   }
   function sofa(x, z, w = 2.6, dir = 1) {
+    const upholstery = residence ? 'velvet' : 'cloth'
     block(x, z, w, 0.94, 0.13)
     shade(x, z, w * 1.55, 1.8)
-    box('darkwood', x, 0.15, z, w - 0.12, 0.22, 0.82)
-    round('cloth', x, 0.32, z, w, 0.32, 0.94)
-    round('cloth', x, 0.63, z + dir * 0.39, w, 0.7, 0.23)
+    box('darkwood', x, 0.13, z, w - 0.12, 0.24, 0.82)
+    if (residence) box('brass', x, 0.143, z, w - 0.1, 0.019, 0.84)
+    round(upholstery, x, 0.32, z, w, 0.32, 0.94)
+    round(upholstery, x, 0.63, z + dir * 0.39, w, 0.7, 0.23)
     for (let i of [-1, 1]) {
-      round('cloth', x + i * (w / 2 - 0.1), 0.49, z, 0.21, 0.55, 0.97)
-      round('cloth', x + (i * (w - 0.42)) / 4, 0.5, z - dir * 0.07, (w - 0.44) / 2, 0.19, 0.75)
+      round(upholstery, x + i * (w / 2 - 0.1), 0.49, z, 0.21, 0.55, 0.97)
+      round(upholstery, x + (i * (w - 0.42)) / 4, 0.5, z - dir * 0.07, (w - 0.44) / 2, 0.19, 0.75)
       round(
-        'cloth',
+        upholstery,
         x + (i * (w - 0.42)) / 4,
         0.78,
         z + dir * 0.21,
@@ -661,7 +733,7 @@ export function studio(scene, width, depth, settings, refresh) {
       if (i === 1 || w > 2.5)
         mesh(
           'cushion',
-          i === 1 ? 'rust' : 'sage',
+          residence ? 'cloth' : i === 1 ? 'rust' : 'sage',
           x + i * (w / 2 - 0.705),
           0.705,
           z - dir * 0.203,
@@ -695,13 +767,18 @@ export function studio(scene, width, depth, settings, refresh) {
         cyl('light', x, h - 0.024, z, 0.095, 0.01, 0.095)
       }
   }
-  function light(x, y, z, k = 6, range = 6) {
+  const lamps = []
+  function light(x, y, z, k = 6, range = 6, indirect = false) {
+    if (residence && indirect) {
+      lamps.push({ x, y, z, k, range })
+      return
+    }
     let l = new T.PointLight(0xffdbad, k * 0.73, range, 1.7)
     l.position.set(x, y, z)
     root.add(l)
   }
   function finish() {
-    const volume = contactVolume(width, depth, batches)
+    const volume = contactVolume(width, depth, batches, lamps)
     const mirror = new T.Vector3(sx, 1, sz)
     for (const mat of materials.values())
       if (mat.isMeshPhongMaterial) finishSurface(mat, volume, mirror, residence)

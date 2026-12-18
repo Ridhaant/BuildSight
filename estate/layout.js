@@ -13,6 +13,13 @@ export const facilities = [
 export function examples(t, level) {
   return t.plans.filter((p, i) => t.id !== 'crest' || !(level >= 19 ? [0, 2] : [1, 3]).includes(i))
 }
+// Design studies for the virtual tour. The brochure describes the wing and
+// bedroom count. Finish palettes and room geometry belong to these models.
+const finishes = {
+  one: { W1: 'sand', W2: 'jade', N1: 'umber', N2: 'sand', E1: 'umber', E2: 'jade' },
+  view: { A1: 'sand', A2: 'umber', B1: 'jade', B2: 'sand', C1: 'umber', C2: 'jade' },
+  crest: { E1: 'jade', E2: 'umber', E3: 'sand', W1: 'sand', W2: 'jade' },
+}
 export function makeHome(t, level, code) {
   const plans = examples(t, level)
   const plan =
@@ -21,6 +28,8 @@ export function makeHome(t, level, code) {
     plans[0]
   const big = plan.beds === 4,
     w = big ? 19.5 : 15
+  const style = finishes[t.id][plan.code]
+  const dining = (big ? 8.5 : 5.5) + { sand: 0, umber: 0.4, jade: -0.3 }[style]
   const mirrorX = /^[EA]/.test(plan.code),
     mirrorZ = plan.code.endsWith('2')
   const sides = [mirrorX ? 'east' : 'west', mirrorZ ? 'south' : 'north']
@@ -35,8 +44,8 @@ export function makeHome(t, level, code) {
       view: opening ? { opening, media: sides[opening === 'window' && id !== 'living' ? 1 : 0] } : null,
     })
   }
-  add('living', 'Living room', [1.5, 4, big ? 7 : 4, 6], 'living', 'window')
-  add('dining', 'Dining room', [big ? 8.5 : 5.5, 4, big ? 6.5 : 5, 3.5])
+  add('living', 'Living room', [1.5, 4, dining - 1.5, 6], 'living', 'window')
+  add('dining', 'Dining room', [dining, 4, w - 4.5 - dining, 3.5])
   add('kitchen', 'Kitchen', [w - 4.5, 4, 4.5, 3.5])
   add('entry', 'Entrance hall', [w - 3, 7.5, 3, 2.5])
   add('shower', 'Shower room', [big ? 13 : 8.5, 7.5, 3.5, 2.5], 'bath')
@@ -51,6 +60,7 @@ export function makeHome(t, level, code) {
     width: w,
     height: 10,
     beds: plan.beds,
+    style,
     sides,
     rooms,
     plan,

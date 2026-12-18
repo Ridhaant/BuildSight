@@ -2,8 +2,9 @@
 
 ## World Towers explorer
 
-With the local server running, run `python checks/estate.py`, `python checks/immersive.py` and `python checks/residences.py`. Each requires Python Playwright and Chromium and accepts the deployed URL as its first argument.
+With the local server running, run `python checks/estate.py`, `python checks/flat_picker.py`, `python checks/immersive.py` and `python checks/residences.py`. Each requires Python Playwright and Chromium and accepts the deployed URL as its first argument.
 
+- The flat picker test uses a touch viewport and reduced motion. It restores a filtered link, enters a 3 BHK kitchen, changes to a 4 BHK in another tower on the same WebGL canvas, cancels a change and checks direct entry from the floor.
 - The immersive test taps the selected terrace, checks WebGL camera movement, walks to the kitchen and main bedroom, restores a room link, exits and returns to the same floor. It flags video service requests during those interactions.
 - `node checks/routes.cjs` builds the actual scenes and checks collision avoidance, interrupted walks and destinations across the 19 wing examples, both clubhouse reflection modes and the original demo. Run `node checks/build.cjs` after changing the walk engine or geometry.
 

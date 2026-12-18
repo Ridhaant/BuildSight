@@ -3,8 +3,10 @@ import { towers } from './towers.js?v=wt1'
 import { amenities, places, films as media } from './places.js?v=wt1'
 import { photos } from './photos.js?v=wt1'
 import { drawings } from './drawings.js?v=wt1'
-import { elevation } from './elevation.js?v=walk2'
-import { residence, warmup } from './residence.js?v=walk2'
+import { elevation } from './elevation.js?v=flats3'
+import { residence, warmup } from './residence.js?v=flats3'
+import { chooser } from './chooser.js?v=flats3'
+import { examples, makeHome } from './layout.js?v=flats3'
 import { planKey } from './plans.js?v=wt1'
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)]
@@ -52,7 +54,7 @@ const featured = { one: [51, 70, 76], view: [42], crest: [30] }
 const towerById = (id) => towers.find((t) => t.id === id) || towers[0]
 const nav = [
   ['home', 'Towers'],
-  ['plans', 'Residences'],
+  ['plans', 'Floor plans'],
   ['amenities', 'Amenities'],
   ['nearby', 'Neighbourhood'],
 ]
@@ -77,6 +79,10 @@ let reduced =
   localStorage.getItem('wt-motion') === 'true' ||
   (localStorage.getItem('wt-motion') === null && matchMedia('(prefers-reduced-motion: reduce)').matches)
 const remembered = {}
+const selectedWings = {}
+function currentFlat() {
+  return makeHome(t, n || useNumber(t), selectedWings[t.id]).plan
+}
 const useNumber = (tower, level) =>
   clamp(Math.round(Number(level) || remembered[tower.id] || featured[tower.id][0]), 1, tower.count)
 const towerButtons = (linked = false) =>
@@ -96,7 +102,11 @@ $('#markers').innerHTML = towers
 const lens = elevation(scene, towers, select)
 const inside = residence({
   share,
-  change: () => urlState(),
+  choose: () => showFlats(inside.linked().room),
+  change: () => {
+    if (inside.active()) selectedWings[t.id] = inside.linked().wing
+    urlState()
+  },
   leave(details) {
     shell.classList.remove('approaching')
     exterior(true)
@@ -104,9 +114,42 @@ const inside = residence({
     if (details) openPanel('floor')
   },
 })
-function enter(params = {}, restore = false) {
+const picker = chooser({
+  visit(target, floor, wing, room) {
+    const walking = inside.active()
+    t = target
+    n = floor
+    remembered[t.id] = n
+    selectedWings[t.id] = wing
+    if (walking) {
+      inside.switchHome(t, n, wing, room)
+      urlState()
+    } else {
+      exterior(true)
+      enter({ wing, room }, false, true)
+    }
+  },
+  update() {
+    if (!inside.active()) history.replaceState(null, '', picker.hash())
+  },
+  dismiss() {
+    if (inside.active()) inside.suspend(false)
+    urlState()
+  },
+  share: (hash) => share(location.href.split('#')[0] + hash),
+})
+function showFlats(room = 'living', restore = false, beds = 0) {
+  if (panel.open) closePanel(false)
+  warmup()
+  if (inside.active()) inside.suspend(true)
+  else if (!restore) history.pushState(null, '', '#section=flats')
+  picker.show(t, n || useNumber(t), selectedWings[t.id], room, beds)
+}
+function enter(params = {}, restore = false, fromPicker = false) {
   if (panel.open) closePanel(false)
   if (!n) select(t)
+  params = { ...params, wing: makeHome(t, n, params.wing || selectedWings[t.id]).plan.code }
+  selectedWings[t.id] = params.wing
   const animate =
     !restore && !reduced && !['pool', 'gym', 'spa', 'garden', 'roof', 'lifts', 'lobby'].includes(params.room)
   if (animate) {
@@ -114,13 +157,13 @@ function enter(params = {}, restore = false) {
     lens.enter?.()
   }
   inside.open(t, n, params, reduced, animate)
-  urlState(restore)
+  urlState(restore || fromPicker)
 }
 lens.reduce(reduced)
 intro.innerHTML = `<div class="eyebrow">${icon('pin', 16)} Worli, Mumbai</div>
 <h1>The World<br> Towers</h1>
 <div class="byline">Lodha <i></i> 17 acres <i></i> 3 towers</div>
-<div class="cta">${button('explore', 'Explore floors ' + icon('arrow', 20), 'primary')}${button('floor', icon('point', 18) + 'Walk inside', 'soft')}</div>`
+<div class="cta">${button('choose', 'Choose a flat ' + icon('arrow', 20), 'primary')}${button('explore', icon('building', 18) + 'Explore floors', 'soft')}</div>`
 $('nav').innerHTML = nav.map(([a, name]) => button(a, name)).join('')
 $('.utilities').innerHTML =
   button('gallery', icon('layers', 17) + '<span>Gallery</span>', 'soft', 'Gallery') +
@@ -138,6 +181,7 @@ function urlState(replace = true) {
   if (n || tab) {
     args.set('tower', t.id)
     if (n) args.set('level', n)
+    if (n && selectedWings[t.id]) args.set('wing', currentFlat().code)
   }
   if (inside.active()) {
     args.set('section', 'walk')
@@ -174,17 +218,28 @@ function exterior(instant = false) {
   if (n) {
     warmup()
     const first = clamp(n - 3, 1, t.count - 6)
-    const featuredHere = featured[t.id].includes(n),
+    const unit = currentFlat(),
       atTop = Math.round((100 * n) / t.count)
     const focus = document.activeElement?.dataset.action
     hud.innerHTML = `<div class="browse">${towerButtons()}
+ ${button('floor', 'Enter ' + unit.code + ' ' + icon('next', 14), 'flatEnter', 'Enter flat ' + unit.code + ', level ' + n)}
  <div class="levelBox">
  <div class="eyebrow">${t.name} <i></i> ${t.count} ${t.type}</div>
  <h1>Level ${pad(n)}</h1>
- <p>${featuredHere ? 'Featured residence · See inside' : n / t.count < 0.33 ? 'Lower third' : n / t.count < 0.667 ? 'Middle third' : 'Upper third'}${featuredHere ? '' : ' · Illustrative index'}</p>
- <div class="cta">${button('floor', 'Walk inside ' + icon('arrow', 19), 'primary')}${button('levels', icon('flats', 16) + 'All levels', 'soft')}${button('info', icon('info', 18), 'soft moreInfo', 'Level details and plans')}</div>
+ <p>Tap a flat to walk inside · Model layouts</p>
+ <div class="quickFlats" role="group" aria-label="Choose a flat on this level">${examples(t, n)
+   .map((p) =>
+     button(
+       'direct:' + p.code,
+       '<b>' + p.code + '</b><small>' + p.beds + ' BHK</small>',
+       unit === p ? 'current' : '',
+       'Enter flat ' + p.code + ', ' + p.beds + ' BHK',
+     ),
+   )
+   .join('')}</div>
+ <div class="cta">${button('choose', 'Compare flats ' + icon('flats', 17), 'primary')}${button('levels', icon('layers', 16) + 'All levels', 'soft')}${button('info', icon('info', 18), 'soft moreInfo', 'Level details and plans')}</div>
  </div></div>
- <div class="ruler">
+  <div class="ruler">
  <div class="railGlass">${button('step:1', icon('up', 17), '', 'Higher floor')}
  ${Array.from({ length: 7 }, (_, j) => first + 6 - j)
    .map((num) =>
@@ -202,6 +257,7 @@ function exterior(instant = false) {
     if (focus && /^(?:step|level|tower):/.test(focus))
       hud.querySelector('[data-action="' + focus + '"]')?.focus({ preventScroll: true })
   } else hud.innerHTML = ''
+  scene.dataset.wing = n ? currentFlat().code : ''
   refreshNav()
   lens.set(n ? t : null, n, instant)
 }
@@ -232,11 +288,8 @@ function home() {
 function step(delta) {
   const target = n ? t : towers[0]
   const level = n ? n + delta : featured[target.id][0]
-  if (n && (level < 1 || level > target.count)) {
-    select(t, clamp(level, 1, t.count))
-    return
-  }
-  select(target, level)
+  const next = clamp(level, 1, target.count)
+  if (next !== n) select(target, next)
 }
 function switchTower(id) {
   const next = towerById(id)
@@ -254,6 +307,7 @@ function switchTower(id) {
   urlState()
 }
 function readState() {
+  if (picker.visible()) picker.close(false)
   if (inside.active()) inside.close()
   shell.classList.remove('approaching')
   const h = new URLSearchParams(location.hash.slice(1))
@@ -266,9 +320,14 @@ function readState() {
   backStack = []
   t = towerById(h.get('tower'))
   n = h.has('level') ? useNumber(t, h.get('level')) : 0
+  if (h.has('wing')) selectedWings[t.id] = makeHome(t, n, h.get('wing')).plan.code
   if (n) remembered[t.id] = n
-  exterior()
   const section = h.get('section')
+  exterior(section === 'walk' || section === 'flats')
+  if (section === 'flats') {
+    showFlats(h.get('room') || 'living', true, h.get('beds'))
+    return
+  }
   if (section === 'walk' && n) {
     enter(Object.fromEntries(h), true)
     return
@@ -406,7 +465,7 @@ function sources() {
   return `<div class="box"><h3>Independent property guide</h3><p>BuildSight is independent of Lodha. The exterior is an AI architectural illustration. Its gold bands locate approximate storeys. ${note}</p><p>Plans and films belong to their publishers. No live apartment inventory or surveyed window views were provided.</p></div>
  <label class="lineLink"><span>Reduce motion</span><input type="checkbox" id="motion" ${reduced ? 'checked' : ''}></label>
  ${button('share', icon('share', 15) + 'Copy this view', 'outline')}
- <div class="cap">Navigation</div><p>Choose a tower. Scroll or swipe up and down to move through levels. Pause for a second to zoom in. Tap the highlighted level to enter a walkable 3D model. These illustrative homes, shared spaces and outlooks are independent reconstructions.</p>
+ <div class="cap">Navigation</div><p>Choose a flat to compare furnished plans, or select a tower and swipe or scroll through levels. Pause for a second to zoom in. Tap a flat code to enter. Use Change flat to switch homes from inside the tour. These homes, shared spaces and outlooks are independent reconstructions.</p>
  <p>Use arrow keys to change levels or towers. Home and End jump to the first and last level. Enter opens the level. Escape goes back.</p>
  ${linked('demo.html?tour=1#mode=unit&flat=602&room=living', 'Original fictional 3D walkthrough')}
  <div class="cap">Photography</div>${button('gallery', 'Photographs and credits ' + icon('arrow', 16), 'outline')}
@@ -476,15 +535,22 @@ function closePanel(write = true) {
   refreshNav()
   if (write) urlState()
 }
-async function share() {
+async function share(override) {
   const link =
-    tab === 'menu' ? location.href.split('#')[0] + (n ? '#tower=' + t.id + '&level=' + n : '') : location.href
+    override ||
+    (tab === 'menu'
+      ? location.href.split('#')[0] + (n ? '#tower=' + t.id + '&level=' + n : '')
+      : location.href)
   try {
     if (navigator.share && matchMedia('(pointer:coarse)').matches) {
       await navigator.share({ title: document.title, url: link })
       return
     }
     await navigator.clipboard.writeText(link)
+    if (picker.visible()) {
+      document.querySelector('.pickFooter').textContent = 'Link copied'
+      return
+    }
     if (inside.active()) {
       inside.message('Room link copied')
       return
@@ -508,6 +574,12 @@ async function share() {
 function act(value) {
   const [key, arg, num] = value.split(':')
   switch (key) {
+    case 'choose':
+      showFlats()
+      return
+    case 'direct':
+      enter({ wing: arg })
+      return
     case 'floor':
       enter()
       return
@@ -619,6 +691,38 @@ document.addEventListener(
   },
   true,
 )
+// On touch screens the browser can suppress the first click after a swipe.
+// Consume only a short, single-finger tap ending on the same floor control.
+let floorTap
+hud.addEventListener(
+  'touchstart',
+  (e) => {
+    const button = e.target.closest('button[data-action]')
+    const { clientX, clientY } = e.touches[0]
+    floorTap = button && e.touches.length === 1 ? { button, clientX, clientY } : null
+  },
+  { passive: true },
+)
+hud.addEventListener('touchcancel', () => {
+  floorTap = null
+})
+hud.addEventListener(
+  'touchend',
+  (e) => {
+    const tap = floorTap
+    floorTap = null
+    if (!tap || !e.cancelable || e.touches.length) return
+    const { clientX, clientY } = e.changedTouches[0]
+    if (
+      Math.hypot(tap.clientX - clientX, tap.clientY - clientY) > 9 ||
+      !tap.button.contains(document.elementFromPoint(clientX, clientY))
+    )
+      return
+    e.preventDefault()
+    tap.button.click()
+  },
+  { passive: false },
+)
 let photoTouch
 panel.addEventListener(
   'touchstart',
@@ -696,24 +800,30 @@ hud.addEventListener('change', (e) => {
 let last = 0,
   amount = 0,
   direction = 0,
-  locked = false
+  lastStep = -Infinity
 shell.addEventListener(
   'wheel',
   (e) => {
-    if (panel.open || e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+    if (panel.open || picker.visible() || e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY))
+      return
     e.preventDefault()
     const now = performance.now(),
       next = -Math.sign(e.deltaY),
       gap = now - last
-    if (gap > 155 || direction !== next || e.deltaMode === 1 || (Math.abs(e.deltaY) >= 90 && gap > 70)) {
+    const delta = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? 120 : 1)
+    const initial = gap > 155 || direction !== next || e.deltaMode === 1 || (delta >= 90 && gap > 70)
+    if (initial) {
       amount = 0
-      locked = false
+      lastStep = -Infinity
     }
     direction = next
     last = now
-    amount += Math.abs(e.deltaY) * (e.deltaMode === 1 ? 24 : 1)
-    if (!locked && amount >= 30) {
-      locked = true
+    // Follow sustained movement but ignore the low-speed tail of a trackpad flick.
+    if (Number.isFinite(lastStep) && delta < 3) return
+    amount += delta
+    if (now - lastStep >= 90 && amount >= (Number.isFinite(lastStep) ? 88 : 30)) {
+      lastStep = now
+      amount = 0
       if (n) step(next)
       else {
         const hit = lens.at(e.clientX, e.clientY)
@@ -724,7 +834,7 @@ shell.addEventListener(
   { passive: false },
 )
 window.addEventListener('keydown', (e) => {
-  if (inside.active()) return
+  if (inside.active() || picker.visible()) return
   if (panel.open) {
     if (e.target.closest('.zoomArea') && ['Enter', ' '].includes(e.key)) {
       e.preventDefault()

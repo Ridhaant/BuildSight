@@ -1,5 +1,5 @@
 import { icon } from '../tour/icons.js'
-import { makeHome, examples, facilities, planSVG } from './layout.js?v=walk2'
+import { makeHome, examples, facilities, planSVG } from './layout.js?v=flats3'
 import { createStillTour } from '../tour/fallback.js'
 const root = document.getElementById('residence'),
   host = document.getElementById('walkScene')
@@ -14,7 +14,7 @@ let resources
 export function warmup() {
   if (!resources) {
     resources = Promise.all([
-      import('../tour/engine.js?v=walk2'),
+      import('../tour/engine.js?v=flats3'),
       fetch('media/index.json').then((r) => {
         if (!r.ok) throw Error()
         return r.json()
@@ -26,7 +26,8 @@ export function warmup() {
   }
   return resources
 }
-export function residence({ leave, change, share }) {
+export function residence({ leave, change, share, choose }) {
+  let suspended = false
   let engine,
     media,
     t,
@@ -83,7 +84,7 @@ export function residence({ leave, change, share }) {
   function updateHeading() {
     heading.innerHTML = `<div class="walkTrail">
     ${btn('exit', icon('back', 17) + '<span>' + t.name + '</span>', 'Back to ' + t.name, 'wPill')}
-    <span>Level ${level} <i></i> ${area ? 'Amenities' : u.beds + ' bed · ' + u.plan.code}</span></div>
+    ${btn('choose', 'Level ' + level + ' · ' + u.plan.code + '<small>' + u.beds + ' BHK</small><span class="switchLabel">Change flat</span>', 'Change flat, ' + t.name + ' level ' + level + ', ' + u.plan.code + ', ' + u.beds + ' BHK', 'switchFlat')}</div>
     <div class="walkActions">${small('share', 'share', 'Share this room') + small('options', 'settings', 'Tour settings') + small('exit', 'close', 'Exit walkthrough')}</div>`
   }
   function paintBar() {
@@ -167,7 +168,7 @@ export function residence({ leave, change, share }) {
       revisit: true,
       arrive,
       estate: { level, tower: t.id, beds: u.beds, wing: u.plan.code, count: t.count },
-      blocked: () => !!menu,
+      blocked: () => !!menu || suspended,
       frame: camera,
       rest: () => {
         didRest = true
@@ -205,6 +206,7 @@ export function residence({ leave, change, share }) {
     change()
   }
   function close() {
+    suspended = false
     generation++
     stop()
     ready = false
@@ -218,6 +220,22 @@ export function residence({ leave, change, share }) {
     notice.textContent = ''
     clearTimeout(toastTimer)
     heading.innerHTML = bar.innerHTML = ''
+  }
+  function suspend(value) {
+    if (!ready) return
+    suspended = value
+    clearTimeout(timer)
+    timer = null
+    engine.pause?.(value)
+    if (!value) guide()
+  }
+  function switchHome(tower, n, wing, destination) {
+    suspend(false)
+    stop()
+    t = tower
+    level = n
+    u = makeHome(t, n, wing)
+    navigate(destination)
   }
   async function open(tower, n, params, motion, animate) {
     if (active()) close()
@@ -287,6 +305,9 @@ export function residence({ leave, change, share }) {
     }
     if (!ready) return
     switch (key) {
+      case 'choose':
+        choose()
+        break
       case 'room':
         navigate(arg)
         break
@@ -354,12 +375,12 @@ export function residence({ leave, change, share }) {
     else if (e.target === drawer) closeDrawer()
   })
   window.addEventListener('keydown', (e) => {
-    if (!active()) return
+    if (!active() || suspended) return
     if (e.key === 'Escape') action(menu ? 'dismiss' : 'exit')
     if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) action('rooms')
   })
   window.addEventListener('resize', () => {
     if (ready) engine.resize()
   })
-  return { active, open, close, linked, message }
+  return { active, open, close, linked, message, switchHome, suspend }
 }

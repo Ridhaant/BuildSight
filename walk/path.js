@@ -1,6 +1,80 @@
 // Metres. Each wall and piece of furniture already includes body clearance.
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 const clamp = (x, l, r) => Math.max(l, Math.min(x, r))
+const turn = (x) => Math.atan2(Math.sin(x), Math.cos(x))
+const ease = (t) => t * t * (3 - 2 * t)
+const mix = (a, b, t) => a + (b - a) * t
+
+// Integrate a smooth velocity ramp on each end of a walk. The middle keeps
+// a steady pace, even over a long route with many short navigation segments.
+function stride(t) {
+  const ramp = 0.22
+  const x = Math.min(t, 1 - t) / ramp
+  if (x >= 1) return (t - ramp / 2) / (1 - ramp)
+  const d = (ramp * x * x * x * (1 - x / 2)) / (1 - ramp)
+  return t > 0.5 ? 1 - d : d
+}
+
+// Precompute the turn profile once per destination. Only the view direction
+// is filtered. Position always follows the collision-checked route by length.
+export function cameraPath(from, dest, route) {
+  const points = [from, ...route],
+    lengths = [0]
+  for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + distance(points[i - 1], points[i]))
+  const length = lengths.at(-1)
+  const along = (d) => {
+    let i = 1
+    while (i < lengths.length - 1 && d > lengths[i]) i++
+    const f = (d - lengths[i - 1]) / (lengths[i] - lengths[i - 1] || 1)
+    return { x: mix(points[i - 1].x, points[i].x, f), z: mix(points[i - 1].z, points[i].z, f) }
+  }
+  const steps = 144
+  const headings = new Float64Array(steps + 1)
+  const final = from.yaw + turn(dest.yaw - from.yaw)
+  const weight = dest.keepHeading ? 0 : ease(clamp((length - 0.65) / 1.85, 0, 1))
+  let tangent = from.yaw
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps,
+      d = length * stride(t)
+    const a = along(Math.max(0, d - 0.54)),
+      b = along(Math.min(length, d + 1.08))
+    if (distance(a, b) > 0.01) tangent += turn(Math.atan2(a.x - b.x, a.z - b.z) - tangent)
+    const baseline = mix(from.yaw, final, ease(t))
+    const influence = weight * ease(Math.min(1, t / 0.34, (1 - t) / 0.4))
+    // When a sequence of tight corners would cause a full spin, favour
+    // a sideways step while keeping the destination in front of the viewer.
+    headings[i] = baseline + influence * clamp(tangent - baseline, -1.55, 1.55)
+  }
+  // A short symmetric filter anticipates turns without lag on straight runs.
+  const yaw = new Float64Array(steps + 1)
+  yaw[0] = from.yaw
+  yaw[steps] = final
+  for (let i = 1; i < steps; i++) {
+    const radius = Math.min(11, i, steps - i)
+    for (let j = -radius; j <= radius; j++) yaw[i] += headings[i + j] * (radius + 1 - Math.abs(j))
+    yaw[i] /= (radius + 1) ** 2
+  }
+  // Allocate extra time near a tight turn instead of accelerating the camera
+  // around the bend. The same path is sampled on a phone or a fast desktop.
+  const times = new Float64Array(steps + 1)
+  const run = clamp(470 + length * 362, 780, 6100)
+  for (let i = 1; i <= steps; i++)
+    times[i] = times[i - 1] + Math.max(run / steps, Math.abs(yaw[i] - yaw[i - 1]) * 390)
+  const duration = times[steps]
+  function sample(t, pose) {
+    const at = t * duration
+    let i = 1
+    while (i < steps && times[i] < at) i++
+    const f = (at - times[i - 1]) / (times[i] - times[i - 1])
+    const phase = (i - 1 + f) / steps
+    const p = along(length * stride(phase))
+    pose.x = p.x
+    pose.z = p.z
+    pose.yaw = mix(yaw[i - 1], yaw[i], f)
+    pose.pitch = mix(from.pitch, dest.pitch, ease(phase))
+  }
+  return { duration, sample }
+}
 
 export function navigation({ width, depth, blocks }) {
   const valid = (x, z) =>

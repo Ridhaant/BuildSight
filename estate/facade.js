@@ -12,7 +12,7 @@ export function facade(ctx, refresh) {
     image.src = 'estate/images/' + file + '.webp'
     return image
   })
-  const draw = (w, h, tower, level, cx, cy, span, height, exit) => {
+  const draw = (w, h, tower, level, cx, cy, span, height, exit, moving) => {
     const loaded = maps.filter((img) => img.complete && img.naturalWidth)
     if (!loaded.length) return
     const alpha = smooth(clamp((height - 10) / 25))
@@ -28,7 +28,7 @@ export function facade(ctx, refresh) {
     ctx.save()
     ctx.globalAlpha = alpha
     ctx.imageSmoothingEnabled = true
-    ctx.imageSmoothingQuality = focus > 0.8 ? 'medium' : 'low'
+    ctx.imageSmoothingQuality = !moving && focus > 0.8 ? 'medium' : 'low'
     if (top > 0) {
       const sky = ctx.createLinearGradient(0, 0, 0, top)
       sky.addColorStop(0, '#84a3c6')
