@@ -1,0 +1,31 @@
+# Exploring the World Towers
+
+Run `python serve.py --no-browser` and open [the local site](http://127.0.0.1:8789/). The default explorer works without an inference server or WebGL. The bundled elevation and photos work locally. The video players, film previews, maps, municipal documents, articles and brochures require an internet connection.
+
+## How it works
+
+Point to a floor and hold for a second, or choose a tower and scroll, swipe or use the numbered rail. The gold band enlarges on the same exterior after a one-second pause. Tap the band, its floating number or **Explore level**. **All levels** jumps across the tower. The up and down arrows change levels, left and right switch towers, Home and End jump to the extremes, and Escape closes a panel. The sliders icon opens motion settings and sources.
+
+**Residences** opens the wing diagram. Pick a code to see the bedroom count, a layout detail, the relevant PDF page and which drawing to read. On World Crest, switch between 9–18 and 19 upwards. Some mobile PDF readers ignore page anchors. The interface prints the page number as a fallback.
+
+Share links keep the tower, level, selected panel and plan, film or photo in the URL. Examples include [World One 51](http://127.0.0.1:8789/#tower=one&level=51&section=floor), [World View 42](http://127.0.0.1:8789/#tower=view&level=42&section=floor) and [World Crest 30](http://127.0.0.1:8789/#tower=crest&level=30&section=floor).
+
+## Evidence and coverage
+
+| Tower | Selectable index | Plans in the selector | Featured records |
+| --- | --- | --- | --- |
+| World One | 1–78 | Six lower-wing examples | 51 and 76 residence films, 70 published unit description |
+| World View | 1–79 | Six examples across three wings | 42 residence film |
+| World Crest | 1–60 | Five positions with two additional tier variants | 30 editorial photography and article. The tower film shows another home. |
+
+The index uses [Lodha](https://www.lodhagroup.com/)'s published storey counts. The [city block plan](https://autodcr.mcgm.gov.in/uploadedfiles/Proposal/CTY/ADCR_26596_18/337%28NEW%294/Drawing.pdf#page=1) and occupation certificates use their own labels. A match by printed number provides context. It does not identify a lift stop or prove an apartment assignment. The [architect's description](https://www.pcf-p.com/projects/the-world-towers/) explains the tower shapes. Compare the [World One and World Crest brochure](https://doc.squareyards.com/ProjectKnowledge/Brochure_527996ee6f824460b0892adc41d1f450.pdf#page=60) and [World View brochure](https://d1uczv4l7tlcpy.cloudfront.net/admin/public/images/brochure/1751979735_brochure.pdf#page=35).
+
+The guide has no verified per-unit inventory, surveyed 3D model, panoramic room scans, sightline captures by opening or HDR masters. Public films remain with their publishers. The player links to YouTube if embedding is unavailable. Amenities are estate facilities and travel estimates vary with traffic. The free-walking 3D model in [demo.html](demo.html) represents a fictional property.
+
+## Updating sources
+
+- [Tower records](estate/towers.js) hold IDs, storey counts, height references, plans, published floor ranges and source links. [Drawing filters](estate/drawings.js) attach published sheets to numbered levels and skip exceptions. [Schematic selectors](estate/plans.js) use brochure codes. Check each code, page and left or right drawing before changing the order.
+- [Amenities, neighbourhood and films](estate/places.js) hold shared facilities, destinations and additional films. [The viewer](estate/world.js) binds featured residences and share links. Only give a film a level when its publisher identifies it. Preserve the order of existing media items so saved links continue to work.
+- [Photo credits](estate/photos.js) list original URLs, authors, licences, source dimensions and delivered sizes. Gallery copies use WebP up to 3840 pixels on the long edge without upscaling. To rebuild from authorised originals, supply a folder containing the JPGs and `credits.json` with the same fields and original file names. Install Node and `sharp`, then run `node checks/photos.cjs <folder>`.
+- The built-in image generator produced the [exterior illustration](estate/images/overview.png) at 1672 × 941 SDR. The [prompt](estate/render-prompt.txt) documents its CC0 reference and settings. The browser loads `skyline.webp` and a smaller fallback. [Elevation coordinates](estate/elevation.js) sample the roof and podium across each visible tower. Recalibrate them, marker positions and the image dimensions when replacing the art.
+- See [verification](VERIFICATION.md) for tests and [the 3D property guide](PROPERTY.md) for loading a replacement walkthrough dataset.

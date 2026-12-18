@@ -1,10 +1,16 @@
-# BuildSight · Aravalli Crest
+# BuildSight · The World Towers, Mumbai
+
+The default [tower explorer](https://ridhaant.github.io/BuildSight/) covers Lodha World One, World View and World Crest in Worli. Scroll or swipe vertically and pause for one second to enlarge the selected level. Tap the gold band to see its sources, a residence film and links to plans. **Residences** lets you compare published examples by wing. **Gallery** opens credited photographs of the site and surrounding area.
+
+Run `python serve.py` and visit [the local explorer](http://127.0.0.1:8789/). The guide uses an illustrated elevation. Public floor references do not establish which apartments are available or the actual view from each window. See [the data and media guide](ESTATE.md) for coverage, source files and controls.
+
+## Separate 3D demo · Aravalli Crest
 
 A fictional residential tour set in Worli, Mumbai. The tower, interiors, amenities, street scenes, measurements and views are illustrative. They cannot verify a real listing.
 
-## Run locally
+### Run the demo locally
 
-Run `python serve.py` in this directory, then open [the tour](http://127.0.0.1:8789/) if needed. Use `python serve.py --no-browser` to suppress automatic launch and Ctrl+C to stop. The server uses the Python standard library. All viewer assets are bundled. Serve over HTTP so the browser can load ES modules and JSON.
+Run `python serve.py` in this directory, then open [the demo](http://127.0.0.1:8789/demo.html). Use `python serve.py --no-browser` to suppress automatic launch and Ctrl+C to stop. The server uses the Python standard library. The demo assets are bundled. Serve over HTTP so the browser can load ES modules and JSON.
 
 ## Explore
 
@@ -27,7 +33,8 @@ The rooms are real-time architectural renders. The exterior, street scenes, dire
 
 | Path | Purpose |
 | --- | --- |
-| `index.html`, `tour/` | Viewer, tower overlays, importer, plans, bundled 3D engine and Three.js license |
+| `index.html`, `estate/` | Mumbai explorer, elevation, plans, source records and gallery |
+| `demo.html`, `tour/` | Fictional viewer, tower overlays, importer, plans, bundled 3D engine and Three.js license |
 | `walk/` | Source for the eye-level camera, scene geometry, materials and navigation |
 | `data/` | Two fictional property datasets |
 | `media/index.json`, `media/prompts.json` | Media provenance, dimensions, variants and prompts |

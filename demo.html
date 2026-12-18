@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>BuildSight · Residence tour</title>
+    <link rel="icon" href="data:," />
+    <link rel="preload" href="media/sans.woff2" as="font" crossorigin />
+    <script>
+      if (!location.search && !location.hash) {
+        const poster = document.createElement('link')
+        poster.rel = 'preload'
+        poster.as = 'image'
+        poster.href = 'media/aerial-small.webp'
+        document.head.append(poster)
+      }
+    </script>
+    <link rel="stylesheet" href="tour/style.css" />
+    <link rel="stylesheet" href="tour/floors.css?v=homes1" />
+  </head>
+  <body>
+    <main id="app">
+      <div id="stage"><div id="scene"></div></div>
+      <div id="shade"></div>
+      <header>
+        <button class="brand" data-do="home" aria-label="BuildSight home">
+          <svg
+            viewBox="0 0 40 44"
+            width="38"
+            height="42"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linejoin="round"
+          >
+            <path d="M3 37V13L19 3v34l-6-3V13l-5 3v19M19 3l12 7v10M24 12v26l13-6V19l-8-5v16l3-2v-5" /></svg
+          >BuildSight
+        </button>
+        <nav aria-label="Tour"></nav>
+        <div class="actions"></div>
+      </header>
+      <div id="content"></div>
+      <div id="tools"></div>
+      <div id="caption"></div>
+      <div id="popover" hidden></div>
+      <div id="status" role="status" class="sr"></div>
+    </main>
+    <noscript>This tour requires JavaScript. WebGL is optional.</noscript>
+    <script type="module" src="tour/main.js?v=homes1"></script>
+  </body>
+</html>

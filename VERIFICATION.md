@@ -1,6 +1,14 @@
 # Build and verification
 
-## Current walkthrough
+## World Towers explorer
+
+With the local server running, run `python checks/estate.py` and `python checks/residences.py`. Both require Python Playwright and its Chromium browser. Either accepts the deployed URL as its first argument.
+
+- Desktop and emulated phone checks cover wheel and swipe reversal, a one-second pause, increasing image scale on the same exterior, tapping the highlighted band, link restoration, the 217 level controls and the extremes of each tower. The media checks cover the gallery, credits, amenities and neighbourhood.
+- The plan test taps the wing labels, compares 19 choices against the brochure pages and checks both World Crest tiers. It checks four film destinations and the saved amenities timestamp with off-site requests blocked. This isolates navigation from streaming availability.
+- The image coordinates are illustrative. These checks establish interface behaviour and link assignments. The [source notes](ESTATE.md) describe where exact level data, apartment captures and views are missing. Device emulation does not measure a physical phone's performance.
+
+## Separate fictional walkthrough
 
 The tower uses the aerial image for floor selection and zoom. Both fixtures use the Crest model for apartments and shared spaces. The camera moves at roughly 1.6 m above the floor. The ground-level amenities connect through the same scene. The roof loads separately. The neighborhood has one spherical panorama and five limited-angle street scenes. Moving between landmarks changes the scene.
 
