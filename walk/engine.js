@@ -1,5 +1,7 @@
 import * as T from 'three'
+import { fineDetail } from './detail.js'
 import { apartment } from './flat.js'
+export { preloadProps } from './props.js'
 import { common } from './common.js'
 import { navigation, cameraPath } from './path.js'
 const clamp = (v, min, max) => Math.max(min, Math.min(v, max))
@@ -90,6 +92,7 @@ export function createTour(host) {
     context.getParameter(context.MAX_RENDERBUFFER_SIZE),
     context.getParameter(context.MAX_TEXTURE_SIZE),
   )
+  const detail = fineDetail(renderer)
   const pixelBudget = 3840 * 2160
   const budgets = [340000, 510000, 760000, 1080000, 1560000, 2250000]
   let tier = mobile ? 2 : 3,
@@ -137,6 +140,10 @@ export function createTour(host) {
     manual = false
   host.replaceChildren(canvas, hint, stick)
   const refresh = () => {
+    if (!dead && scene?.userData.dirtyShadows) {
+      renderer.shadowMap.needsUpdate = true
+      scene.userData.dirtyShadows = false
+    }
     if (!dead && !raf) raf = requestAnimationFrame(frame)
   }
   on(canvas, 'webglcontextrestored', () => {
@@ -211,6 +218,18 @@ export function createTour(host) {
           : ctx.media
         world = (area ? common : apartment)(scene, { ...ctx, media: sources, reflections }, refresh)
         if (ctx.estate) prepareStaticModel(scene, mobile && !ctx.ultra)
+        if (scene.userData.propsReady) {
+          const instance = scene
+          host.dataset.furniture = 'loading'
+          scene.userData.propsReady
+            .then(() => {
+              if (!dead && scene === instance) {
+                host.dataset.furniture = 'ready'
+                refresh()
+              }
+            })
+            .catch((e) => console.warn('Some furnishings did not load', e))
+        } else delete host.dataset.furniture
         nav = navigation(world)
         const target = world.stops[key] || Object.values(world.stops)[0]
         if (!carryPose) pose = { ...target, ...nav.snap(target) }
@@ -394,7 +413,8 @@ export function createTour(host) {
       renderer.setSize(width, height, false)
       host.dataset.resolution = canvas.width + '×' + canvas.height
     }
-    renderer.render(scene, camera)
+    if (ctx.estate && !area && !active) detail.draw(scene, camera, width, height)
+    else renderer.render(scene, camera)
   }
   function frame(now) {
     raf = 0
@@ -539,8 +559,11 @@ export function createTour(host) {
     drag = null
     releaseStick()
   })
-  function snapshot() {
+  async function snapshot() {
     if (!scene || street || maxSide < 3840) throw Error('4K is unavailable on this device')
+    const source = scene
+    await Promise.all([source.userData.propsReady, ...(source.userData.mapsPending || [])])
+    if (dead || scene !== source) throw Error('View changed before capture')
     const portrait = camera.aspect < 1
     const width = portrait ? 2160 : 3840,
       height = portrait ? 3840 : 2160
@@ -550,7 +573,8 @@ export function createTour(host) {
     return new Promise((resolve, reject) => {
       try {
         renderer.setSize(width, height, false)
-        renderer.render(scene, shot)
+        if (ctx.estate && !area) detail.draw(scene, shot, width, height)
+        else renderer.render(scene, shot)
         if (context.drawingBufferWidth !== width || context.drawingBufferHeight !== height)
           throw Error('4K is unavailable on this device')
         canvas.toBlob(
@@ -565,9 +589,11 @@ export function createTour(host) {
   }
   function destroy() {
     dead = true
+    delete host.dataset.furniture
     controller.abort()
     cancelAnimationFrame(raf)
     release(scene)
+    detail.dispose()
     renderer.dispose()
     renderer.forceContextLoss()
     canvas.remove()

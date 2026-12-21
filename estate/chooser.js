@@ -1,7 +1,7 @@
 import { icon } from '../tour/icons.js'
 import { towers } from './towers.js?v=wt1'
-import { examples, makeHome } from './layout.js?v=flats3'
-import { drawing } from './plan-art.js?v=flats3'
+import { examples, makeHome } from './layout.js?v=arc1'
+import { drawing } from './plan-art.js?v=arc1'
 
 const pad = (n) => String(n).padStart(2, '0')
 const picker = document.getElementById('flatPicker')

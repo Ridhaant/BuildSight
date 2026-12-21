@@ -1,6 +1,16 @@
 import { studio } from './studio.js'
+import { furnishingSet } from './props.js'
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
-import { DoubleSide, LatheGeometry, Mesh, MeshPhongMaterial, PlaneGeometry, Vector2 } from 'three'
+import { softFurnishings } from './bedroom.js'
+import {
+  DoubleSide,
+  LatheGeometry,
+  Mesh,
+  MeshPhongMaterial,
+  PlaneGeometry,
+  TorusGeometry,
+  Vector2,
+} from 'three'
 
 export function apartment(scene, settings, refresh) {
   const { u, f, estate } = settings,
@@ -12,12 +22,15 @@ export function apartment(scene, settings, refresh) {
     box,
     round,
     mesh,
+    registerShape,
     orb,
     cyl,
     art,
     sofa,
     table,
-    plant,
+    plant: makePlant,
+    occlude,
+    adaptModel,
     fixture,
     stop,
     wall,
@@ -41,6 +54,27 @@ export function apartment(scene, settings, refresh) {
   const umber = estate && u.style === 'umber'
   // Use the same finishes throughout the flat and batch the small fittings.
   const steel = new MeshPhongMaterial({ color: 0x938d84, specular: 0xfaf4de, shininess: 42 })
+  const props =
+    estate && typeof window !== 'undefined'
+      ? furnishingSet({ scene, root, refresh, adaptModel, lifetime: steel, style: u.style, shade })
+      : null
+  if (estate) {
+    registerShape('handle', new TorusGeometry(0.4, 0.086, 9, 28))
+    registerShape('relief', new TorusGeometry(0.49, 0.009, 10, 64))
+  }
+  function plant(x, z, s = 1, y = 0) {
+    if (!props) return makePlant(x, z, s, y)
+    const large = s > 1.2,
+      small = s < 0.48
+    const name = large ? 'tree' : small ? 'aloe' : 'plant'
+    const height = s * (large ? 1.22 : small ? 1.02 : 1.08)
+    const width = height * (large ? 0.46 : small ? 0.61 : 0.78)
+    props.place(name, x, y, z, width, height, width, x * 1.3 - z * 0.81)
+    const base = s * (large ? 0.39 : small ? 0.55 : 0.53),
+      potHeight = height * (small ? 0.48 : 0.36)
+    occlude(x, y + potHeight * 0.5, z, base * 0.82, potHeight, base * 0.82)
+    shade(x, z, base * 1.83, base * 1.83, y + 0.006)
+  }
   const porcelain = new MeshPhongMaterial({
     color: 0xf6f4ee,
     specular: 0xdedfd9,
@@ -137,20 +171,7 @@ export function apartment(scene, settings, refresh) {
       scene.add(panel)
     }
   }
-  function towel(x, y, z, length) {
-    cyl('brass', x, y, z, 0.022, length, 0.022, 0, 0, Math.PI / 2)
-    for (let i = 0; i < 5; i++)
-      box(
-        'cloth',
-        x - 0.018 - (i % 2) * 0.009,
-        y - 0.21,
-        z + (i - 2) * length * 0.137,
-        0.044,
-        0.46,
-        length * 0.14,
-      )
-    for (let i = 0; i < 2; i++) box('sage', x - 0.053, y - 0.35 - i * 0.033, z, 0.008, 0.014, length * 0.68)
-  }
+  const suite = softFurnishings({ registerShape, mesh, cyl, box, steel, ultra: settings.ultra })
   const opposite = { west: 'east', east: 'west', north: 'south', south: 'north' }
   environment([u.sides[1], opposite[u.sides[0]], opposite[u.sides[1]], u.sides[0]], (f.level - 5) * 0.024)
   box('stone', w / 2, -0.09, 5, w, 0.18, 10)
@@ -165,19 +186,25 @@ export function apartment(scene, settings, refresh) {
   box('glass', 0.05, 0.57, 7, 0.025, 1.14, 6)
   box('trim', 0.05, 1.14, 7, 0.05, 0.048, 6)
   for (let z = 4; z <= 10; z += 1.5) box('trim', 0.05, 0.57, z, 0.035, 1.14, 0.035)
-  plant(0.55, 4.56, 1.42)
-  plant(0.51, 9.44, 1.18)
+  plant(0.55, 4.56, 1.42, 0.026)
+  plant(0.51, 9.44, 1.18, 0.026)
   block(0.55, 4.56, 0.58, 0.58, 0.12)
   block(0.51, 9.44, 0.48, 0.48, 0.12)
-  // Slatted terrace chair and a matching outdoor drinks table.
-  for (let i = 0; i < 9; i++) box('wood', 0.81, 0.31, 8.4 + (i - 4) * 0.073, 0.74, 0.06, 0.062)
-  for (const side of [-1, 1]) {
-    for (const end of [-1, 1])
-      box('darkwood', 0.81 + side * 0.325, 0.31, 8.4 + end * 0.27, 0.045, 0.57, 0.045)
-    box('wood', 0.81 + side * 0.325, 0.59, 8.4, 0.073, 0.062, 0.73)
+  // A lounge chair and matching outdoor drinks table.
+  if (props) {
+    props.place('chair', 0.81, 0.026, 8.4, 0.71, 0.885, 0.796, Math.PI + 0.096)
+    occlude(0.81, 0.39, 8.4, 0.54, 0.142, 0.65)
+    occlude(0.81, 0.62, 8.69, 0.53, 0.39, 0.125)
+  } else {
+    for (let i = 0; i < 9; i++) box('wood', 0.81, 0.31, 8.4 + (i - 4) * 0.073, 0.74, 0.06, 0.062)
+    for (const side of [-1, 1]) {
+      for (const end of [-1, 1])
+        box('darkwood', 0.81 + side * 0.325, 0.31, 8.4 + end * 0.27, 0.045, 0.57, 0.045)
+      box('wood', 0.81 + side * 0.325, 0.59, 8.4, 0.073, 0.062, 0.73)
+    }
+    round('cloth', 0.81, 0.414, 8.37, 0.61, 0.157, 0.62)
+    round('sage', 0.81, 0.66, 8.7, 0.62, 0.52, 0.124, 0, 0, 0.15)
   }
-  round('cloth', 0.81, 0.414, 8.37, 0.61, 0.157, 0.62)
-  round('sage', 0.81, 0.66, 8.7, 0.62, 0.52, 0.124, 0, 0, 0.15)
   shade(0.81, 8.4, 1.2, 1.25, 0.027)
   block(0.81, 8.4, 0.73, 0.74, 0.11)
   cyl('brass', 0.59, 0.25, 7.69, 0.045, 0.46, 0.045)
@@ -238,7 +265,46 @@ export function apartment(scene, settings, refresh) {
   books(mediaX - (mediaWidth - 0.57) * 0.42, 0.57, 4.24, 0.15)
   plant(mediaX + (mediaWidth - 0.57) * 0.42, 4.245, 0.41, 0.568)
   block(mediaX, 4.237, mediaWidth + 0.03, 0.36, 0.16)
-  sofa(mid, 9.23, Math.min(living - 0.26, 2.92))
+  const seatingWidth = Math.min(living - 0.26, 2.92)
+  if (props) {
+    const width = Math.min(seatingWidth, umber ? 2.8 : jade ? 2.64 : 2.59)
+    block(mid, 9.23, seatingWidth, 0.94, 0.13)
+    props.place(u.style, mid, 0.015, 9.23, width, umber ? 1.116 : jade ? 0.97 : 1.106, 0.962, Math.PI)
+    shade(mid, 9.23, width * 1.46, 1.74)
+    for (const edge of [-1, 1]) shade(mid + edge * width * 0.344, 9.23, width * 0.79, 1.32)
+    shade(mid, 9.29, width * 1.27, 1.17, 0.021)
+    occlude(mid, 0.336, 9.23, width * 0.94, 0.253, 0.82)
+    occlude(mid, 0.693, 9.588, width * 0.86, 0.48, 0.131)
+    if (!umber)
+      for (const side of [-1, 1]) {
+        mesh(
+          'cushion',
+          side > 0 ? 'sage' : 'rust',
+          mid + side * (width / 2 - 0.53),
+          jade ? 0.73 : 0.738,
+          9.255,
+          0.46,
+          0.442,
+          0.214,
+          0.39 * side,
+          -0.092 * side,
+          0.31,
+        )
+        mesh(
+          'cushion',
+          'cloth',
+          mid + side * (width / 2 - 0.655),
+          jade ? 0.67 : 0.68,
+          9.078,
+          0.395,
+          0.26,
+          0.196,
+          0.283 * side,
+          0.061 * side,
+          0.23,
+        )
+      }
+  } else sofa(mid, 9.23, seatingWidth)
   table(mid, 7.96, Math.min(0.98, living * 0.32))
   if (estate) {
     // Small bellied vase and fresh stems on the marble table.
@@ -310,6 +376,27 @@ export function apartment(scene, settings, refresh) {
   if (wide) {
     plant(2.41, 9.15, 1.57)
     block(2.41, 9.15, 0.63, 0.63, 0.11)
+    // A separate reading corner leaves the route to the terrace and dining room open.
+    const chairX = mid + 2.214,
+      chairZ = 8.039
+    block(chairX, chairZ, 0.938, 0.922, 0.12)
+    if (props) {
+      props.place('chair', chairX, 0.015, chairZ, 0.816, 0.98, 0.894, -1.85)
+      occlude(chairX, 0.404, chairZ, 0.5, 0.174, 0.674)
+      occlude(chairX + 0.33, 0.672, chairZ + 0.085, 0.126, 0.384, 0.629)
+      shade(chairX, chairZ, 1.46, 1.37, 0.024)
+    }
+    const lampX = mid + 2.41,
+      lampZ = 9.146
+    block(lampX, lampZ, 0.447, 0.447, 0.1)
+    shade(lampX, lampZ, 0.938, 0.938, 0.026)
+    cyl('stone', lampX, 0.062, lampZ, 0.438, 0.095, 0.438)
+    cyl('brass', lampX, 0.12, lampZ, 0.379, 0.023, 0.379)
+    cyl('brass', lampX, 0.861, lampZ, 0.037, 1.537, 0.037)
+    cyl('darkwood', lampX, 0.413, lampZ, 0.083, 0.595, 0.083)
+    cyl('opal', lampX, 1.48, lampZ, 0.458, 0.353, 0.458)
+    for (const dy of [-0.172, 0.172]) cyl('brass', lampX, 1.48 + dy, lampZ, 0.463, 0.009, 0.463)
+    light(lampX, 1.331, lampZ, 1.971, 2.098, true)
   } else if (living > 3 && !estate) plant(1.875, 9.24, 1.03)
   stop('living', d - 0.25, 5.07, mid - 0.86, 8.55, -0.18)
   light(mid, 2.27, 7.8, 5.4)
@@ -317,6 +404,20 @@ export function apartment(scene, settings, refresh) {
   const [dx, , dw] = dims('dining'),
     cx = dx + dw * 0.5
   const tr = Math.min(1.2, dw * 0.54)
+  if (estate) {
+    // Slim wall reliefs on the solid sections between bedroom doors.
+    for (const start of wide ? [6, 10.5, 15] : [6, 10.5]) {
+      const ax = start + 1.452
+      box('wood', ax, 1.64, 4.092, 1.73, 1.291, 0.053)
+      box('cloth', ax, 1.64, 4.125, 1.647, 1.207, 0.021)
+      cyl(jade ? 'sage' : 'rust', ax - 0.28, 1.782, 4.143, 0.667, 0.013, 0.667, 0, 0, Math.PI / 2)
+      for (let i = 0; i < 7; i++)
+        mesh('relief', 'brass', ax + 0.136, 1.603, 4.166, 0.927 - i * 0.076, 0.927 - i * 0.076, 0.785)
+      box('brass', ax, 2.392, 4.169, 0.764, 0.03, 0.16)
+      box('light', ax, 2.377, 4.221, 0.741, 0.009, 0.038)
+      light(ax, 2.266, 4.457, 1.1, 1.44, true)
+    }
+  }
   cyl('wood', cx, 0.38, 6, tr * 0.4, 0.76, tr * 0.4)
   cyl('brass', cx, 0.05, 6, tr * 0.48, 0.027, tr * 0.48)
   cyl('brass', cx, 0.729, 6, tr * 0.986, 0.018, tr * 0.986)
@@ -327,10 +428,17 @@ export function apartment(scene, settings, refresh) {
     let t = (i * Math.PI) / (dw < 2 ? 1 : 2),
       x = cx + Math.sin(t) * (tr * 0.5 + 0.2),
       z = 6 + Math.cos(t) * (tr * 0.5 + 0.2)
-    round('sage', x, 0.47, z, 0.44, 0.1, 0.46, t)
-    round('sage', x + Math.sin(t) * 0.2, 0.695, z + Math.cos(t) * 0.2, 0.44, 0.49, 0.1, t)
-    for (const j of [-1, 1])
-      for (const k of [-1, 1]) cyl('darkwood', x + j * 0.15, 0.21, z + k * 0.15, 0.04, 0.46, 0.04)
+    if (props) {
+      props.place('dining', x, 0.002, z, 0.455, 0.986, 0.536, t + Math.PI)
+      occlude(x, 0.427, z, 0.4, 0.083, 0.443, t)
+      occlude(x + Math.sin(t) * 0.2, 0.685, z + Math.cos(t) * 0.2, 0.39, 0.415, 0.066, t)
+      shade(x, z, 0.743, 0.785)
+    } else {
+      round('sage', x, 0.47, z, 0.44, 0.1, 0.46, t)
+      round('sage', x + Math.sin(t) * 0.2, 0.695, z + Math.cos(t) * 0.2, 0.44, 0.49, 0.1, t)
+      for (const j of [-1, 1])
+        for (const k of [-1, 1]) cyl('darkwood', x + j * 0.15, 0.21, z + k * 0.15, 0.04, 0.46, 0.04)
+    }
     const px = cx + Math.sin(t) * (tr / 2 - 0.169),
       pz = 6 + Math.cos(t) * (tr / 2 - 0.169)
     cyl('cloth', px, 0.812, pz, 0.306, 0.007, 0.306)
@@ -470,6 +578,9 @@ export function apartment(scene, settings, refresh) {
   cyl(steel, k - 0.107, 1.11, hob + 0.117, 0.211, 0.157, 0.211)
   cyl(enamel, k - 0.107, 1.198, hob + 0.117, 0.219, 0.022, 0.219)
   cyl(steel, k - 0.107, 1.226, hob + 0.117, 0.055, 0.041, 0.055)
+  if (estate)
+    for (const side of [-1, 1])
+      mesh('handle', steel, k - 0.107, 1.132, hob + 0.117 + side * 0.108, 0.072, 0.089, 0.075, Math.PI / 2)
   box(steel, w - 0.371, 1.716, hob, 0.565, 0.101, 0.588)
   box(enamel, w - 0.655, 1.723, hob, 0.009, 0.067, 0.556)
   box('light', w - 0.514, 1.663, hob, 0.063, 0.014, 0.465)
@@ -493,17 +604,47 @@ export function apartment(scene, settings, refresh) {
       box('darkwood', island, 0.974, 6.39, 0.362, 0.026, 0.27, 0.13)
       cyl(porcelain, island - 0.032, 1.04, 6.395, 0.103, 0.11, 0.103)
       cyl('darkwood', island - 0.032, 1.096, 6.395, 0.091, 0.003, 0.091)
+      mesh('handle', porcelain, island - 0.032, 1.04, 6.445, 0.078, 0.087, 0.078, Math.PI / 2)
+      cyl(porcelain, island - 0.032, 0.993, 6.395, 0.159, 0.011, 0.159)
+      cyl(steel, island + 0.091, 1, 6.369, 0.009, 0.179, 0.009, 0, 0, Math.PI / 2)
+      orb(steel, island + 0.091, 1, 6.459, 0.037, 0.012, 0.056)
     }
-    for (let i = 0; i < 6; i++)
-      orb(
-        estate ? (i % 2 ? '#da7e17' : '#86a12f') : i % 2 ? 'rust' : 'sage',
-        island + 0.089 * Math.cos(1.26 * i),
-        1.083 + (i === 5 ? 0.103 : 0),
-        5.928 + 0.082 * Math.sin(1.26 * i),
-        0.104,
-        0.119,
-        0.105,
-      )
+    if (props) {
+      shade(island, 5.928, 0.54, 0.54, 0.962)
+      function fruit(x, y, z, lemon, t, tilt) {
+        const width = lemon ? 0.074 : 0.095
+        props.place(
+          lemon ? 'lemon' : 'apple',
+          island + x,
+          y,
+          5.928 + z,
+          width,
+          lemon ? 0.105 : 0.086,
+          width,
+          t,
+          tilt,
+        )
+      }
+      fruit(0, 0.979, 0, false, 0.78, -0.02)
+      for (let i = 0; i < 6; i++) {
+        const t = (i * Math.PI) / 3
+        fruit(0.096 * Math.cos(t), 0.993, 0.096 * Math.sin(t), i % 2 === 1, -t, 0.12 * ((i % 3) - 1))
+      }
+      for (let i = 0; i < 3; i++) {
+        const t = ((i * 2 + 0.5) * Math.PI) / 3
+        fruit(0.056 * Math.cos(t), 1.054, 0.056 * Math.sin(t), i === 1, -t, -0.22)
+      }
+    } else
+      for (let i = 0; i < 6; i++)
+        orb(
+          estate ? (i % 2 ? '#da7e17' : '#86a12f') : i % 2 ? 'rust' : 'sage',
+          island + 0.089 * Math.cos(1.26 * i),
+          1.083 + (i === 5 ? 0.103 : 0),
+          5.928 + 0.082 * Math.sin(1.26 * i),
+          0.104,
+          0.119,
+          0.105,
+        )
     fixture(island, 5.96, h, 2.173, 0.308)
   }
   stop('kitchen', kx + 0.1, kw > 3 ? 6.992 : 6.753, w - 0.48, 5.84, kw > 3 ? -0.145 : -0.242)
@@ -561,27 +702,39 @@ export function apartment(scene, settings, refresh) {
       span = compact ? 1.021 : b - 1.936
     const wood = second ? 'darkwood' : 'wood'
     for (let i = 1; i < 5; i++) box('#b5a18d', x + b * 0.5, i * 0.612, 9.873, b - 0.145, 0.005, 0.014)
+    for (const side of [-1, 1]) {
+      const wallX = side < 0 ? x + 0.061 : x + b - 0.061
+      for (let i = 1; i < 5; i++) box('#b5a18d', wallX, i * 0.612, 8.741, 0.004, 0.003, 2.26)
+      for (let i = 1; i < 4; i++) box('#b5a18d', wallX, h * 0.5, 7.5 + i * 0.612, 0.004, h, 0.003)
+    }
     box(wood, centre, 0.486, 9.618, span, 0.494, 0.449)
+    box('trim', centre, 0.486, 9.394, span - 0.01, 0.489, 0.013)
     for (const y of [0.365, 0.617]) {
       box(wood, centre, y, 9.376, span, 0.236, 0.048)
-      box('brass', centre, y + 0.027, 9.331, 0.314, 0.021, 0.051)
+      for (const dx of [-0.124, 0.124])
+        cyl('brass', centre + dx, y + 0.027, 9.335, 0.016, 0.042, 0.016, 0, 0, Math.PI / 2)
+      cyl('brass', centre, y + 0.027, 9.314, 0.016, 0.314, 0.016, 0, Math.PI / 2)
     }
     box(second ? 'marble' : 'stone', centre, 0.781, 9.616, span + 0.038, 0.093, 0.536)
     shade(centre, 9.591, span * 1.8, 0.998, 0.026)
     block(centre, 9.61, span, 0.536)
-    ceramic(bowl, centre, 0.828, 9.571, 0.536, 0.136, 0.354)
-    cyl(steel, centre, 0.851, 9.571, 0.049, 0.016, 0.049)
-    cyl('brass', centre, 1.012, 9.795, 0.036, 0.366, 0.036)
-    cyl('brass', centre, 1.187, 9.681, 0.036, 0.251, 0.036, 0, 0, Math.PI / 2)
     framedMirror(centre, 9.853, 1.761, span - 0.047, 1.161, Math.PI)
     bottle(centre - 0.346, 0.83, 9.671, 'trim')
     bottle(centre - 0.423, 0.83, 9.553, porcelain, 0.148)
-    for (let i = 0; i < 3; i++)
-      round(i === 1 ? 'sage' : 'cloth', centre + 0.364, 0.861 + 0.056 * i, 9.572, 0.189, 0.061, 0.288)
+    for (let i = 0; i < 3; i++) {
+      const towelX = centre + 0.373 + (i === 1 ? 0.006 : 0)
+      const towelY = 0.861 + 0.056 * i
+      const fabric = i === 1 ? 'sage' : 'cloth'
+      round(fabric, towelX, towelY, 9.572, 0.172, 0.061, 0.288)
+      for (const sign of [-1, 1]) round(fabric, towelX, towelY + 0.013 * sign, 9.434, 0.169, 0.025, 0.024)
+    }
     for (const side of [-1, 1]) {
       const ax = centre + side * 0.5 * span
       cyl('brass', ax, 1.721, 9.756, 0.044, 0.781, 0.044)
       cyl('light', ax, 1.735, 9.756, 0.048, 0.682, 0.048)
+      for (const dy of [-0.301, 0.301])
+        cyl('brass', ax, 1.735 + dy, 9.829, 0.022, 0.135, 0.022, 0, 0, Math.PI / 2)
+      if (estate) light(ax, 1.603, 9.634, 1.19, 1.28, true)
     }
     // Wall-hung WC and concealed cistern. The compact flat reverses the
     // layout so the shower remains accessible alongside the vanity.
@@ -614,7 +767,7 @@ export function apartment(scene, settings, refresh) {
       back = compact ? 9.022 : 9.852
     const ax = x + 0.079 + tray / 2,
       az = back - depth / 2
-    box('stone', ax, 0.051, az, tray, 0.052, depth)
+    box('marble', ax, 0.051, az, tray, 0.052, depth)
     box(steel, ax, 0.078, back - 0.174, 0.433, 0.005, 0.031)
     box('glass', x + 0.08 + tray, 1.129, az + 0.207, 0.019, 2.111, depth - 0.414)
     for (const v of [back, back - depth + 0.414]) box('brass', x + 0.08 + tray, 1.129, v, 0.023, 2.127, 0.024)
@@ -630,7 +783,7 @@ export function apartment(scene, settings, refresh) {
     box('marble', x + 0.168, 1.414, showerZ - 0.392, 0.206, 0.034, 0.364)
     for (let j = 0; j < 3; j++)
       bottle(x + 0.171, 1.432, showerZ - 0.5 + j * 0.101, j === 1 ? 'white' : 'trim', 0.177 + j * 0.032)
-    towel(x + b - 0.139, 1.365, 8.648, 0.565)
+    suite.bath(x, centre, x + b - 0.139, showerZ, back, ax)
     box('cloth', centre, 0.031, 8.906, span - 0.038, 0.012, 0.593)
     stop(
       rm.id,
@@ -641,37 +794,6 @@ export function apartment(scene, settings, refresh) {
       -0.287,
     )
     light(door, 2.38, 8.77, compact ? 5.3 : 6.5, 4, true)
-  }
-  // A single continuous draped coverlet across each mattress. The woven
-  // material on the duvet remains visible beside the rolled edges.
-  function runner(x, z, size, tint) {
-    const geo = new PlaneGeometry(0.641, size + 1, 28, 52),
-      pos = geo.attributes.position
-    for (let v = 0; v < pos.count; v++) {
-      const dx = pos.getX(v),
-        dz = -pos.getY(v),
-        s = Math.sign(dz)
-      const u = Math.abs(dz) - size / 2 - 0.027
-      const fold = (Math.min(1, Math.max(0, u / 0.17)) * Math.PI) / 2
-      const fringe = Math.max(0, u - 0.17)
-      const edge = s * (size / 2 + 0.027 + 0.118 * Math.sin(fold) + fringe * 0.087)
-      const weave = 0.007 * Math.sin(63 * dx + Math.cos(7 * dz)) + 0.008 * Math.sin(21 * dx + 2.1 * dz)
-      const drop = 0.114 * (1 - Math.cos(fold)) + fringe
-      pos.setXYZ(
-        v,
-        dx + 0.009 * Math.cos(dz * 7),
-        0.758 - drop + Math.cos(fold) * weave,
-        u > 0 ? edge + weave * s * Math.sin(fold) : dz,
-      )
-    }
-    geo.computeVertexNormals()
-    const textile = new Mesh(
-      geo,
-      new MeshPhongMaterial({ color: tint, side: DoubleSide, shininess: 1, specular: 0x060504 }),
-    )
-    textile.castShadow = textile.receiveShadow = true
-    textile.position.set(x, 0, z)
-    root.add(textile)
   }
   // Bedroom row
   for (const rm of u.rooms.filter((q) => ['main', 'second', 'third', 'fourth'].includes(q.id))) {
@@ -689,12 +811,14 @@ export function apartment(scene, settings, refresh) {
       }
     if (estate) {
       box('white', x + b / 2, h - 0.05, 0.225, b, 0.1, 0.44)
+      box('trim', x + b / 2, h - 0.108, 0.186, b - 0.17, 0.018, 0.027)
+      box('marble', x + b / 2, 0.554, 0.083, b - 0.14, 0.028, 0.161)
       mesh('drape', 'cloth', x + b - 0.415, (h - 0.076) / 2, 0.186, 0.197, h - 0.164, 0.68, -Math.PI / 2)
+      mesh('drape', 'cloth', x + 0.417, (h - 0.076) / 2, 0.212, 0.174, h - 0.164, 0.712, -Math.PI / 2)
     } else
       for (let i = 0; i < 9; i++)
         cyl('cloth', x + b - 0.11 - i * 0.071, h / 2, 0.17 + 0.05 * Math.sin(i * 1.8), 0.148, h - 0.05, 0.115)
     const head = x + 0.15
-    const accent = rm.id === 'main' ? 'rust' : 'sage'
     box(rm.id === 'third' ? 'darkwood' : 'wood', head, 1.025, 2, 0.16, 2.05, 3.3)
     box('light', head + 0.02, 2.07, 2, 0.18, 0.026, 3.28)
     for (let side of [-1, 1]) box('brass', head + 0.091, 1.03, 2 + side * 1.578, 0.019, 2.037, 0.021)
@@ -727,13 +851,7 @@ export function apartment(scene, settings, refresh) {
         box('brass', x + 2.394, 0.334, j + size * k, 0.028, 0.018, 0.233)
       }
       round('white', x + 1.33, 0.49, j, 2.09, 0.25, size)
-      round('cloth', x + 1.645, 0.636, j, 1.58, 0.2, size + 0.095)
-      round('cloth', x + 2.391, 0.547, j, 0.104, 0.344, size + 0.116)
-      round('white', x + 1.058, 0.743, j, 0.282, 0.071, size + 0.136)
-      runner(
-        x + 1.933,
-        j,
-        size,
+      const tint =
         rm.id === 'third'
           ? 0x667b89
           : rm.id === 'main'
@@ -742,41 +860,38 @@ export function apartment(scene, settings, refresh) {
               : umber
                 ? 0x944527
                 : 0x8c725d
-            : 0xb87856,
-      )
-      for (const sign of [-1, 1]) {
-        round('cloth', x + 1.645, 0.51, j + sign * (size * 0.5 + 0.028), 1.61, 0.39, 0.125)
-      }
-      for (const k of size > 1 ? [-size * 0.24, size * 0.24] : [0]) {
-        mesh('cushion', 'white', x + 0.53, 0.842, j + k, 0.758, 0.536, 0.212, Math.PI / 2, 0.066, -0.169)
-        mesh(
-          'cushion',
-          accent,
-          x + 0.756,
-          0.855,
-          j + k * 0.807,
-          0.586,
-          0.439,
-          0.189,
-          Math.PI / 2,
-          0.043,
-          -0.268,
-        )
-      }
+            : 0xb87856
+      suite.bed(x, j, size, tint)
       block(x + 1.34, j, 2.25, size + 0.14)
     }
     if (rm.id !== 'third') {
       for (let z of [0.72, 3.31]) {
-        cyl('wood', x + 0.59, 0.31, z, 0.46, 0.58, 0.46)
+        cyl('darkwood', x + 0.59, 0.329, z, 0.417, 0.53, 0.417)
+        for (let i = 0; i < 42; i++) {
+          const angle = (i * Math.PI) / 21
+          box(
+            'wood',
+            x + 0.59 + 0.212 * Math.sin(angle),
+            0.331,
+            z + 0.212 * Math.cos(angle),
+            0.023,
+            0.505,
+            0.023,
+            angle,
+          )
+        }
+        cyl('brass', x + 0.59, 0.068, z, 0.401, 0.062, 0.401)
         cyl('brass', x + 0.59, 0.593, z, 0.467, 0.031, 0.467)
         cyl('marble', x + 0.59, 0.624, z, 0.493, 0.038, 0.493)
         block(x + 0.59, z, 0.464, 0.464, 0.083)
-        fixture(x + 0.58, z, h, 1.45, 0.24)
+        suite.pendant(x + 0.58, z, h, 1.525)
+        if (estate) light(x + 0.731, 1.31, z, 1.69, 1.72, true)
       }
       books(x + 0.59, 0.644, 3.31, 0.131)
       plant(x + 0.59, 0.72, 0.334, 0.644)
     } else {
-      fixture(x + 0.609, 1.98, h, 1.708, 0.194)
+      suite.pendant(x + 0.609, 1.98, h, 1.626)
+      if (estate) light(x + 0.78, 1.397, 1.98, 2.17, 1.76, true)
       cyl('wood', x + 0.623, 0.311, 1.98, 0.273, 0.598, 0.273)
       cyl('brass', x + 0.623, 0.62, 1.98, 0.284, 0.03, 0.284)
     }
@@ -805,10 +920,15 @@ export function apartment(scene, settings, refresh) {
       block(x + b - 0.664, 0.52, 0.524, 0.524, 0.106)
       const bench = x + 2.932
       for (const leg of [-1, 1]) {
-        box('darkwood', bench, 0.233, 2 + 0.627 * leg, 0.397, 0.412, 0.045)
-        box('brass', bench, 0.049, 2 + 0.627 * leg, 0.401, 0.029, 0.049)
+        for (const side of [-1, 1]) {
+          cyl('darkwood', bench + 0.182 * side, 0.226, 2 + 0.628 * leg, 0.048, 0.327, 0.048)
+          cyl('brass', bench + 0.182 * side, 0.054, 2 + 0.628 * leg, 0.048, 0.066, 0.048)
+        }
+        cyl('brass', bench, 0.118, 2 + 0.628 * leg, 0.016, 0.361, 0.016, 0, Math.PI / 2)
       }
-      round('cloth', bench, 0.447, 2, 0.506, 0.153, 1.441)
+      round('darkwood', bench, 0.369, 2, 0.47, 0.048, 1.414)
+      round('brass', bench, 0.392, 2, 0.472, 0.009, 1.416)
+      for (let i = -4; i <= 4; i++) round('cloth', bench, 0.458, 2 + i * 0.159, 0.506, 0.131, 0.158)
       block(bench, 2, 0.51, 1.443, 0.144)
       books(bench, 0.524, 2.372, 0.118)
       art(x + b * 0.55, 1.58, 3.9, 1.74, 1.1, estate ? 'north' : 'south', Math.PI)
@@ -818,5 +938,7 @@ export function apartment(scene, settings, refresh) {
     stop(rm.id + '-view', windowX, 0.636, windowX, -5, -0.09)
     light(x + 1.55, 2.46, 2.43, 4, 6, true)
   }
-  return finish()
+  const world = finish()
+  props?.fill()
+  return world
 }

@@ -3,10 +3,10 @@ import { towers } from './towers.js?v=wt1'
 import { amenities, places, films as media } from './places.js?v=wt1'
 import { photos } from './photos.js?v=wt1'
 import { drawings } from './drawings.js?v=wt1'
-import { elevation } from './elevation.js?v=flats3'
-import { residence, warmup } from './residence.js?v=flats3'
-import { chooser } from './chooser.js?v=flats3'
-import { examples, makeHome } from './layout.js?v=flats3'
+import { elevation } from './elevation.js?v=arc1'
+import { residence, warmup } from './residence.js?v=arc1'
+import { chooser } from './chooser.js?v=arc1'
+import { examples, makeHome } from './layout.js?v=arc1'
 import { planKey } from './plans.js?v=wt1'
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)]
@@ -99,7 +99,7 @@ $('#markers').innerHTML = towers
     ),
   )
   .join('')
-const lens = elevation(scene, towers, select)
+const lens = elevation(scene, towers, select, focusWing)
 const inside = residence({
   share,
   choose: () => showFlats(inside.linked().room),
@@ -154,7 +154,8 @@ function enter(params = {}, restore = false, fromPicker = false) {
     !restore && !reduced && !['pool', 'gym', 'spa', 'garden', 'roof', 'lifts', 'lobby'].includes(params.room)
   if (animate) {
     shell.classList.add('approaching')
-    lens.enter?.()
+    scene.dataset.wing = params.wing
+    lens.enter?.(params.wing)
   }
   inside.open(t, n, params, reduced, animate)
   urlState(restore || fromPicker)
@@ -206,27 +207,51 @@ function refreshNav() {
     )
   document.title = (n ? t.name + ' · Level ' + pad(n) + ' · ' : '') + 'The World Towers, Mumbai · BuildSight'
 }
-function exterior(instant = false) {
+function focusWing(code) {
+  if (!n || inside.active()) return
+  const plan = examples(t, n).find((p) => p.code === code)
+  if (!plan || plan === currentFlat()) return
+  selectedWings[t.id] = code
+  exterior(true, true)
+  urlState()
+}
+let prepareRooms
+function exterior(instant = false, turn = false) {
+  clearTimeout(prepareRooms)
   shell.classList.toggle('inside', !!n)
   intro.hidden = !!n
   hud.hidden = !n
   foot.innerHTML =
-    button('menu', icon('info', 14) + 'Independent guide · AI elevation', 'credit') +
+    button(
+      'menu',
+      icon('info', 14) + (n ? 'Illustrative 3D layout' : 'Independent guide · AI elevation'),
+      'credit',
+    ) +
     (n
       ? button('home', icon('back', 16) + 'All towers', 'return')
       : button('gallery', 'View real photos ' + icon('next', 14), 'credit'))
   if (n) {
-    warmup()
+    prepareRooms = setTimeout(warmup, 1100)
     const first = clamp(n - 3, 1, t.count - 6)
     const unit = currentFlat(),
       atTop = Math.round((100 * n) / t.count)
+    selectedWings[t.id] = unit.code
     const focus = document.activeElement?.dataset.action
     hud.innerHTML = `<div class="browse">${towerButtons()}
- ${button('floor', 'Enter ' + unit.code + ' ' + icon('next', 14), 'flatEnter', 'Enter flat ' + unit.code + ', level ' + n)}
+ <div class="balconyLabels" role="group" aria-label="Apartments on level ${n}">
+ ${button('floor', 'Enter ' + unit.code + ' <i></i> ' + unit.beds + ' BHK ' + icon('next', 14), 'flatEnter', 'Enter flat ' + unit.code + ', level ' + n)}
+ ${examples(t, n)
+   .filter((p) => p !== unit)
+   .map(
+     (p) =>
+       `<button type="button" class="neighbour" data-wing="${p.code}" data-action="focus:${p.code}" aria-label="Focus flat ${p.code}, ${p.beds} BHK" hidden>${p.code}</button>`,
+   )
+   .join('')}
+ </div>
  <div class="levelBox">
- <div class="eyebrow">${t.name} <i></i> ${t.count} ${t.type}</div>
- <h1>Level ${pad(n)}</h1>
- <p>Tap a flat to walk inside · Model layouts</p>
+ <div class="eyebrow">${t.name} <i></i> Illustrative layout</div>
+ <div class="floorTitle"><h1>Level ${pad(n)}</h1><span aria-live="polite">Flat ${unit.code}</span></div>
+ <p>Swipe across to browse · Tap a code below to enter</p>
  <div class="quickFlats" role="group" aria-label="Choose a flat on this level">${examples(t, n)
    .map((p) =>
      button(
@@ -254,14 +279,17 @@ function exterior(instant = false) {
  ${button('step:-1', icon('down', 17), '', 'Lower floor')}</div>
  <input type="range" aria-label="Jump to level" min="1" max="${t.count}" value="${n}" style="--progress:${atTop}%">
  </div>`
+    if (turn && focus?.startsWith('focus:'))
+      hud.querySelector('.quickFlats .current')?.focus({ preventScroll: true })
     if (focus && /^(?:step|level|tower):/.test(focus))
       hud.querySelector('[data-action="' + focus + '"]')?.focus({ preventScroll: true })
   } else hud.innerHTML = ''
   scene.dataset.wing = n ? currentFlat().code : ''
   refreshNav()
-  lens.set(n ? t : null, n, instant)
+  lens.set(n ? t : null, n, instant, turn)
 }
-function select(q, level, inspect = false, instant = false) {
+function select(q, level, inspect = false, instant = false, wing) {
+  if (wing) selectedWings[q.id] = wing
   if (panel.open) closePanel(false)
   const v = useNumber(q, level)
   if (n === v && t.id === q.id && inspect) {
@@ -577,6 +605,9 @@ function act(value) {
     case 'choose':
       showFlats()
       return
+    case 'focus':
+      focusWing(arg)
+      return
     case 'direct':
       enter({ wing: arg })
       return
@@ -785,8 +816,10 @@ hud.addEventListener('input', (e) => {
   const v = Number(e.target.value)
   n = v
   remembered[t.id] = n
+  scene.dataset.wing = currentFlat().code
   lens.set(t, n)
   hud.querySelector('h1').textContent = 'Level ' + pad(n)
+  hud.querySelector('.floorTitle span').textContent = 'Flat ' + currentFlat().code
   hud.querySelector('.levelBox p').textContent = pad(n) + ' of ' + t.count
   hud.querySelector('.railGlass').style.visibility = 'hidden'
   urlState()
@@ -857,6 +890,15 @@ window.addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(e.key)) {
     e.preventDefault()
     step((e.key.endsWith('Up') ? 1 : -1) * (e.key.startsWith('Page') ? 10 : 1))
+  }
+  if (n && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.shiftKey) {
+    e.preventDefault()
+    const plans = examples(t, n)
+    focusWing(
+      plans[(plans.indexOf(currentFlat()) + (e.key === 'ArrowRight' ? 1 : -1) + plans.length) % plans.length]
+        .code,
+    )
+    return
   }
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
     select(towers[(towers.indexOf(t) + (e.key === 'ArrowRight' ? 1 : 2)) % 3])

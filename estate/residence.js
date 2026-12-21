@@ -1,5 +1,5 @@
 import { icon } from '../tour/icons.js'
-import { makeHome, examples, facilities, planSVG } from './layout.js?v=flats3'
+import { makeHome, examples, facilities, planSVG } from './layout.js?v=arc1'
 import { createStillTour } from '../tour/fallback.js'
 const root = document.getElementById('residence'),
   host = document.getElementById('walkScene')
@@ -14,7 +14,10 @@ let resources
 export function warmup() {
   if (!resources) {
     resources = Promise.all([
-      import('../tour/engine.js?v=flats3'),
+      import('../tour/engine.js?v=arc1').then((module) => {
+        module.preloadProps?.()?.catch(() => {})
+        return module
+      }),
       fetch('media/index.json').then((r) => {
         if (!r.ok) throw Error()
         return r.json()
@@ -48,7 +51,9 @@ export function residence({ leave, change, share, choose }) {
     remaining = 0
   let ultra =
     localStorage.getItem('world-uhd') === 'true' ||
-    (!localStorage.getItem('world-uhd') && Math.max(screen.width, screen.height) * devicePixelRatio >= 3600)
+    (!localStorage.getItem('world-uhd') &&
+      (navigator.deviceMemory || 6) >= 6 &&
+      Math.max(screen.width, screen.height) * devicePixelRatio >= 2450)
   const list = () => (area ? facilities : u.rooms)
   const active = () => !root.hidden
   const linked = () => ({ room: room.id, wing: u.plan.code, ...(view ? { outlook: '1' } : {}) })
@@ -85,7 +90,7 @@ export function residence({ leave, change, share, choose }) {
     heading.innerHTML = `<div class="walkTrail">
     ${btn('exit', icon('back', 17) + '<span>' + t.name + '</span>', 'Back to ' + t.name, 'wPill')}
     ${btn('choose', 'Level ' + level + ' · ' + u.plan.code + '<small>' + u.beds + ' BHK</small><span class="switchLabel">Change flat</span>', 'Change flat, ' + t.name + ' level ' + level + ', ' + u.plan.code + ', ' + u.beds + ' BHK', 'switchFlat')}</div>
-    <div class="walkActions">${small('share', 'share', 'Share this room') + small('options', 'settings', 'Tour settings') + small('exit', 'close', 'Exit walkthrough')}</div>`
+    <div class="walkActions">${fallback ? '' : btn('ultra', '4K', ultra ? 'Disable 4K rendering' : 'Enable 4K rendering', 'wRound qualityToggle ' + (ultra ? 'enabled' : ''))}${small('share', 'share', 'Share this room') + small('options', 'settings', 'Tour settings') + small('exit', 'close', 'Exit walkthrough')}</div>`
   }
   function paintBar() {
     const i = list().indexOf(room)
@@ -251,7 +256,7 @@ export function residence({ leave, change, share, choose }) {
     root.className = 'arriving'
     root.hidden = false
     document.getElementById('estate').inert = true
-    notice.textContent = 'Entering ' + (area ? room.name : t.name + ' · Level ' + level)
+    notice.textContent = 'Entering ' + (area ? room.name : t.name + ' · Level ' + level + ' · ' + u.plan.code)
     updateHeading()
     try {
       const [[module, assets]] = await Promise.all([

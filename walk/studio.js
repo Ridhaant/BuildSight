@@ -1,9 +1,10 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { daylightField } from './light-field.js'
 
 // Bake a soft local occlusion volume once for this furnished plan. One trilinear
 // sample provides contact shadows even for walls and furniture away from the sun.
-function contactVolume(width, depth, batches, lamps) {
+function contactVolume(width, depth, batches, lamps, residence) {
   const density = Math.min(12, 176 / (Math.max(width, depth) + 1))
   const nx = Math.ceil((width + 1) * density)
   const nz = Math.ceil((depth + 1) * density)
@@ -17,6 +18,17 @@ function contactVolume(width, depth, batches, lamps) {
   const cell = (x) => Math.round((x + 0.5) * density)
   for (const { shape, mat, matrices } of batches.values()) {
     if (shape === 'leaf' || mat.transparent || mat.isMeshBasicMaterial) continue
+    // Duvets drape over the bed. Only a fraction of the bounding box is
+    // actually occupied, as with a vase, pleated curtain or tapered cushion.
+    const weight = mat.userData?.customFabric
+      ? shape.startsWith('quilt')
+        ? 48
+        : 94
+      : shape === 'cushion' || shape === 'pot' || shape === 'drape' || shape === 'orb'
+        ? 128
+        : shape === 'proxy'
+          ? 182
+          : 255
     for (const matrix of matrices) {
       bounds.copy(cube).applyMatrix4(matrix)
       const { min, max } = bounds
@@ -31,7 +43,7 @@ function contactVolume(width, depth, batches, lamps) {
       for (let z = z0; z < z1; z++)
         for (let y = y0; y < y1; y++) {
           const base = y * nx + z * plane
-          data.fill(shape === 'cushion' || shape === 'pot' ? 152 : 255, base + x0, base + x1)
+          data.fill(weight, base + x0, base + x1)
         }
     }
   }
@@ -93,23 +105,32 @@ function contactVolume(width, depth, batches, lamps) {
   texture.minFilter = texture.magFilter = T.LinearFilter
   texture.unpackAlignment = 1
   texture.needsUpdate = true
-  return { texture, scale }
+  return { texture, scale, light: residence && daylightField(nx, ny, nz, density, scratch, batches) }
 }
 
 // These additions run alongside Three's own Phong and shadow code, preserving
 // instancing and its normal transforms for mirrored apartments.
-function finishSurface(mat, volume, mirror, residence) {
-  const { fabric, panel, pitch, sheen } = mat.userData
+function finishSurface(mat, volume, mirror, residence, imported = false) {
+  const { fabric, panel, pitch, micro } = mat.userData
+  const sheen = mat.userData.sheen ?? (residence && mat.shininess > 35 ? 0.2 : 0)
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.contactMap = { value: volume.texture }
     shader.uniforms.volumeScale = { value: volume.scale }
     shader.uniforms.mirror = { value: mirror }
+    shader.uniforms.planOrigin = { value: volume.origin }
+    if (volume.light) {
+      shader.uniforms.apertureMap = { value: volume.light.texture }
+      shader.uniforms.apertureScale = { value: volume.light.scale }
+    }
+    if (micro) shader.uniforms.microMap = { value: micro }
     shader.uniforms.surface = { value: new T.Vector4(fabric || 0, panel || 0, pitch || 1, sheen || 0) }
     const varyings = `
       varying vec3 localPoint;
       varying vec3 objectScale;
       varying vec3 surfacePoint;
       uniform vec4 surface;
+      uniform vec3 planOrigin;
+      uniform vec3 mirror;
     `
     shader.vertexShader =
       varyings +
@@ -117,8 +138,14 @@ function finishSurface(mat, volume, mirror, residence) {
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
-      localPoint = (instanceMatrix*vec4(position,1.)).xyz;
-      objectScale=vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+      vec4 localVertex=vec4(position,1.);
+      #ifdef USE_INSTANCING
+        localVertex = instanceMatrix*localVertex;
+        objectScale=vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+      #else
+        objectScale=vec3(1.);
+      #endif
+      localPoint = (modelMatrix*localVertex).xyz*mirror+planOrigin;
       surfacePoint = position;
     `,
       )
@@ -127,12 +154,15 @@ function finishSurface(mat, volume, mirror, residence) {
       `
       uniform highp sampler3D contactMap;
       uniform vec3 volumeScale;
-      uniform vec3 mirror;
+      ${residence ? 'uniform highp sampler3D apertureMap; uniform vec3 apertureScale;' : ''}
+      ${micro ? 'uniform sampler2D microMap;' : ''}
     ` +
       shader.fragmentShader
         .replace(
           '#include <map_fragment>',
-          `
+          imported
+            ? '#include <map_fragment>'
+            : `
       #ifdef USE_MAP
         // Keep grain and weave at a stable scale on both a bedside table and a floor.
         vec3 ax = abs(normalize(vNormal) * mat3(viewMatrix));
@@ -148,11 +178,43 @@ function finishSurface(mat, volume, mirror, residence) {
             float m = min(edge.x,edge.y);
             float band = smoothstep(.03,.035,m)*(1.-smoothstep(.073,.079,m));
             band+=smoothstep(.09,.094,m)*(1.-smoothstep(.10,.105,m));
-            diffuseColor.rgb*=mix(vec3(.87,.86,.81),vec3(.31,.29,.24),band);
+            diffuseColor.rgb*=mix(vec3(.82,.79,.72),vec3(.31,.29,.24),band);
           }
         }
       #endif
     `,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `
+          #include <normal_fragment_maps>
+          ${
+            micro
+              ? `
+          vec2 grain=texture2D(microMap,uvM/surface.z).rg*2.-1.;
+          vec3 tangents=ax.y>max(ax.z,ax.x)?vec3(grain.x,0.,grain.y):
+            (ax.z>ax.x?vec3(grain,0.):vec3(0.,grain.y,grain.x));
+          float bump=surface.x>.5?.36:1.25;
+          normal=normalize(normal+bump*mat3(viewMatrix)*(mirror*tangents));
+          `
+              : ''
+          }
+          ${
+            residence && !imported && !fabric
+              ? `
+          // Millimetre eased edges on axial cabinet panels. Catch highlights
+          // at the join of two doors instead of a mathematically sharp edge.
+          vec3 planar=step(vec3(.499995),abs(surfacePoint));
+          vec3 axisN=normal*mat3(viewMatrix)*mirror;
+          if(dot(planar*sign(surfacePoint),axisN)>.96) {
+            vec3 edges=(.5-abs(surfacePoint))*objectScale;
+            vec3 bevel=(1.-planar)*sign(surfacePoint)*(1.-smoothstep(vec3(0.),vec3(.006),edges));
+            normal=normalize(normal+mat3(viewMatrix)*(bevel*mirror)*.9);
+          }
+          `
+              : ''
+          }
+        `,
         )
         .replace(
           '#include <opaque_fragment>',
@@ -161,7 +223,8 @@ function finishSurface(mat, volume, mirror, residence) {
       vec3 probe = localPoint + localNormal * .108;
       vec4 roomLight=texture(contactMap,(probe+.5)*volumeScale);
       float blocked=roomLight.r;
-      float contact=1.-.68*smoothstep(.135,.61,blocked);
+      float contact=1.-.69*smoothstep(.135,.625,blocked);
+      if(surface.x>.5)contact=mix(contact,1.,.34);
       outgoingLight *= contact;
       // Soft, grazing highlights from the tall windows. The two vertical
       // bands use the reflected view vector and move as the camera turns.
@@ -175,28 +238,45 @@ function finishSurface(mat, volume, mirror, residence) {
       ${
         residence
           ? `
-      // Cool window light decays into warm reflected light along the gallery.
+      // Read local direct and bounced light. The aperture channels come
+      // from separate sweeps through the furnished scene on each axis.
+      vec4 field=texture(apertureMap,(localPoint+localNormal*.235+.5)*apertureScale);
+      vec3 daylight=vec3(.89,.96,1.);
+      float clearSky=field.r+field.g;
+      vec2 toward=vec2(-localNormal.x,-localNormal.z)+localNormal.yy*.23;
+      float energy=dot(field.rg,clamp(.39+.61*toward,0.,1.));
+      float broad=1.-.43*smoothstep(.09,.62,field.b);
+      float low=smoothstep(.0,.55,localPoint.y);
+      float roomAO=mix(.81,1.,low)*broad;
+      if(localNormal.y>.78) roomAO=broad;
+      vec3 ambient=vec3(.096,.091,.087)+daylight*(energy*1.18+clearSky*.26);
+      ambient+=field.a*vec3(2.19,1.42,.84);
       vec3 incident=(roomLight.gba*255.-128.)/64.;
-      outgoingLight+=diffuseColor.rgb*vec3(1.,.71,.42)*max(0.,dot(localNormal,incident))*contact;
-      float nearDeck = (1.-smoothstep(1.5,8.4,localPoint.x))*smoothstep(3.8,4.8,localPoint.z);
-      float nearBedroom = 1.-smoothstep(.6,4.5,localPoint.z);
-      float windowLight = max(nearDeck,nearBedroom);
-      float rim = smoothstep(2.4,3.1,localPoint.y);
-      outgoingLight *= mix(vec3(.95,.92,.88),vec3(1.08,1.14,1.24),windowLight);
-      outgoingLight += diffuseColor.rgb * contact * (rim * vec3(.19,.12,.065) + .09 * windowLight);
+      ambient+=vec3(1.,.81,.57)*max(0.,dot(localNormal,incident));
+      outgoingLight=(outgoingLight+diffuseColor.rgb*ambient*contact)*roomAO;
       // Project the reflected ray onto the glazing planes. Soft pane edges,
       // narrow dividers and Fresnel give polished stone a moving sheen.
-      if (surface.w>.075 && localNormal.y>.8 && refl.y>.0){
+      if (surface.w>.075){
         bool byDeck=localPoint.z>4.;
         float run=(byDeck?localPoint.x-1.5:localPoint.z)/max(.001,byDeck?-refl.x:-refl.z);
         vec3 at=localPoint+refl*run;
         float span=byDeck?at.z:at.x;
         float pane=byDeck?smoothstep(3.87,4.25,span)*(1.-smoothstep(9.7,10.1,span)):smoothstep(.4,.75,at.y);
         float edge=abs(fract((span-(byDeck?4.:0.))/1.5)-.5);
-        float view=pane*(1.-smoothstep(2.47,3.1,at.y))*step(.0,run)*(1.-smoothstep(8.,14.,run));
+        float view=pane*(1.-smoothstep(2.47,3.1,at.y))*smoothstep(.0,.39,at.y)*step(.0,run)*(1.-smoothstep(8.,14.,run));
         view*=mix(1.,.6,smoothstep(.41,.5,edge));
-        outgoingLight += vec3(.84,.93,1.)*contact*surface.w*view*(.25+2.3*grazing*grazing);
+        outgoingLight += vec3(.84,.93,1.)*contact*surface.w*view*(.29+2.1*grazing*grazing);
+        // Small warm highlights from the grid of recessed luminaires.
+        if (refl.y>.16) {
+          vec2 ceiling=localPoint.xz+refl.xz*((3.10-localPoint.y)/refl.y);
+          vec2 delta=mod(ceiling-vec2(1.85,1.4)+vec2(1.075,1.375),vec2(2.15,2.75))-vec2(1.075,1.375);
+          float spread=1./(1.+dot(delta,delta)*29.);
+          outgoingLight+=vec3(1.,.83,.62)*surface.w*spread*spread*contact*refl.y;
+        }
       }
+      // Film response keeps warm practical lights legible on pale ceilings.
+      vec3 peaks=max(vec3(0.),outgoingLight-.57);
+      outgoingLight=outgoingLight-peaks+peaks/(1.+peaks*2.32);
       `
           : ''
       }
@@ -204,7 +284,11 @@ function finishSurface(mat, volume, mirror, residence) {
     `,
         )
   }
-  mat.customProgramCacheKey = () => (residence ? 'world-interior' : 'base-interior')
+  mat.customProgramCacheKey = () =>
+    (residence ? 'world-interior' : 'base-interior') +
+    (imported ? '-uv' : '') +
+    (micro ? '-grain' : '') +
+    (fabric ? '-soft' : '')
 }
 
 // World units are metres. All meshes and walk stops use the same plan coordinates.
@@ -277,16 +361,29 @@ export function studio(scene, width, depth, settings, refresh) {
   geo.leaf.computeVertexNormals()
   function texture(key, file = media[key]?.file) {
     if (!maps.has(key)) {
-      const m = new T.TextureLoader().load(
-        file,
-        () => refresh(),
-        undefined,
-        () => refresh(),
+      const detail = key === 'weave' || key === 'grain'
+      const size = settings.ultra ? 4096 : 1536
+      const marble = residence && (key === 'stone' || key === 'marble')
+      if (marble) file = 'media/light/' + (key === 'stone' ? 'calacatta' : 'noir') + '-' + size + '.webp'
+      if (detail || (residence && key === 'linen')) file = 'media/light/' + key + '.webp'
+      // Let still exports wait for the textures in this apartment.
+      const pending = (scene.userData.mapsPending ||= [])
+      let settled
+      pending.push(
+        new Promise((resolve) => {
+          settled = resolve
+        }),
       )
-      m.colorSpace = T.SRGBColorSpace
-      m.anisotropy = 4
+      const done = () => {
+        settled()
+        refresh()
+      }
+      const m = new T.TextureLoader().load(file, done, undefined, done)
+      m.colorSpace = detail ? T.NoColorSpace : T.SRGBColorSpace
+      m.anisotropy = detail ? 2 : settings.ultra ? 8 : 4
       if (['oak', 'linen', 'marble', 'stone'].includes(key)) m.wrapS = m.wrapT = T.MirroredRepeatWrapping
       if (['plaster', 'veneer', 'planks'].includes(key)) m.wrapS = m.wrapT = T.RepeatWrapping
+      if (detail || marble || (residence && key === 'linen')) m.wrapS = m.wrapT = T.RepeatWrapping
       maps.set(key, m)
     }
     return maps.get(key)
@@ -323,6 +420,8 @@ export function studio(scene, width, depth, settings, refresh) {
     })
     palette.stone[3] = 0.26
     palette.marble[3] = 0.4
+    palette.marble[2] = 2.05
+    palette.stone[2] = 2.92
     palette.velvet = [
       { sand: '#fff7e8', jade: '#316456', umber: '#bd7855' }[style] || '#f4ede1',
       'linen',
@@ -358,6 +457,7 @@ export function studio(scene, width, depth, settings, refresh) {
               #include <colorspace_fragment>
             }`,
         })
+        opal.name = 'opal'
         materials.set(id, opal)
         return opal
       }
@@ -385,6 +485,9 @@ export function studio(scene, width, depth, settings, refresh) {
         pitch,
         sheen,
       }
+      m.name = id
+      if (residence && (key === 'linen' || key === 'veneer'))
+        m.userData.micro = texture(key === 'linen' ? 'weave' : 'grain')
       materials.set(id, m)
     }
     return materials.get(id)
@@ -404,6 +507,13 @@ export function studio(scene, width, depth, settings, refresh) {
     round = (...args) => mesh('round', ...args),
     cyl = (...args) => mesh('cyl', ...args),
     orb = (...args) => mesh('orb', ...args)
+  function registerShape(name, geometry) {
+    geo[name] = geometry
+  }
+  const proxy = { isMaterial: true, uuid: 'occlusion-only' }
+  function occlude(x, y, z, w, h, d, ry = 0) {
+    mesh('proxy', proxy, x, y, z, w, h, d, ry)
+  }
   function block(x, z, w, d, pad = 0.21) {
     let [a, b] = point(x, z)
     blocks.push([a - w / 2 - pad, b - d / 2 - pad, a + w / 2 + pad, b + d / 2 + pad])
@@ -525,7 +635,7 @@ export function studio(scene, width, depth, settings, refresh) {
     const { tower, level, count } = residence
     const altitude = Math.min(1, Math.max(0, (level - 1) / Math.max(1, count - 1)))
     const coast = u.sides[0] === 'west'
-    const shift = { one: 0.0, view: 0.08, crest: -0.07 }[tower] || 0
+    const shift = { one: -0.035, view: 0.032, crest: -0.065 }[tower] || 0
     const sky = new T.Mesh(
       new T.SphereGeometry(94, 42, 26),
       new T.ShaderMaterial({
@@ -567,10 +677,13 @@ export function studio(scene, width, depth, settings, refresh) {
             float run=(eye.x-1.5)/max(.001,-unit.x);
             bool terrace=eye.z>4. && (eye.x<=1.5 || (unit.x<0. && eye.z+unit.z*run>=4.));
             float a=terrace ? atan(-unit.z,-unit.x) : atan(unit.x,-unit.z);
-            float u=.5+atan(a*1.30)*.404 + shift*(1.-smoothstep(.42,1.16,abs(a)));
-            float elevation=abs(a)>.7 ? .04*smoothstep(.7,1.4,abs(a)) : 0.;
-            float v=terrace==coast ? .423+h*.84+altitude*.13 : .34+h*.72+altitude*.325;
-            vec2 uv=vec2(u,bounds(v+elevation));
+            // Rectilinear mapping through the centre of the window keeps
+            // verticals upright. Compress only near the photographic edges.
+            float span=tan(clamp(a,-1.52,1.52));
+            float u=.5+shift+.47*tanh(span*1.67);
+            float rise=tan(clamp(h,-1.30,1.30))*sqrt(1.+min(1.25,span*span));
+            float v=terrace==coast ? .472+rise*1.16+altitude*.17 : .485+rise*1.02+altitude*.235;
+            vec2 uv=vec2(bounds(u),bounds(v));
             vec3 color=terrace==coast ? texture2D(shore,uv).rgb : texture2D(urban,uv).rgb*vec3(1.08,.98,.92);
             color=mix(color,vec3(.25,.38,.56),smoothstep(.91,1.48,v));
             color=mix(color,vec3(.044,.058,.066),smoothstep(.0,.59,-v));
@@ -750,7 +863,15 @@ export function studio(scene, width, depth, settings, refresh) {
     box('brass', x, y, z, w + 0.07, h + 0.07, 0.052, yaw)
     box('white', x + Math.sin(yaw) * 0.04, y, z + Math.cos(yaw) * 0.04, w, h, 0.036, yaw)
     box(
-      new T.MeshBasicMaterial({ map: texture(id) }),
+      residence
+        ? new T.MeshPhongMaterial({
+            map: texture(id),
+            color: 0xfffaf2,
+            specular: 0x191814,
+            shininess: 18,
+            name: 'print',
+          })
+        : new T.MeshBasicMaterial({ map: texture(id) }),
       x + Math.sin(yaw) * 0.065,
       y,
       z + Math.cos(yaw) * 0.065,
@@ -773,38 +894,61 @@ export function studio(scene, width, depth, settings, refresh) {
       lamps.push({ x, y, z, k, range })
       return
     }
-    let l = new T.PointLight(0xffdbad, k * 0.73, range, 1.7)
+    let l = new T.PointLight(residence ? 0xffe3c0 : 0xffdbad, k * (residence ? 0.52 : 0.73), range, 1.7)
     l.position.set(x, y, z)
     root.add(l)
   }
+  let volume
+  const mirror = new T.Vector3(sx, 1, sz)
+  const finished = new WeakSet()
+  function adaptMaterial(mat, imported = false) {
+    if (!mat?.isMeshPhongMaterial || finished.has(mat)) return
+    finishSurface(mat, volume, mirror, residence, imported)
+    finished.add(mat)
+  }
+  function adaptModel(obj) {
+    if (!volume || !residence) return
+    obj.traverse((mesh) => {
+      if (!mesh.isMesh) return
+      if (Array.isArray(mesh.material)) for (const mat of mesh.material) adaptMaterial(mat, true)
+      else adaptMaterial(mesh.material, true)
+    })
+  }
   function finish() {
-    const volume = contactVolume(width, depth, batches, lamps)
-    const mirror = new T.Vector3(sx, 1, sz)
-    for (const mat of materials.values())
-      if (mat.isMeshPhongMaterial) finishSurface(mat, volume, mirror, residence)
+    volume = contactVolume(width, depth, batches, lamps, residence)
+    volume.origin = root.position
+    for (const mat of materials.values()) adaptMaterial(mat)
+    adaptModel(root)
     // Free the shared volume with the first material on scene changes.
     materials
       .values()
       .next()
-      .value?.addEventListener('dispose', () => volume.texture.dispose())
+      .value?.addEventListener('dispose', () => {
+        volume.texture.dispose()
+        volume.light?.texture.dispose()
+        maps.get('weave')?.dispose()
+        maps.get('grain')?.dispose()
+      })
     for (const { shape, mat, matrices } of batches.values()) {
+      if (shape === 'proxy') continue
+      if (residence) adaptMaterial(mat, mat.name === 'print')
       const inst = new T.InstancedMesh(geo[shape], mat, matrices.length)
       matrices.forEach((matrix, i) => inst.setMatrixAt(i, matrix))
       inst.castShadow = !mat.transparent && !mat.isMeshBasicMaterial
       inst.receiveShadow = !mat.isMeshBasicMaterial
       root.add(inst)
     }
-    const amb = new T.HemisphereLight(0xe7f2ff, 0xf8e6d6, 1.73)
+    const amb = new T.HemisphereLight(0xe7f2ff, 0xf8e6d6, residence ? 0.78 : 1.73)
     scene.add(amb)
     const sun = new T.DirectionalLight(
       residence?.tower === 'view' ? 0xfff5e0 : 0xffe5c1,
-      residence ? 3.72 : 3.15,
+      residence ? 4.35 : 3.15,
     )
     sun.target.position.set(width / 2, 0, depth / 2)
     const azimuth = residence?.tower === 'view' ? -9 : residence?.tower === 'crest' ? -3 : -5
     sun.position.copy(sun.target.position).add(new T.Vector3(-13 * sx, 6, azimuth * sz))
     sun.castShadow = true
-    const radius = Math.max(width, depth) * 0.82
+    const radius = residence ? Math.hypot(width, depth) * 0.515 : Math.max(width, depth) * 0.82
     Object.assign(sun.shadow.camera, {
       left: -radius,
       right: radius,
@@ -813,14 +957,19 @@ export function studio(scene, width, depth, settings, refresh) {
       near: 0.1,
       far: 42,
     })
-    sun.shadow.mapSize.setScalar(innerWidth < 650 ? 1024 : 2048)
+    sun.shadow.mapSize.setScalar(residence && settings.ultra ? 3072 : innerWidth < 650 ? 1024 : 2048)
     sun.shadow.bias = -0.00018
-    sun.shadow.normalBias = 0.022
+    sun.shadow.normalBias = settings.ultra ? 0.009 : 0.018
     scene.add(sun, sun.target)
     return { width, depth, stops, blocks }
   }
   return {
     root,
+    registerShape,
+    texture,
+    material,
+    occlude,
+    adaptModel,
     box,
     round,
     mesh,
