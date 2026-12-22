@@ -165,7 +165,12 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
         .replace(
           '#include <map_fragment>',
           imported
-            ? '#include <map_fragment>'
+            ? mat.userData.slate
+              ? `#include <map_fragment>
+              float value=dot(diffuseColor.rgb,vec3(.3,.58,.12));
+              diffuseColor.rgb=mix(vec3(.103,.139,.175),vec3(.93,.87,.74),smoothstep(.015,.46,value));
+              diffuseColor.rgb+=value*.084;`
+              : '#include <map_fragment>'
             : `
       #ifdef USE_MAP
         // Keep grain and weave at a stable scale on both a bedside table and a floor.
@@ -316,6 +321,7 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
   mat.customProgramCacheKey = () =>
     (residence ? 'world-interior' : 'base-interior') +
     (imported ? '-uv' : '') +
+    (mat.userData.slate ? '-slate' : '') +
     (micro ? '-grain' : '') +
     (fabric ? '-soft' : '')
 }
@@ -327,6 +333,7 @@ export function studio(scene, width, depth, settings, refresh) {
   const { u, media } = settings
   const residence = u && settings.estate
   const style = residence && u.style
+  const study = settings.study
   const sx = u?.sides[0] === 'east' ? -1 : 1,
     sz = u?.sides[1] === 'south' ? -1 : 1
   root.scale.set(sx, 1, sz)
@@ -443,7 +450,7 @@ export function studio(scene, width, depth, settings, refresh) {
       jade: ['#ba9b86', '#694c3c', '#fff5e9', '#528674', '#cd9c5d', '#bc9563', '#f4f6ef', '#f4f4ee'],
       umber: ['#a08377', '#513a31', '#f2e4d9', '#b59879', '#b25d3d', '#c38f67', '#f8efe6', '#e6dcd3'],
     }
-    const finishes = sets[style] || sets[residence.tower] || sets.one
+    const finishes = study?.palette || sets[style] || sets[residence.tower] || sets.one
     ;['wood', 'darkwood', 'cloth', 'sage', 'rust', 'brass', 'white', 'stone'].forEach((id, i) => {
       palette[id][0] = finishes[i]
     })
@@ -452,7 +459,7 @@ export function studio(scene, width, depth, settings, refresh) {
     palette.marble[2] = 2.05
     palette.stone[2] = 2.92
     palette.velvet = [
-      { sand: '#fff7e8', jade: '#316456', umber: '#bd7855' }[style] || '#f4ede1',
+      study?.velvet || { sand: '#fff7e8', jade: '#316456', umber: '#bd7855' }[style] || '#f4ede1',
       'linen',
       0.48,
     ]

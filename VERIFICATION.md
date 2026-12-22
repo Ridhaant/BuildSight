@@ -2,7 +2,9 @@
 
 ## World Towers explorer
 
-Run `python checks/hdr.py` with Python Playwright, Chromium and Pillow. Pass a site URL to test a deployment and set `PICKER_SHOTS` to keep both images in a chosen directory. The check opens A1 in UHD mode, verifies the settled 3,840 × 2,160 WebGL buffer and saves both downloads through the settings panel. It checks the HDR PNG's bit depth, PQ and colour metadata, light levels and integrity, and the JPEG dimensions and tonal range. It cannot verify the brightness of a physical screen.
+Run `python checks/hdr.py` with Python Playwright, Chromium and Pillow. Pass a site URL to test a deployment and set `PICKER_SHOTS` to keep both images in a chosen directory. The check opens A1 in UHD mode, checks the 3,840 × 2,160 WebGL drawing buffer at rest and during three changes of camera position and saves both downloads through the settings panel. It checks the HDR PNG's bit depth, PQ and colour metadata, light levels and integrity, and the JPEG dimensions and tonal range. Set `CHECK_HDR_SCREEN=1` to also test the full apartment with an emulated HDR display signal. The test checks the WebGPU canvas size and extended tone mapping at the same three positions. It cannot verify the brightness of a physical screen.
+
+Run `python checks/hdr_motion.py` with Node, esbuild, Three.js and Playwright Chromium. This exercises the actual shaders and texture copies with synthetic scene values and a simulated HDR display signal. It samples extended-range pixels during frame changes and checks fallback after copy failure and device loss. On Windows the test uses WARP, which does not measure a phone's GPU performance.
 
 With the local server running, run `python checks/estate.py`, `python checks/balconies.py`, `python checks/flat_picker.py`, `python checks/immersive.py` and `python checks/residences.py`. Each requires Python Playwright and Chromium and accepts the deployed URL as its first argument.
 

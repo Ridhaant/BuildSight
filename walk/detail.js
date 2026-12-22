@@ -69,7 +69,7 @@ vec3 expose(vec3 color){
   float luma=dot(value,vec3(.2126,.7152,.0722));
   value=mix(vec3(luma),value,.973);
   value*=1.04-.07*dot(st-.5,st-.5);
-  #ifdef PACK_HDR
+  #if defined(PACK_HDR) || defined(STREAM_HDR)
     const float knee=.86;
     const float headroom=1000./203.-knee;
     vec3 above=max(value-knee,0.);
@@ -100,7 +100,14 @@ void main(){
   }
   if(glow>.0)color+=texture2D(radiance,st).rgb*glow;
   color=expose(color);
-  #ifdef PACK_HDR
+  #ifdef STREAM_HDR
+    // The browser's interop path accepts an ordinary opaque RGB canvas.
+    // Send each half as two RGB planes. Neither alpha premultiplication
+    // nor an sRGB transfer curve should touch the binary payload.
+    uvec3 channel=uvec3(packHalf2x16(vec2(color.r,0.)),packHalf2x16(vec2(color.g,0.)),
+      packHalf2x16(vec2(color.b,0.)));
+    gl_FragColor=vec4(vec3((channel>>uvec3(STREAM_HDR))&uvec3(255u))/255.,1.);
+  #elif defined(PACK_HDR)
     gl_FragColor=bits(color.rg);
     blueAlpha=bits(vec2(color.b,1.));
   #else
@@ -169,6 +176,8 @@ export function fineDetail(renderer) {
   const contactMat = material(contact),
     combineMat = material(combine),
     hdrMat = material(combine, { PACK_HDR: 1 }),
+    lowMat = material(combine, { STREAM_HDR: 0 }),
+    highMat = material(combine, { STREAM_HDR: 8 }),
     extractMat = material(highlights),
     blurMat = material(scatter)
   const quad = new T.Mesh(geo, contactMat)
@@ -210,7 +219,7 @@ export function fineDetail(renderer) {
     uniforms.pixel.value.set(1 / w, 1 / h)
     uniforms.tap.value.set(1 / x, 1 / y)
   }
-  function draw(scene, camera, w, h, active = false) {
+  function draw(scene, camera, w, h, active = false, display) {
     if (width !== w || height !== h) allocate(w, h)
     const { near, far, projectionMatrix: m } = camera
     uniforms.lensShift.value = m.elements[9]
@@ -237,7 +246,20 @@ export function fineDetail(renderer) {
       uniforms.radiance.value = bright.texture
       uniforms.glow.value = 0.046
     }
+    // Copy both halves before the browser presents the WebGL canvas.
+    // Always leave its final image in SDR, including when a copy fails.
+    let presented = false
+    if (floating && display?.streaming) {
+      const dither = context.isEnabled(context.DITHER)
+      if (dither) context.disable(context.DITHER)
+      try {
+        presented = display.stream(renderer.domElement, (layer) => pass(null, layer ? highMat : lowMat))
+      } finally {
+        if (dither) context.enable(context.DITHER)
+      }
+    }
     pass(null, combineMat)
+    return presented
   }
   async function pixels() {
     if (!floating || !source) throw Error('A floating-point framebuffer is required')
@@ -276,7 +298,8 @@ export function fineDetail(renderer) {
   }
   function dispose() {
     release()
-    for (const item of [contactMat, combineMat, hdrMat, extractMat, blurMat, geo]) item.dispose()
+    for (const item of [contactMat, combineMat, hdrMat, lowMat, highMat, extractMat, blurMat, geo])
+      item.dispose()
   }
   return { draw, dispose, pixels, floating }
 }

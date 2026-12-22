@@ -1,3 +1,4 @@
+import { interior } from './interiors.js?v=motion1'
 import { icon } from '../tour/icons.js'
 import { makeHome, examples, facilities, planSVG } from './layout.js?v=hdr2'
 import { createStillTour } from '../tour/fallback.js'
@@ -14,7 +15,7 @@ let resources
 export function warmup() {
   if (!resources) {
     resources = Promise.all([
-      import('../tour/engine.js?v=photo1').then((module) => {
+      import('../tour/engine.js?v=motion1').then((module) => {
         module.preloadProps?.()?.catch(() => {})
         return module
       }),
@@ -50,12 +51,14 @@ export function residence({ leave, change, share, choose }) {
     didRest = false,
     remaining = 0
   let exporting = false
+  const requested = new URLSearchParams(location.search).get('uhd')
   let ultra =
-    new URLSearchParams(location.search).get('uhd') === '1' ||
-    localStorage.getItem('world-uhd') === 'true' ||
-    (!localStorage.getItem('world-uhd') &&
-      (navigator.deviceMemory || (matchMedia('(pointer: coarse)').matches ? 4 : 6)) >= 6 &&
-      Math.max(screen.width, screen.height) * devicePixelRatio >= 2450)
+    requested === '1' ||
+    (requested !== '0' &&
+      (localStorage.getItem('world-uhd') === 'true' ||
+        (!localStorage.getItem('world-uhd') &&
+          (navigator.deviceMemory || (matchMedia('(pointer: coarse)').matches ? 4 : 6)) >= 6 &&
+          Math.max(screen.width, screen.height) * devicePixelRatio >= 2450)))
   const list = () => (area ? facilities : u.rooms)
   const active = () => !root.hidden
   const linked = () => ({ room: room.id, wing: u.plan.code, ...(view ? { outlook: '1' } : {}) })
@@ -127,6 +130,10 @@ export function residence({ leave, change, share, choose }) {
     engine.pause?.(true)
     const rooms = name === 'rooms' && !area
     const options = name === 'options'
+    const ref = !area && interior(t.id, u.plan)
+    const links = ref
+      ? `<p class="study"><strong>Design reference · ${ref.name}</strong><br>${ref.credit} · ${t.name}, level ${ref.level}. The plan pairing is illustrative.<br><a href="${ref.story}" target="_blank" rel="noreferrer">View photographs ↗</a>${ref.film ? `<a href="${ref.film}" target="_blank" rel="noreferrer">Original film ↗</a>` : ''}</p>`
+      : ''
     const stops = rooms ? u.rooms : facilities
     const title = options ? 'Walk settings' : rooms ? 'Your rooms' : 'Amenities'
     const items = stops
@@ -138,7 +145,7 @@ export function residence({ leave, change, share, choose }) {
         ? `<p>Drag to look around. Tap the ground, use the walking pad or press W A S D to move. Choose a destination to walk there automatically.</p>
     ${
       !fallback
-        ? btn('ultra', icon('full', 16) + '4K rendering · ' + (ultra ? 'On' : 'Off'), '', 'optionRow') +
+        ? btn('ultra', icon('full', 16) + '4K while walking · ' + (ultra ? 'On' : 'Off'), '', 'optionRow') +
           (engine.hdrCapable
             ? btn(
                 'hdr',
@@ -149,15 +156,21 @@ export function residence({ leave, change, share, choose }) {
             : '') +
           btn('save', icon('down', 16) + 'Save 4K · JPEG', '', 'optionRow') +
           '<p class="exportState" role="status">' +
+          (host.dataset.resolution ? host.dataset.resolution + ' · ' : '') +
           (engine.hdrCapable
-            ? host.dataset.hdr === 'on' || host.dataset.hdr === 'ready'
-              ? 'HDR display available for still views.'
-              : 'This screen shows the standard range. The HDR file preserves the full brightness range.'
+            ? engine.movingHdr && host.dataset.hdr === 'on'
+              ? 'HDR while walking.'
+              : host.dataset.hdr === 'on' || host.dataset.hdr === 'ready'
+                ? 'HDR available for still views.'
+                : 'SDR display. HDR is available in saved PNGs.'
             : 'HDR export unavailable on this device.') +
-          '</p>'
+          '</p>' +
+          (ultra
+            ? '<p>For smoother movement on slower phones, turn off 4K to use adaptive resolution.</p>'
+            : '')
         : ''
     }
-    <p>The residence and amenities are illustrative 3D models. Room layouts, finishes and window views are approximate. Estate photography is credited in Gallery.</p>
+    <p>The residence and amenities are illustrative 3D models. Room layouts, finishes and window views are approximate. Estate photography is credited in Gallery.</p>${links}
     ${btn('details', icon('info', 16) + 'Level details and plans', '', 'optionRow')}`
         : `${rooms ? planSVG(u, room) : ''}<div class="destinationList">${items}</div>
     ${
@@ -379,9 +392,14 @@ export function residence({ leave, change, share, choose }) {
       case 'ultra':
         ultra = !ultra
         localStorage.setItem('world-uhd', String(ultra))
+        {
+          const url = new URL(location.href)
+          url.searchParams.set('uhd', ultra ? '1' : '0')
+          history.replaceState(history.state, '', url)
+        }
         closeDrawer()
         visit()
-        message(ultra ? '4K rendering at rest' : 'Display resolution')
+        message(ultra ? '4K while walking' : 'Adaptive resolution')
         break
       case 'hdr':
       case 'save':

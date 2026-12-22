@@ -357,6 +357,17 @@
   line-height: 1.6;
   margin: 14px 0 0;
 }
+#walkDrawer .study {
+  border-top: 1px solid #d5d6ce;
+  padding-top: 14px;
+}
+#walkDrawer .study a {
+  display: inline-block;
+  margin-right: 16px;
+  padding: 10px 0;
+  color: #184f4f;
+  text-underline-offset: 3px;
+}
 #walkDrawer .optionRow {
   width: 100%;
   margin-top: 12px;

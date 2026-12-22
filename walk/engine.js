@@ -441,9 +441,11 @@ export function createTour(host, { estate = false } = {}) {
     const w = host.clientWidth,
       h = host.clientHeight
     if (!w || !h) return
-    // Adapt only while moving. A stationary camera uses the display resolution
-    // or a freshly rendered high-detail frame, up to a 4K UHD pixel budget.
-    if (inMotion && active && elapsed > 0) {
+    // A visitor who explicitly selects 4K keeps the same pixel grid throughout
+    // a walk, turn, room change or rest. Adapt only in the lighter mode.
+    const fixed = ctx.estate && ctx.ultra && !street
+    const adapt = active && !fixed
+    if (inMotion && adapt && elapsed > 0) {
       // A single shader compilation or texture upload must not oscillate
       // the buffer size. Require sustained pressure, and ample headroom
       // over a longer period before moving back up to a larger surface.
@@ -456,17 +458,17 @@ export function createTour(host, { estate = false } = {}) {
     } else {
       slow = fast = 0
     }
-    inMotion = active
+    inMotion = adapt
     const factor = Math.min(
       maxSide / Math.max(w, h),
       Math.sqrt(pixelBudget / (w * h)),
       ctx.ultra && !street ? Infinity : Math.max(ctx.estate ? 1.2 : 1, devicePixelRatio),
-      active ? Math.sqrt(budgets[tier] / (w * h)) : Infinity,
+      adapt ? Math.sqrt(budgets[tier] / (w * h)) : Infinity,
     )
     let width = Math.round(w * factor),
       height = Math.round(h * factor)
     if (
-      active &&
+      adapt &&
       Math.abs(canvas.width - width) < width * 0.15 &&
       Math.abs(canvas.height - height) < height * 0.15
     ) {
@@ -475,12 +477,20 @@ export function createTour(host, { estate = false } = {}) {
     }
     if (canvas.width !== width || canvas.height !== height) {
       renderer.setSize(width, height, false)
-      host.dataset.resolution = canvas.width + '×' + canvas.height
     }
-    resetDisplay()
+    const actual = context.drawingBufferWidth + '×' + context.drawingBufferHeight
+    if (host.dataset.resolution !== actual) host.dataset.resolution = actual
+    const quality = fixed ? 'fixed' : 'adaptive'
+    if (host.dataset.quality !== quality) host.dataset.quality = quality
+    // Keep the HDR overlay attached while streaming. Hiding and showing
+    // it on every animation frame can force needless compositing changes.
+    if (display?.streaming && ctx.estate && !capturing) {
+      clearTimeout(settleTimer)
+      ++epoch
+    } else resetDisplay()
     if (ctx.estate) {
-      detail.draw(scene, camera, width, height, active)
-      if (!active && display?.enabled) showHdr()
+      const shown = detail.draw(scene, camera, width, height, adapt, capturing ? null : display)
+      if (!active && !shown && display?.enabled && !capturing) showHdr()
     } else renderer.render(scene, camera)
   }
   function frame(now) {
@@ -509,12 +519,13 @@ export function createTour(host, { estate = false } = {}) {
       camera.projectionMatrixInverse.copy(projection).invert()
     }
     const active = !!(!hold && (moving || drag || keys.size || drive))
+    const full = !active || (ctx.estate && ctx.ultra)
     for (const obj of scene.children)
       if (obj.isReflector) {
         obj.visible = obj.userData.marble
-          ? !active
+          ? full
           : obj.userData.glazing
-            ? !active && Math.abs(pose.x - obj.position.x) < 9 && pose.z > 3.7
+            ? full && Math.abs(pose.x - obj.position.x) < 9
             : distance(pose, obj.position) < 2.85
       }
     draw(active, elapsed)
@@ -690,7 +701,7 @@ export function createTour(host, { estate = false } = {}) {
     dead = true
     resetDisplay()
     display?.destroy()
-    delete host.dataset.furniture
+    for (const name of ['furniture', 'quality', 'hdr']) delete host.dataset[name]
     controller.abort()
     cancelAnimationFrame(raf)
     release(scene)
@@ -702,5 +713,16 @@ export function createTour(host, { estate = false } = {}) {
     stick.remove()
     marks.forEach((m) => m.btn.remove())
   }
-  return { visit, destroy, resize, pause, snapshot, hdrCapable, appearance: () => scene?.userData.appearance }
+  return {
+    visit,
+    destroy,
+    resize,
+    pause,
+    snapshot,
+    hdrCapable,
+    get movingHdr() {
+      return !!display?.streaming
+    },
+    appearance: () => scene?.userData.appearance,
+  }
 }

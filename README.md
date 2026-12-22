@@ -6,7 +6,9 @@ To browse the building, select **Explore floors**. Scroll or swipe vertically an
 
 Use the walking pad, tap the floor or use WASD. Drag to look around. **Rooms** opens the interactive floor plan, **Tour all** walks through the home and **Amenities** takes you into shared spaces.
 
-Try [World View A1 in 4K](./?uhd=1#tower=view&level=42&wing=A1&section=walk&room=living). **4K** increases the render resolution when you stop moving. Compatible HDR displays and browsers can show brighter lighting in these still views. Other screens get an SDR version with compressed highlights. In the sliders menu, choose **Save 4K HDR** for a 16-bit PQ PNG or **Save 4K** for a standard JPEG. The apartment and lighting are 3D visualizations. The opening photograph and window backdrops are SDR sources.
+Try [World View A1 in 4K](./?uhd=1#tower=view&level=42&wing=A1&section=walk&room=living). **4K** keeps a fixed resolution while you walk, up to 3,840 pixels on the long edge and 8.29 MP. Supported displays and browsers can show HDR as you move. Turn off 4K for adaptive resolution on slower devices. In the sliders menu, choose **Save 4K HDR** for a 16-bit PQ PNG or **Save 4K** for a standard JPEG. The apartment and lighting are 3D visualizations. The opening photograph and window backdrops are SDR sources.
+
+The [World View A1](./#tower=view&level=42&wing=A1&section=walk&room=living), [World One N1](./#tower=one&level=51&wing=N1&section=walk&room=main) and [World Crest E1](./#tower=crest&level=30&wing=E1&section=walk&room=main) four-bedroom examples use finishes inspired by published homes. The sliders menu links to the original stories. The models and plan pairings are illustrative. No whole-flat 360° survey was available.
 
 Run `python serve.py` and visit [the local explorer](http://127.0.0.1:8789/). The explorer places estimated floor bands on a photograph of the towers, with an illustrative 3D close-up for selecting a flat. Public floor references do not establish which apartments are available or the actual view from each window. See [the data and media guide](ESTATE.md) for coverage, source files and controls.
 

@@ -89,13 +89,18 @@ function surface(name, original, style) {
   // Warm flax upholstery. The mesh also carries baked ambient occlusion
   // in the creases between the seats, armrests and back cushions.
   if (name === 'sand') {
-    material.color.setRGB(1.14, 0.938, 0.752)
+    if (style === 'titan') material.color.setRGB(0.082, 0.174, 0.365)
+    else material.color.setRGB(1.14, 0.938, 0.752)
     material.normalScale.multiplyScalar(0.75)
   }
   // Leather and timber retain detail in the shaded seating areas.
-  if (name === 'jade') material.color.setRGB(0.81, 1.86, 1.69)
+  if (name === 'jade') {
+    if (style === 'rawat') material.color.setRGB(0.51, 1.21, 1.88)
+    else material.color.setRGB(0.81, 1.86, 1.69)
+  }
   if (name === 'dining' || name === 'chair') material.color.multiplyScalar(1.36)
   if (name === 'dining' && style === 'jade') material.color.setRGB(0.84, 1.68, 1.62)
+  if (name === 'dining' && style === 'titan') material.color.setRGB(1.36, 2.37, 3.95)
   if (name === 'chair' && style === 'umber') material.color.setRGB(1.84, 1.1, 0.76)
   material.userData = { fabric: textile ? 1 : 0, sheen: leather ? 0.084 : fruit ? 0.066 : 0.021 }
   return material
