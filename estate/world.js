@@ -1,10 +1,11 @@
+import { tapButtons } from './tap.js?v=motion2'
 import { icon } from '../tour/icons.js?v=homes1'
 import { towers } from './towers.js?v=wt1'
 import { amenities, places, films as media } from './places.js?v=wt1'
 import { photos } from './photos.js?v=photo1'
 import { drawings } from './drawings.js?v=wt1'
 import { elevation } from './elevation.js?v=photo1'
-import { residence, warmup } from './residence.js?v=motion1'
+import { residence, warmup } from './residence.js?v=motion2'
 import { chooser } from './chooser.js?v=hdr2'
 import { examples, makeHome } from './layout.js?v=hdr2'
 import { planKey } from './plans.js?v=wt1'
@@ -722,38 +723,7 @@ document.addEventListener(
   },
   true,
 )
-// On touch screens the browser can suppress the first click after a swipe.
-// Consume only a short, single-finger tap ending on the same floor control.
-let floorTap
-hud.addEventListener(
-  'touchstart',
-  (e) => {
-    const button = e.target.closest('button[data-action]')
-    const { clientX, clientY } = e.touches[0]
-    floorTap = button && e.touches.length === 1 ? { button, clientX, clientY } : null
-  },
-  { passive: true },
-)
-hud.addEventListener('touchcancel', () => {
-  floorTap = null
-})
-hud.addEventListener(
-  'touchend',
-  (e) => {
-    const tap = floorTap
-    floorTap = null
-    if (!tap || !e.cancelable || e.touches.length) return
-    const { clientX, clientY } = e.changedTouches[0]
-    if (
-      Math.hypot(tap.clientX - clientX, tap.clientY - clientY) > 9 ||
-      !tap.button.contains(document.elementFromPoint(clientX, clientY))
-    )
-      return
-    e.preventDefault()
-    tap.button.click()
-  },
-  { passive: false },
-)
+tapButtons(hud, 'button[data-action]')
 let photoTouch
 panel.addEventListener(
   'touchstart',

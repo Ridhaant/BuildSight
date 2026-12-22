@@ -1,3 +1,4 @@
+import { tapButtons } from './tap.js?v=motion2'
 import { interior } from './interiors.js?v=motion1'
 import { icon } from '../tour/icons.js'
 import { makeHome, examples, facilities, planSVG } from './layout.js?v=hdr2'
@@ -438,6 +439,7 @@ export function residence({ leave, change, share, choose }) {
         break
     }
   }
+  for (const controls of [heading, bar]) tapButtons(controls, 'button[data-walk]')
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-walk],[data-do]')
     if (b) action(b.dataset.walk || b.dataset.do.replace('spot:', 'room:'))
