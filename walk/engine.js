@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { fineDetail } from './detail.js'
+import { hdrDisplay } from './hdr-display.js'
+import { hdrFile } from './hdr-file.js'
 import { apartment } from './flat.js'
 export { preloadProps } from './props.js'
 import { common } from './common.js'
@@ -65,12 +67,13 @@ function prepareStaticModel(scene, compact) {
   scene.matrixWorldAutoUpdate = false
 }
 
-export function createTour(host) {
+export function createTour(host, { estate = false } = {}) {
   const surface = document.createElement('canvas')
   const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 720
-  // High-density mobile screens already supersample CSS pixels. Avoid the
-  // extra multisample resolve on mobile tile renderers when that is the case.
-  const antialias = !(mobile && devicePixelRatio >= 2)
+  const compact = mobile && (navigator.deviceMemory || 4) < 6
+  // The estate renders offscreen. Multisampling the composite fullscreen
+  // quad does not smooth edges in the underlying scene.
+  const antialias = !estate && !(mobile && devicePixelRatio >= 2)
   const context = surface.getContext('webgl2', {
     antialias,
     alpha: false,
@@ -146,6 +149,39 @@ export function createTour(host) {
     }
     if (!dead && !raf) raf = requestAnimationFrame(frame)
   }
+  const display = detail.floating ? hdrDisplay(host, refresh) : null
+  const hdrCapable = detail.floating && maxSide >= 3840 && !!globalThis.CompressionStream
+  let epoch = 0,
+    settleTimer,
+    producing = null,
+    capturing = false
+  function resetDisplay() {
+    clearTimeout(settleTimer)
+    ++epoch
+    display?.hide()
+  }
+  function showHdr() {
+    // Wait for a still camera before transferring the frame. Drop stale pixels
+    // if the user moves or switches flats while the GPU is reading back.
+    const id = epoch
+    settleTimer = setTimeout(async () => {
+      if (capturing || dead || id !== epoch || !display.enabled) return
+      if (producing) {
+        showHdr()
+        return
+      }
+      try {
+        producing = detail.pixels()
+        const data = await producing
+        if (!dead && id === epoch && display.enabled) display.present(data)
+      } catch (e) {
+        if (!dead) console.warn('HDR display unavailable', e)
+      } finally {
+        producing = null
+      }
+    }, 160)
+  }
+  on(canvas, 'webglcontextlost', resetDisplay)
   on(canvas, 'webglcontextrestored', () => {
     renderer.shadowMap.needsUpdate = true
     refresh()
@@ -156,7 +192,17 @@ export function createTour(host) {
     if (!w || !h) return
     padRect = null
     camera.aspect = w / h
-    camera.fov = street ? (ctx.a.id === 'promenade' ? 68 : 48) : camera.aspect < 0.83 ? 83 : 65
+    camera.fov = street
+      ? ctx.a.id === 'promenade'
+        ? 68
+        : 48
+      : camera.aspect < 0.83
+        ? ctx.estate
+          ? 75
+          : 83
+        : ctx.estate
+          ? 57
+          : 65
     camera.updateProjectionMatrix()
     refresh()
   }
@@ -177,6 +223,7 @@ export function createTour(host) {
       moving = { pan: true, start: performance.now(), from: pose.yaw + 0.28, to: pose.yaw, duration: 2100 }
   }
   function visit(state) {
+    resetDisplay()
     ctx = state
     street = ctx.s.mode === 'neighborhood'
     area = ctx.s.mode === 'amenities'
@@ -211,13 +258,16 @@ export function createTour(host) {
       scene.background = new T.Color('#e8dcc6')
       if (street) panorama()
       else {
-        const sources = ctx.ultra
+        // Keep UHD output while limiting secondary texture, mirror and
+        // shadow allocations on small GPUs.
+        const ultra = ctx.ultra && !compact
+        const sources = ultra
           ? Object.fromEntries(
               Object.entries(ctx.media).map(([k, m]) => [k, m.ultra ? { ...m, ...m.ultra } : m]),
             )
           : ctx.media
-        world = (area ? common : apartment)(scene, { ...ctx, media: sources, reflections }, refresh)
-        if (ctx.estate) prepareStaticModel(scene, mobile && !ctx.ultra)
+        world = (area ? common : apartment)(scene, { ...ctx, ultra, media: sources, reflections }, refresh)
+        if (ctx.estate) prepareStaticModel(scene, mobile && !ultra)
         if (scene.userData.propsReady) {
           const instance = scene
           host.dataset.furniture = 'loading'
@@ -413,8 +463,11 @@ export function createTour(host) {
       renderer.setSize(width, height, false)
       host.dataset.resolution = canvas.width + '×' + canvas.height
     }
-    if (ctx.estate && !area && !active) detail.draw(scene, camera, width, height)
-    else renderer.render(scene, camera)
+    resetDisplay()
+    if (ctx.estate) {
+      detail.draw(scene, camera, width, height, active)
+      if (!active && display?.enabled) showHdr()
+    } else renderer.render(scene, camera)
   }
   function frame(now) {
     raf = 0
@@ -431,11 +484,12 @@ export function createTour(host) {
     } else pose.pitch = clamp(pose.pitch, -1.23, 1.2)
     camera.position.set(pose.x, 1.6, pose.z)
     camera.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ')
+    const active = !!(!hold && (moving || drag || keys.size || drive))
     for (const obj of scene.children)
       if (obj.isReflector) {
-        obj.visible = distance(pose, obj.position) < 2.85
+        obj.visible = obj.userData.marble ? !active : distance(pose, obj.position) < 2.85
       }
-    draw(!!(!hold && (moving || drag || keys.size || drive)), elapsed)
+    draw(active, elapsed)
     pin()
     host.dataset.camera = [pose.x, pose.z, pose.yaw, pose.pitch].map((n) => n.toFixed(3)).join(',')
     const status = moving ? 'yes' : 'no'
@@ -559,21 +613,36 @@ export function createTour(host) {
     drag = null
     releaseStick()
   })
-  async function snapshot() {
+  async function snapshot(hdr = false) {
     if (!scene || street || maxSide < 3840) throw Error('4K is unavailable on this device')
     const source = scene
     await Promise.all([source.userData.propsReady, ...(source.userData.mapsPending || [])])
     if (dead || scene !== source) throw Error('View changed before capture')
+    if (capturing) throw Error('An image is already being saved')
     const portrait = camera.aspect < 1
     const width = portrait ? 2160 : 3840,
       height = portrait ? 3840 : 2160
     const shot = camera.clone()
     shot.aspect = width / height
     shot.updateProjectionMatrix()
+    if (hdr) {
+      if (!ctx.estate || !hdrCapable) throw Error('HDR export unavailable')
+      capturing = true
+      resetDisplay()
+      try {
+        if (producing) await producing
+        if (dead || source !== scene) throw Error('View changed before capture')
+        detail.draw(source, shot, width, height)
+        return await hdrFile(await detail.pixels())
+      } finally {
+        capturing = false
+        if (!dead) refresh()
+      }
+    }
     return new Promise((resolve, reject) => {
       try {
         renderer.setSize(width, height, false)
-        if (ctx.estate && !area) detail.draw(scene, shot, width, height)
+        if (ctx.estate) detail.draw(scene, shot, width, height)
         else renderer.render(scene, shot)
         if (context.drawingBufferWidth !== width || context.drawingBufferHeight !== height)
           throw Error('4K is unavailable on this device')
@@ -589,6 +658,8 @@ export function createTour(host) {
   }
   function destroy() {
     dead = true
+    resetDisplay()
+    display?.destroy()
     delete host.dataset.furniture
     controller.abort()
     cancelAnimationFrame(raf)
@@ -601,5 +672,5 @@ export function createTour(host) {
     stick.remove()
     marks.forEach((m) => m.btn.remove())
   }
-  return { visit, destroy, resize, pause, snapshot }
+  return { visit, destroy, resize, pause, snapshot, hdrCapable }
 }

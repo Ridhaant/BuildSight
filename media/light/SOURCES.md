@@ -8,3 +8,10 @@ The walkable apartments use these [CC0 1.0](https://creativecommons.org/publicdo
 - [Oak Veneer 01 from Poly Haven](https://polyhaven.com/a/oak_veneer_01) supplies the surface normal in `grain.webp`. The existing wood albedo files are listed in [the media inventory](../index.json).
 
 The stone files are WebP encodings of the 4K colour maps with a smaller version for interactive rendering. The weave and grain normal textures use the OpenGL convention. The room illumination fields are calculated directly from the geometry of each model.
+
+The living room includes reproductions from [The Metropolitan Museum of Art's Open Access collection](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access). Both object records designate the images as public domain.
+
+- [Carpet with Palm Trees, Ibexes, and Birds](https://www.metmuseum.org/art/collection/search/446999) supplies the patterned wool surface in `carpet446999.webp`. The model adapts the pattern to the dimensions of the sitting area.
+- [Wheat Field with Cypresses by Vincent van Gogh](https://www.metmuseum.org/art/collection/search/436535) supplies the framed print in `met436535.webp`. The WebP reproduction uses a 2,560-pixel long edge.
+
+These decorative choices belong to the illustrative model. Neither object is documented as part of a residence at this address.

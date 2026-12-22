@@ -1,5 +1,5 @@
 import { icon } from '../tour/icons.js'
-import { makeHome, examples, facilities, planSVG } from './layout.js?v=arc1'
+import { makeHome, examples, facilities, planSVG } from './layout.js?v=hdr2'
 import { createStillTour } from '../tour/fallback.js'
 const root = document.getElementById('residence'),
   host = document.getElementById('walkScene')
@@ -14,7 +14,7 @@ let resources
 export function warmup() {
   if (!resources) {
     resources = Promise.all([
-      import('../tour/engine.js?v=arc1').then((module) => {
+      import('../tour/engine.js?v=hdr2').then((module) => {
         module.preloadProps?.()?.catch(() => {})
         return module
       }),
@@ -49,10 +49,12 @@ export function residence({ leave, change, share, choose }) {
     menu = '',
     didRest = false,
     remaining = 0
+  let exporting = false
   let ultra =
+    new URLSearchParams(location.search).get('uhd') === '1' ||
     localStorage.getItem('world-uhd') === 'true' ||
     (!localStorage.getItem('world-uhd') &&
-      (navigator.deviceMemory || 6) >= 6 &&
+      (navigator.deviceMemory || (matchMedia('(pointer: coarse)').matches ? 4 : 6)) >= 6 &&
       Math.max(screen.width, screen.height) * devicePixelRatio >= 2450)
   const list = () => (area ? facilities : u.rooms)
   const active = () => !root.hidden
@@ -134,7 +136,27 @@ export function residence({ leave, change, share, choose }) {
     ${
       options
         ? `<p>Drag to look around. Tap the ground, use the walking pad or press W A S D to move. Choose a destination to walk there automatically.</p>
-    ${!fallback ? btn('ultra', icon('full', 16) + '4K rendering · ' + (ultra ? 'On' : 'Off'), '', 'optionRow') + btn('save', icon('down', 16) + 'Save 4K view', '', 'optionRow') : ''}
+    ${
+      !fallback
+        ? btn('ultra', icon('full', 16) + '4K rendering · ' + (ultra ? 'On' : 'Off'), '', 'optionRow') +
+          (engine.hdrCapable
+            ? btn(
+                'hdr',
+                icon('down', 16) + 'Save 4K HDR · PNG',
+                'Save 4K HDR image, Rec. 2100 PQ',
+                'optionRow saveHdr',
+              )
+            : '') +
+          btn('save', icon('down', 16) + 'Save 4K · JPEG', '', 'optionRow') +
+          '<p class="exportState" role="status">' +
+          (engine.hdrCapable
+            ? host.dataset.hdr === 'on' || host.dataset.hdr === 'ready'
+              ? 'HDR display available for still views.'
+              : 'This screen shows the standard range. The HDR file preserves the full brightness range.'
+            : 'HDR export unavailable on this device.') +
+          '</p>'
+        : ''
+    }
     <p>The residence and amenities are illustrative 3D models. Room layouts, finishes and window views are approximate. Estate photography is credited in Gallery.</p>
     ${btn('details', icon('info', 16) + 'Level details and plans', '', 'optionRow')}`
         : `${rooms ? planSVG(u, room) : ''}<div class="destinationList">${items}</div>
@@ -267,7 +289,7 @@ export function residence({ leave, change, share, choose }) {
       media = { ...assets }
       for (const id of ['pool', 'gym', 'spa']) media[id] = { file: 'estate/images/club-' + id + '.webp' }
       try {
-        engine = module.createTour(host)
+        engine = module.createTour(host, { estate: true })
         visit(animate && !area && !view)
       } catch (err) {
         console.warn('3D unavailable', err)
@@ -360,16 +382,39 @@ export function residence({ leave, change, share, choose }) {
         visit()
         message(ultra ? '4K rendering at rest' : 'Display resolution')
         break
+      case 'hdr':
       case 'save':
-        try {
-          const blob = await engine.snapshot(),
-            a = document.createElement('a')
-          a.href = URL.createObjectURL(blob)
-          a.download = t.id + '-' + level + '-' + room.id + '-4k.jpg'
-          a.click()
-          setTimeout(() => URL.revokeObjectURL(a.href), 9000)
-        } catch {
-          message('4K export unavailable on this device')
+        {
+          if (exporting) return
+          const original = generation
+          const state = drawer.querySelector('.exportState')
+          const isHdr = key === 'hdr'
+          const file = [t.id, level, u.plan.code, room.id].join('-') + (isHdr ? '-4k-hdr.png' : '-4k.jpg')
+          exporting = true
+          const controls = [...drawer.querySelectorAll('.optionRow')]
+          controls.forEach((b) => (b.disabled = true))
+          if (state) state.textContent = isHdr ? 'Preparing 4K HDR…' : 'Preparing 4K view…'
+          try {
+            const blob = await engine.snapshot(isHdr)
+            if (original !== generation) return
+            const a = document.createElement('a')
+            a.href = URL.createObjectURL(blob)
+            a.download = file
+            a.click()
+            if (state)
+              state.textContent = isHdr
+                ? 'Saved a 16-bit HDR PNG. Use an HDR viewer for the full range.'
+                : 'Saved the 4K JPEG.'
+            setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+          } catch (e) {
+            if (state)
+              state.textContent =
+                'Unable to export this view. Try a smaller browser window or another device.'
+            console.warn('4K export failed', e)
+          } finally {
+            exporting = false
+            controls.forEach((b) => (b.disabled = false))
+          }
         }
         break
     }

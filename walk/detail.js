@@ -1,8 +1,7 @@
 import * as T from 'three'
 
-// A static full-detail pass over the actual depth buffer. This anchors even
-// asynchronously loaded meshes and fine bed folds without baking a separate
-// lightmap for every layout. Moving frames skip both offscreen targets.
+// A scene-linear capture remains unclipped until the output transform.
+// Camera motion skips depth-based contact shading to keep navigation responsive.
 const vertexShader = `varying vec2 st;
 void main(){ st=uv; gl_Position=vec4(position.xy,0.,1.); }`
 const depth = `
@@ -51,70 +50,166 @@ const combine =
   `
 uniform sampler2D lit;
 uniform sampler2D visibility;
+uniform sampler2D radiance;
 uniform vec2 tap;
+uniform float quality;
+uniform float glow;
+#ifdef PACK_HDR
+layout(location=1) out vec4 blueAlpha;
+vec4 bits(vec2 pair){
+  uint packedValue=packHalf2x16(pair);
+  return vec4(uvec4(packedValue,packedValue>>8u,packedValue>>16u,packedValue>>24u)&uvec4(255u))/255.;
+}
+#endif
+vec3 expose(vec3 color){
+  // Apply the same midtone response on the move and at rest. Keep chroma
+  // in shadow and gently roll the brightest practical lights into white.
+  vec3 value=pow(max(color,vec3(.000012)),vec3(1.076));
+  float luma=dot(value,vec3(.2126,.7152,.0722));
+  value=mix(vec3(luma),value,.973);
+  value*=1.04-.07*dot(st-.5,st-.5);
+  #ifdef PACK_HDR
+    const float knee=.86;
+    const float headroom=1000./203.-knee;
+    vec3 above=max(value-knee,0.);
+    return min(value,knee)+headroom*(1.-exp(-above/headroom));
+  #else
+    const float knee=.40;
+    vec3 d=max(value-knee,0.);
+    return min(value,knee)+.60*(1.-1./(1.+d/.60+d*d*.96));
+  #endif
+}
 void main(){
- float center=distanceAt(st);
- float total=.0, weight=.0;
- // A small cross-bilateral filter keeps darkening on its own side of a silhouette.
- for (int i=-1;i<=1;i++) for (int j=-1;j<=1;j++){
-   vec2 v=st+vec2(float(i),float(j))*tap;
-   float d=abs(distanceAt(v)-center);
-   float w=1./(1.+d*74.+.42*float(i*i+j*j));
-   total+=texture2D(visibility,v).r*w;
-   weight+=w;
- }
- float ao=total/max(weight,.0001);
- vec3 color=texture2D(lit,st).rgb;
- color*=mix(vec3(.22,.224,.24),vec3(1.),ao);
- gl_FragColor=vec4(color,1.);
- #include <colorspace_fragment>
+  vec3 color=texture2D(lit,st).rgb;
+  if(quality>.5){
+    float center=distanceAt(st);
+    float total=.0, weight=.0;
+    // Avoid leaking contact shadows onto the sky through a window frame.
+    if(center<16.){
+      for (int i=-1;i<=1;i++) for (int j=-1;j<=1;j++){
+        vec2 v=st+vec2(float(i),float(j))*tap;
+        float d=abs(distanceAt(v)-center);
+        float w=1./(1.+d*87.+.42*float(i*i+j*j));
+        total+=texture2D(visibility,v).r*w;
+        weight+=w;
+      }
+      float ao=total/max(weight,.0001);
+      color*=mix(vec3(.16,.17,.185),vec3(1.),ao);
+    }
+  }
+  if(glow>.0)color+=texture2D(radiance,st).rgb*glow;
+  color=expose(color);
+  #ifdef PACK_HDR
+    gl_FragColor=bits(color.rg);
+    blueAlpha=bits(vec2(color.b,1.));
+  #else
+    gl_FragColor=vec4(color,1.);
+    #include <colorspace_fragment>
+  #endif
 }`
+
+// Approximate a lens's veiling glare in linear light, before exposure.
+// The threshold excludes normal diffuse walls and textiles.
+const highlights = `
+varying vec2 st;
+uniform sampler2D lit;
+uniform vec2 pixel;
+void main(){
+ vec3 light=vec3(0.);
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+  vec3 rgb=texture2D(lit,st+vec2(float(i),float(j))*pixel*1.45).rgb;
+  float energy=dot(rgb,vec3(.2126,.7152,.0722));
+  light+=min(rgb,vec3(8.))*smoothstep(1.08,2.2,energy);
+ }
+ gl_FragColor=vec4(light/9.,1.);
+}`
+const scatter = `
+varying vec2 st;
+uniform sampler2D radiance;
+uniform vec2 delta;
+void main(){
+ vec3 light=texture2D(radiance,st).rgb*.227027;
+ for(int side=-1;side<=1;side+=2){
+   vec2 stepUV=delta*float(side);
+   light+=texture2D(radiance,st+stepUV*1.384615).rgb*.316216;
+   light+=texture2D(radiance,st+stepUV*3.230769).rgb*.070270;
+ }
+ gl_FragColor=vec4(light,1.);
+}`
+
 export function fineDetail(renderer) {
-  let source, occlusion, width, height
+  const context = renderer.getContext()
+  const floating = !!context.getExtension('EXT_color_buffer_float')
   const passCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const geo = new T.PlaneGeometry(2, 2)
   const uniforms = {
     depthMap: { value: null },
     lit: { value: null },
     visibility: { value: null },
+    radiance: { value: null },
     pixel: { value: new T.Vector2() },
     tap: { value: new T.Vector2() },
     view: { value: new T.Vector4() },
+    quality: { value: 1 },
+    glow: { value: 0 },
+    delta: { value: new T.Vector2() },
   }
-  function material(fragmentShader) {
+  function material(fragmentShader, defines = {}) {
     return new T.ShaderMaterial({
       uniforms,
       vertexShader,
       fragmentShader,
+      defines,
       depthTest: false,
       depthWrite: false,
     })
   }
   const contactMat = material(contact),
-    combineMat = material(combine)
+    combineMat = material(combine),
+    hdrMat = material(combine, { PACK_HDR: 1 }),
+    extractMat = material(highlights),
+    blurMat = material(scatter)
   const quad = new T.Mesh(geo, contactMat)
   quad.frustumCulled = false
-  const draw = (scene, camera, w, h) => {
-    if (width !== w || height !== h) {
-      width = w
-      height = h
-      source?.dispose()
-      occlusion?.dispose()
-      source = new T.WebGLRenderTarget(w, h, {
-        colorSpace: T.SRGBColorSpace,
-        depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType),
+  let source, occlusion, bright, blur, width, height
+  function pass(target, shader) {
+    renderer.setRenderTarget(target)
+    quad.material = shader
+    renderer.render(quad, passCamera)
+  }
+  function release() {
+    for (const item of [source, occlusion, bright, blur]) item?.dispose()
+  }
+  function allocate(w, h) {
+    release()
+    width = w
+    height = h
+    source = new T.WebGLRenderTarget(w, h, {
+      ...(floating
+        ? { type: T.HalfFloatType, colorSpace: T.LinearSRGBColorSpace }
+        : { colorSpace: T.SRGBColorSpace }),
+      depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType),
+    })
+    const k = Math.min(1, Math.sqrt(960000 / (w * h)))
+    const x = Math.max(1, Math.round(w * k)),
+      y = Math.max(1, Math.round(h * k))
+    occlusion = new T.WebGLRenderTarget(x, y, { depthBuffer: false, format: T.RedFormat })
+    if (floating) {
+      const size = Math.min(1 / 4, Math.sqrt(350000 / (w * h)))
+      bright = new T.WebGLRenderTarget(Math.max(1, Math.round(w * size)), Math.max(1, Math.round(h * size)), {
+        depthBuffer: false,
+        type: T.HalfFloatType,
       })
-      // Keep the contact buffer under a megapixel even on 4K displays.
-      const k = Math.min(1, Math.sqrt(960000 / (w * h)))
-      const x = Math.round(w * k),
-        y = Math.round(h * k)
-      occlusion = new T.WebGLRenderTarget(x, y, { depthBuffer: false, format: T.RedFormat })
-      uniforms.depthMap.value = source.depthTexture
-      uniforms.lit.value = source.texture
-      uniforms.visibility.value = occlusion.texture
-      uniforms.pixel.value.set(1 / w, 1 / h)
-      uniforms.tap.value.set(1 / x, 1 / y)
+      blur = bright.clone()
     }
+    uniforms.depthMap.value = source.depthTexture
+    uniforms.lit.value = source.texture
+    uniforms.visibility.value = occlusion.texture
+    uniforms.pixel.value.set(1 / w, 1 / h)
+    uniforms.tap.value.set(1 / x, 1 / y)
+  }
+  function draw(scene, camera, w, h, active = false) {
+    if (width !== w || height !== h) allocate(w, h)
     const { near, far, projectionMatrix: m } = camera
     uniforms.view.value.set(
       (near * far) / (far - near),
@@ -124,19 +219,61 @@ export function fineDetail(renderer) {
     )
     renderer.setRenderTarget(source)
     renderer.render(scene, camera)
-    renderer.setRenderTarget(occlusion)
-    quad.material = contactMat
-    renderer.render(quad, passCamera)
-    renderer.setRenderTarget(null)
-    quad.material = combineMat
-    renderer.render(quad, passCamera)
+    uniforms.quality.value = active ? 0 : 1
+    if (!active) pass(occlusion, contactMat)
+    uniforms.glow.value = 0
+    if (floating) {
+      pass(bright, extractMat)
+      const spread = Math.max(1, Math.max(bright.width, bright.height) * 0.004)
+      uniforms.radiance.value = bright.texture
+      uniforms.delta.value.set(spread / bright.width, 0)
+      pass(blur, blurMat)
+      uniforms.radiance.value = blur.texture
+      uniforms.delta.value.set(0, spread / bright.height)
+      pass(bright, blurMat)
+      uniforms.radiance.value = bright.texture
+      uniforms.glow.value = 0.046
+    }
+    pass(null, combineMat)
+  }
+  async function pixels() {
+    if (!floating || !source) throw Error('A floating-point framebuffer is required')
+    const w = width,
+      h = height
+    // The two normalized color attachments preserve binary16 values bit for bit.
+    // RGBA8 reads are portable even where readPixels(HALF_FLOAT) is unavailable.
+    const transfer = new T.WebGLRenderTarget(w, h, { count: 2, depthBuffer: false })
+    try {
+      pass(transfer, hdrMat)
+      renderer.setRenderTarget(null)
+      // Read strips from one immutable frame so camera movement can resume
+      // without requiring two additional full-size CPU and GPU buffers.
+      const rows = Math.min(384, h)
+      const rg = new Uint8Array(w * rows * 4)
+      const ba = new Uint8Array(rg.length)
+      const pixels = new Uint16Array(w * h * 4)
+      for (let y = 0; y < h; y += rows) {
+        const height = Math.min(h - y, rows)
+        const size = w * height * 4
+        const read = (index, bytes) =>
+          renderer.readRenderTargetPixelsAsync(transfer, 0, y, w, height, bytes.subarray(0, size), 0, index)
+        await Promise.all([read(0, rg), read(1, ba)])
+        for (let p = 0, i = w * y * 4; p < size; p += 4, i += 4) {
+          pixels[i] = rg[p] | (rg[p + 1] << 8)
+          pixels[i + 1] = rg[p + 2] | (rg[p + 3] << 8)
+          pixels[i + 2] = ba[p] | (ba[p + 1] << 8)
+          pixels[i + 3] = ba[p + 2] | (ba[p + 3] << 8)
+        }
+      }
+      if (pixels[3] !== 0x3c00) throw Error('The HDR frame was incomplete')
+      return { pixels, width: w, height: h }
+    } finally {
+      transfer.dispose()
+    }
   }
   function dispose() {
-    source?.dispose()
-    occlusion?.dispose()
-    contactMat.dispose()
-    combineMat.dispose()
-    geo.dispose()
+    release()
+    for (const item of [contactMat, combineMat, hdrMat, extractMat, blurMat, geo]) item.dispose()
   }
-  return { draw, dispose }
+  return { draw, dispose, pixels, floating }
 }

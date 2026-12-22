@@ -7,6 +7,8 @@ import {
   LatheGeometry,
   Mesh,
   MeshPhongMaterial,
+  NoColorSpace,
+  RepeatWrapping,
   PlaneGeometry,
   TorusGeometry,
   Vector2,
@@ -18,6 +20,7 @@ export function apartment(scene, settings, refresh) {
     h = f.ceiling
   const {
     root,
+    texture,
     point,
     box,
     round,
@@ -175,6 +178,58 @@ export function apartment(scene, settings, refresh) {
   const opposite = { west: 'east', east: 'west', north: 'south', south: 'north' }
   environment([u.sides[1], opposite[u.sides[0]], opposite[u.sides[1]], u.sides[0]], (f.level - 5) * 0.024)
   box('stone', w / 2, -0.09, 5, w, 0.18, 10)
+  if (estate && settings.reflections) {
+    // A low-resolution secondary camera looks back from beneath the marble.
+    // Sample a rough reflection lobe that widens across the receding floor.
+    // The reflected camera uses layer zero, excluding this pass and mirrors.
+    const size = settings.ultra ? 768 : 448
+    const floor = new Reflector(new PlaneGeometry(w - 1.54, 5.94), {
+      textureWidth: size,
+      textureHeight: size,
+      multisample: 0,
+      shader: {
+        name: 'Honed marble',
+        uniforms: Reflector.ReflectorShader.uniforms,
+        vertexShader: `
+          uniform mat4 textureMatrix;
+          varying vec4 coord;
+          varying vec3 eye;
+          void main() {
+            coord = textureMatrix * vec4(position, 1.);
+            eye = cameraPosition - (modelMatrix * vec4(position, 1.)).xyz;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+          }`,
+        fragmentShader: `
+          uniform sampler2D tDiffuse;
+          varying vec4 coord;
+          varying vec3 eye;
+          void main() {
+            vec2 uv = coord.xy / coord.w;
+            float grazing = 1.-clamp(normalize(eye).y,0.,1.);
+            float strength = .04+.58*pow(grazing,5.);
+            vec2 radius = vec2(.004,.008)*(1.+grazing);
+            vec3 light = texture2D(tDiffuse,uv).rgb*2.;
+            vec2 axis = vec2(.99,.14);
+            for (int i=0; i<12; ++i){
+              vec2 p = uv + axis*radius*sqrt((float(i)+.5)/12.);
+              light += texture2D(tDiffuse,p).rgb;
+              axis = mat2(-.73739,.67549,-.67549,-.73739)*axis;
+            }
+            gl_FragColor = vec4(light / 14.,strength);
+            #include <colorspace_fragment>
+          }`,
+      },
+    })
+    const [x, z] = point((w + 1.54) / 2, 7)
+    floor.position.set(x, 0.001, z)
+    floor.rotation.x = -Math.PI / 2
+    floor.layers.set(1)
+    floor.material.transparent = true
+    floor.material.depthWrite = false
+    floor.userData.marble = true
+    floor.renderOrder = -1
+    scene.add(floor)
+  }
   for (let x = 0.5; x < w; x += 1.18) box('#b5a18d', x, 0.001, 5, 0.006, 0.002, 10)
   for (let z = 0; z < 10; z += 1.18) box('#b5a18d', w / 2, 0.001, z, w, 0.002, 0.006)
   box('white', w / 2, h + 0.06, 5, w, 0.12, 10)
@@ -246,12 +301,62 @@ export function apartment(scene, settings, refresh) {
   stop('living-view', 1.94, 6.4, -4, 6.4, -0.08)
   // Walnut media wall, soft upholstery and pendant cluster.
   const mid = 1.5 + living / 2
-  box('cloth', mid, 0.008, 8, living - 0.25, 0.014, 3.42)
-  for (const edge of [-1, 1])
-    for (const inset of [0.12, 0.155, 0.24]) {
-      box('sage', mid + edge * ((living - 0.25) / 2 - inset), 0.016, 8, 0.016, 0.001, 3.42 - 2 * inset)
-      box('sage', mid, 0.016, 8 + edge * (1.71 - inset), living - 0.25 - inset * 2, 0.001, 0.016)
+  const rugWidth = wide ? living - 0.86 : living - 0.38
+  if (estate && !jade) {
+    // An actual woven repeat from the Met, laid along the room. Subtle
+    // variations in the pile catch the sun at grazing angles.
+    const length = wide ? 3.04 : 2.74
+    box('cloth', mid, 0.008, 8.14, rugWidth, 0.014, length)
+    const face = new PlaneGeometry(1, 1, 90, 46)
+    const coords = face.getAttribute('uv'),
+      vertices = face.getAttribute('position')
+    for (let i = 0; i < coords.count; i++) {
+      const a = coords.getX(i),
+        b = coords.getY(i)
+      vertices.setZ(i, (0.00091 * Math.sin(43 * a + 7 * b) + 0.00066 * Math.cos(57 * b - 21 * a)) / 0.012)
+      coords.setXY(i, 0.033 + 0.934 * b, 0.014 + 0.972 * a)
     }
+    face.computeVertexNormals()
+    const fibers = texture('carpet-fiber', 'media/light/weave.webp')
+    fibers.wrapS = fibers.wrapT = RepeatWrapping
+    fibers.repeat.set(6, 11)
+    fibers.colorSpace = NoColorSpace
+    const wool = new MeshPhongMaterial({
+      name: 'print',
+      map: texture('rug', 'media/light/carpet446999.webp'),
+      color: umber ? 0xb7c6be : 0xeadccf,
+      normalMap: fibers,
+      normalScale: new Vector2(0.26, 0.26),
+      specular: 0x171411,
+      shininess: 9,
+    })
+    wool.userData.fabric = 1
+    registerShape('rug', face)
+    mesh('rug', wool, mid, 0.017, 8.14, rugWidth, length, 0.012, 0, 0, -Math.PI / 2)
+    for (const side of [-1, 1]) {
+      const x = mid + side * (rugWidth / 2 + 0.019)
+      for (let i = 0; i < 125; i++) {
+        const z = 8.14 + (0.5 - i / 124) * (length - 0.02)
+        box(
+          'cloth',
+          x,
+          0.011,
+          z,
+          0.051 + 0.016 * Math.sin(i * 3.17),
+          0.005,
+          0.011,
+          0.086 * Math.cos(i * 0.72),
+        )
+      }
+    }
+  } else {
+    box('cloth', mid, 0.008, 8, living - 0.25, 0.014, 3.42)
+    for (const edge of [-1, 1])
+      for (const inset of [0.12, 0.155, 0.24]) {
+        box('sage', mid + edge * ((living - 0.25) / 2 - inset), 0.016, 8, 0.016, 0.001, 3.42 - 2 * inset)
+        box('sage', mid, 0.016, 8 + edge * (1.71 - inset), living - 0.25 - inset * 2, 0.001, 0.016)
+      }
+  }
   // Entertainment console along the bedroom partition opposite the sofa.
   const mediaX = estate ? 3.03 : mid,
     mediaWidth = estate ? 2.84 : living - 0.38
@@ -312,35 +417,64 @@ export function apartment(scene, settings, refresh) {
     shade(vx, 7.95, 0.255, 0.25, 0.457)
     orb('stone', vx, 0.543, 7.95, 0.145, 0.191, 0.145)
     cyl('brass', vx, 0.639, 7.95, 0.052, 0.065, 0.052)
-    for (let i = 0; i < 5; i++) {
+    // Thin bending stems with opposite pairs of leaves.
+    for (let i = 0; i < 11; i++) {
       const a = i * 2.4,
-        len = 0.195 + Math.sin(a) * 0.057,
-        tilt = 0.18 + i * 0.113,
-        dx = Math.cos(a) * Math.sin(tilt) * len,
-        dz = Math.sin(a) * Math.sin(tilt) * len
-      cyl(
-        '#465234',
-        vx + dx / 2,
-        0.655 + (len * Math.cos(tilt)) / 2,
-        7.95 + dz / 2,
-        0.004,
-        len,
-        0.004,
-        -a,
-        -tilt,
-      )
-      mesh(
-        'leaf',
-        i % 2 ? '#45612e' : '#667d3e',
-        vx + dx,
-        0.655 + len * Math.cos(tilt),
-        7.95 + dz,
-        0.061,
-        0.138,
-        0.014,
-        -a,
-        -tilt - 0.36,
-      )
+        len = 0.27 + 0.106 * Math.sin(i * 1.74) + 0.064 * Math.cos(i * 0.78),
+        dx = Math.cos(a) * (0.11 + 0.006 * i),
+        dz = Math.sin(a) * (0.11 + 0.006 * i)
+      const tip = (t) => [vx + dx * t * t, 0.652 + len * t, 7.95 + dz * t * t]
+      let prev = tip(0)
+      for (let j = 1; j <= 6; j++) {
+        const t = j / 6,
+          pt = tip(t)
+        const x = pt[0] - prev[0],
+          z = pt[2] - prev[2],
+          y = pt[1] - prev[1]
+        cyl(
+          '#575738',
+          pt[0] - x / 2,
+          pt[1] - y / 2,
+          pt[2] - z / 2,
+          0.0037,
+          Math.hypot(x, z, y) + 0.002,
+          0.0037,
+          -a,
+          -Math.atan2(Math.hypot(x, z), y),
+        )
+        if (j > 1) {
+          const theta = a + (j % 2 ? 1.24 : -1.24),
+            scale = 1 - 0.52 * t
+          mesh(
+            'leaf',
+            ['#4d6245', '#748467', '#536d4e'][(i + j) % 3],
+            pt[0] + Math.cos(theta) * 0.032 * scale,
+            pt[1] + 0.012,
+            pt[2] + Math.sin(theta) * 0.032 * scale,
+            0.046 * scale,
+            0.082 * scale,
+            0.013,
+            -theta,
+            -1.18,
+            0.17,
+          )
+        }
+        prev = pt
+      }
+      if (i % 3 !== 1)
+        for (let j = 0; j < 9; j++) {
+          const angle = j * 2.4,
+            radius = 0.01 + 0.018 * (j / 8)
+          orb(
+            j % 2 ? '#f1e6ba' : '#fff1db',
+            prev[0] + radius * Math.cos(angle),
+            prev[1] + 0.018 * Math.sin(j * 3.62),
+            prev[2] + radius * Math.sin(angle),
+            0.027,
+            0.029,
+            0.025,
+          )
+        }
     }
   }
   for (let i = 0; i < 3; i++)
@@ -358,7 +492,7 @@ export function apartment(scene, settings, refresh) {
       for (let a = inset / 2 + 0.055; a < sofaWallW / 2 - 0.018; a += 0.063)
         box('wood', mid + sign * a, h / 2, 9.82, 0.041, h, 0.085)
       box('brass', mid + sign * (inset / 2 + 0.009), h / 2, 9.826, 0.018, h, 0.105)
-      if (wide) {
+      if (wide && sign < 0) {
         const x = mid + sign * 1.98
         box('brass', x, 1.696, 9.728, 0.097, 0.94, 0.083)
         cyl('opal', x, 1.697, 9.666, 0.076, 0.671, 0.076)
@@ -367,7 +501,20 @@ export function apartment(scene, settings, refresh) {
     if (jade) {
       for (const sign of [-1, 1])
         art(mid + sign * 0.516, 1.77, 9.745, 0.827, 0.921, sign < 0 ? 'west' : 'north', Math.PI)
-    } else art(mid, 1.76, 9.745, Math.min(living * 0.53, 2.17), 1.035, umber ? 'west' : 'south', Math.PI)
+    } else if (!umber) {
+      const work = texture('field', 'media/light/met436535.webp')
+      work.offset.set(0.034, 0.036)
+      work.repeat.set(0.928, 0.925)
+      if (root.scale.x < 0) {
+        work.offset.x = 0.962
+        work.repeat.x = -0.928
+      }
+      art(mid, 1.77, 9.745, 1.446, 1.188, 'field', Math.PI)
+      box('brass', mid, 2.496, 9.592, 0.845, 0.032, 0.066)
+      box('brass', mid, 2.499, 9.706, 0.024, 0.026, 0.228)
+      box('light', mid, 2.479, 9.59, 0.785, 0.009, 0.044)
+      light(mid, 2.398, 9.47, 0.71, 1.25, true)
+    } else art(mid, 1.76, 9.745, Math.min(living * 0.53, 2.17), 1.035, 'west', Math.PI)
   } else {
     for (let i = 0; i < Math.floor(sofaWallW / 0.062); i++)
       box('wood', 1.68 + i * 0.062, h / 2, 9.9, 0.043, h, 0.09)
@@ -394,8 +541,30 @@ export function apartment(scene, settings, refresh) {
     cyl('brass', lampX, 0.12, lampZ, 0.379, 0.023, 0.379)
     cyl('brass', lampX, 0.861, lampZ, 0.037, 1.537, 0.037)
     cyl('darkwood', lampX, 0.413, lampZ, 0.083, 0.595, 0.083)
-    cyl('opal', lampX, 1.48, lampZ, 0.458, 0.353, 0.458)
-    for (const dy of [-0.172, 0.172]) cyl('brass', lampX, 1.48 + dy, lampZ, 0.463, 0.009, 0.463)
+    const silk = new LatheGeometry([new Vector2(0.252, -0.158), new Vector2(0.195, 0.158)], 144)
+    const folds = silk.attributes.position
+    for (let j = 0; j < folds.count; j++) {
+      const k = Math.floor(j / 2) % 2 === 0 ? 1.023 : 0.974
+      folds.setXYZ(j, folds.getX(j) * k, folds.getY(j), folds.getZ(j) * k)
+    }
+    silk.scale(1 / 0.516, 1 / 0.316, 1 / 0.516)
+    silk.computeVertexNormals()
+    registerShape('silk', silk)
+    const paper = new MeshPhongMaterial({
+      color: 0xe0c999,
+      emissive: 0xffbc69,
+      emissiveIntensity: 0.73,
+      side: DoubleSide,
+      shininess: 4,
+    })
+    mesh('silk', paper, lampX, 1.49, lampZ, 0.516, 0.316, 0.516)
+    for (const [height, radius] of [
+      [1.332, 0.254],
+      [1.648, 0.197],
+    ]) {
+      mesh('handle', 'brass', lampX, height, lampZ, radius * 2.18, radius * 2.18, 0.047, 0, 0, Math.PI / 2)
+    }
+    orb('opal', lampX, 1.468, lampZ, 0.125, 0.155, 0.125)
     light(lampX, 1.331, lampZ, 1.971, 2.098, true)
   } else if (living > 3 && !estate) plant(1.875, 9.24, 1.03)
   stop('living', d - 0.25, 5.07, mid - 0.86, 8.55, -0.18)

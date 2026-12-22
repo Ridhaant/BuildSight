@@ -4,7 +4,9 @@ The [tower explorer](https://ridhaant.github.io/BuildSight/) covers Lodha World 
 
 To browse the building, select **Explore floors**. Scroll or swipe vertically and pause for one second. A gold outline frames one flat. Swipe sideways or select a neighbouring balcony to move the outline and check the flat code. Tap the outlined flat to walk inside. The codes below the building provide direct entry. **Compare flats** shows the furnished plans. The information button beside **All levels** opens public records, original plans and optional films. **Gallery** opens credited photographs of the site and surrounding area.
 
-Use the walking pad, tap the floor or use WASD. Drag to look around. **Rooms** opens the interactive floor plan, **Tour all** walks through the home and **Amenities** takes you into shared spaces. The **4K** button switches to higher resolution when you stop moving, subject to device limits. Open tour settings to save a full-resolution JPEG.
+Use the walking pad, tap the floor or use WASD. Drag to look around. **Rooms** opens the interactive floor plan, **Tour all** walks through the home and **Amenities** takes you into shared spaces.
+
+Try [World View A1 in 4K](./?uhd=1#tower=view&level=42&wing=A1&section=walk&room=living). **4K** increases the render resolution when you stop moving. Compatible HDR displays and browsers can show brighter lighting in these still views. Other screens get an SDR version with compressed highlights. In the sliders menu, choose **Save 4K HDR** for a 16-bit PQ PNG or **Save 4K** for a standard JPEG. The apartment and lighting are 3D visualizations. The exterior illustration and window photographs remain SDR sources.
 
 Run `python serve.py` and visit [the local explorer](http://127.0.0.1:8789/). The guide uses an illustrated elevation. Public floor references do not establish which apartments are available or the actual view from each window. See [the data and media guide](ESTATE.md) for coverage, source files and controls.
 

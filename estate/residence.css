@@ -361,6 +361,17 @@
   width: 100%;
   margin-top: 12px;
 }
+#walkDrawer .saveHdr {
+  color: #fff;
+  background: #173d3b;
+  border-color: #173d3b;
+}
+#walkDrawer .saveHdr:hover {
+  background: #26534c;
+}
+#walkDrawer .optionRow:disabled {
+  opacity: 0.55;
+}
 .livePlan {
   margin: 2px auto 14px;
   display: block;

@@ -4,7 +4,7 @@ import * as T from 'three'
 // the furnished floor. A shaded wall and a wall facing an open balcony have
 // different indirect light even when the direct sun misses both surfaces.
 // Dimensions match the existing contact field, sampled at half resolution.
-export function daylightField(nx, ny, nz, density, coverage, batches) {
+export function daylightField(nx, ny, nz, density, coverage, batches, sun) {
   const w = Math.floor(nx / 2)
   const h = Math.floor(ny / 2)
   const d = Math.floor(nz / 2)
@@ -56,6 +56,65 @@ export function daylightField(nx, ny, nz, density, coverage, batches) {
   }
   sweep(0, w, d, 1, plane, 0)
   sweep(1, d, w, plane, 1, 0.5)
+  // Follow the same incident beam as the sun shadow map. A slice advances
+  // one cell along x and a fractional distance in y and z. Only rays that
+  // entered through an actual aperture can deposit indirect irradiance.
+  // The main directional light still handles the direct beam per pixel.
+  const glow = new Float32Array(size)
+  const yStep = sun.y / -sun.x,
+    zStep = sun.z / sun.x
+  for (let x = 1; x < w - 1; x++) {
+    const px = at(x)
+    if (px < 0) continue
+    for (let z = 1; z < d - 1; z++) {
+      const pz = at(z)
+      if (pz < 0) continue
+      const fromDeck = px * zStep < pz
+      if (fromDeck && pz - px * zStep < 4) continue
+      const reach = fromDeck ? px : pz / zStep
+      for (let y = 1; y < h - 1; y++) {
+        const py = at(y)
+        if (py < -0.18) continue
+        const sourceY = py + reach * yStep
+        if (sourceY > 3.1) break
+        if (!fromDeck && sourceY < 0.5) continue
+        const k = x + w * y + plane * z
+        const p = k - 1
+        const beam =
+          reach < pitch
+            ? 1
+            : (1 - zStep) * ((1 - yStep) * light[p] + yStep * light[p + w]) +
+              zStep * ((1 - yStep) * light[p - plane] + yStep * light[p - plane + w])
+        const scattered = beam * (1 - open[k])
+        light[k] = beam - scattered
+        // Scatter back into the air on the incident side of the wall, rug
+        // or furniture, preserving the wider footprint of a grazing beam.
+        glow[p + w] += scattered * (py < 0.31 ? 1.0 : 0.56)
+      }
+    }
+  }
+  // A compact diffusion kernel spreads the first bounce through open air.
+  // Store it alongside direct practical illumination in the warm channel.
+  // No extra light, texture or post-process is required as the camera moves.
+  const local = new Float32Array(size)
+  let src = glow,
+    dst = light
+  dst.fill(0)
+  for (let pass = 0; pass < 9; pass++) {
+    for (let z = 1; z < d - 1; z++) {
+      const end = plane * (z + 1) - w
+      for (let k = z * plane + w; k < end; k++) {
+        const diffuse = src[k - 1] + src[k + 1] + src[k - w] + src[k + w] + src[k - plane] + src[k + plane]
+        const v = (0.16 * src[k] + 0.14 * diffuse) * (0.46 + 0.54 * open[k])
+        dst[k] = v
+        if (pass >= 2) local[k] += v
+      }
+    }
+    const swap = src
+    src = dst
+    dst = swap
+  }
+  for (let k = 0; k < size; k++) data[k * 4 + 3] = Math.min(51, local[k] * 49)
   // Integrate the actual luminous strips and lamps into a warm irradiance
   // field. Finite emitters illuminate the nearby counter, curtain or wall
   // without adding a point light and a shadow pass for every fitting.
@@ -70,8 +129,8 @@ export function daylightField(nx, ny, nz, density, coverage, batches) {
       const strip = Math.max(max.x - min.x, max.z - min.z, max.y - min.y) > 0.43
       const down = !opal && shape === 'cyl' && min.y > 3
       if (!strip && !down && !opal) continue
-      const span = strip ? 1.24 : down ? 1.62 : 1.35
-      const gain = strip ? 2.45 : down ? 0.34 : 1.56
+      const span = strip ? 1.52 : down ? 2.38 : 1.64
+      const gain = strip ? 2.23 : down ? 0.58 : 1.42
       const x0 = Math.max(0, cell(min.x - span)),
         x1 = Math.min(w, cell(max.x + span))
       const y0 = Math.max(0, cell(min.y - span)),
@@ -91,8 +150,10 @@ export function daylightField(nx, ny, nz, density, coverage, batches) {
             const dx = Math.max(min.x - at(x), at(x) - max.x, 0)
             const dd = dx * dx + yz
             const t = Math.max(0, 1 - dd / (span * span))
-            const falloff = 1 + dd * (strip ? 12 : down ? 3 : 5)
-            data[(x + w * y + plane * z) * 4 + 3] += (81 * gain * attenuation * t * t) / falloff
+            const falloff = 1 + dd * (strip ? 16 : down ? 2.7 : 6)
+            // Recessed downlights are louvred, with a soft-edged beam.
+            const cone = down ? Math.min(1, (dy * dy) / (dd + 0.003)) : 1
+            data[(x + w * y + plane * z) * 4 + 3] += (81 * gain * attenuation * t * t * cone * cone) / falloff
           }
         }
       }

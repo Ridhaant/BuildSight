@@ -4,7 +4,7 @@ import { daylightField } from './light-field.js'
 
 // Bake a soft local occlusion volume once for this furnished plan. One trilinear
 // sample provides contact shadows even for walls and furniture away from the sun.
-function contactVolume(width, depth, batches, lamps, residence) {
+function contactVolume(width, depth, batches, lamps, residence, sunlight) {
   const density = Math.min(12, 176 / (Math.max(width, depth) + 1))
   const nx = Math.ceil((width + 1) * density)
   const nz = Math.ceil((depth + 1) * density)
@@ -78,7 +78,7 @@ function contactVolume(width, depth, batches, lamps, residence) {
         x1 = Math.min(nx, cell(x + span))
       const z0 = Math.max(0, cell(z - span)),
         z1 = Math.min(nz, cell(z + span))
-      const scale = (64 * 0.73 * k) / Math.PI
+      const scale = (64 * 0.6 * k) / Math.PI
       for (let row = z0; row < z1; row++) {
         const dz = z + 0.5 - (row + 0.5) / density
         for (let j = 0; j < ny; j++) {
@@ -105,7 +105,11 @@ function contactVolume(width, depth, batches, lamps, residence) {
   texture.minFilter = texture.magFilter = T.LinearFilter
   texture.unpackAlignment = 1
   texture.needsUpdate = true
-  return { texture, scale, light: residence && daylightField(nx, ny, nz, density, scratch, batches) }
+  return {
+    texture,
+    scale,
+    light: residence && daylightField(nx, ny, nz, density, scratch, batches, sunlight),
+  }
 }
 
 // These additions run alongside Three's own Phong and shadow code, preserving
@@ -241,42 +245,57 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
       // Read local direct and bounced light. The aperture channels come
       // from separate sweeps through the furnished scene on each axis.
       vec4 field=texture(apertureMap,(localPoint+localNormal*.235+.5)*apertureScale);
-      vec3 daylight=vec3(.89,.96,1.);
+      vec3 daylight=vec3(.813,.941,1.085);
       float clearSky=field.r+field.g;
       vec2 toward=vec2(-localNormal.x,-localNormal.z)+localNormal.yy*.23;
       float energy=dot(field.rg,clamp(.39+.61*toward,0.,1.));
-      float broad=1.-.43*smoothstep(.09,.62,field.b);
-      float low=smoothstep(.0,.55,localPoint.y);
-      float roomAO=mix(.81,1.,low)*broad;
+      float broad=1.-.51*smoothstep(.09,.62,field.b);
+      float low=smoothstep(.0,.62,localPoint.y);
+      float roomAO=mix(.78,1.,low)*broad;
       if(localNormal.y>.78) roomAO=broad;
-      vec3 ambient=vec3(.096,.091,.087)+daylight*(energy*1.18+clearSky*.26);
-      ambient+=field.a*vec3(2.19,1.42,.84);
+      vec3 ambient=vec3(.051,.047,.042)+daylight*(energy*1.68+clearSky*.32);
+      ambient+=field.a*vec3(2.27,1.59,1.02);
       vec3 incident=(roomLight.gba*255.-128.)/64.;
-      ambient+=vec3(1.,.81,.57)*max(0.,dot(localNormal,incident));
+      ambient+=vec3(1.,.835,.655)*max(0.,dot(localNormal,incident));
       outgoingLight=(outgoingLight+diffuseColor.rgb*ambient*contact)*roomAO;
       // Project the reflected ray onto the glazing planes. Soft pane edges,
       // narrow dividers and Fresnel give polished stone a moving sheen.
-      if (surface.w>.075){
+      if (surface.w>.065){
         bool byDeck=localPoint.z>4.;
         float run=(byDeck?localPoint.x-1.5:localPoint.z)/max(.001,byDeck?-refl.x:-refl.z);
         vec3 at=localPoint+refl*run;
         float span=byDeck?at.z:at.x;
-        float pane=byDeck?smoothstep(3.87,4.25,span)*(1.-smoothstep(9.7,10.1,span)):smoothstep(.4,.75,at.y);
+        float start=localPoint.x<6.?0.:6.+4.5*floor((localPoint.x-6.)/4.5);
+        float end=start+(start<.5?6.:4.5);
+        float pane=byDeck?smoothstep(4.02,4.62,span)*(1.-smoothstep(9.3,9.92,span)):
+          smoothstep(start,start+.36,span)*(1.-smoothstep(end-.36,end,span))*smoothstep(.4,.75,at.y);
         float edge=abs(fract((span-(byDeck?4.:0.))/1.5)-.5);
         float view=pane*(1.-smoothstep(2.47,3.1,at.y))*smoothstep(.0,.39,at.y)*step(.0,run)*(1.-smoothstep(8.,14.,run));
-        view*=mix(1.,.6,smoothstep(.41,.5,edge));
-        outgoingLight += vec3(.84,.93,1.)*contact*surface.w*view*(.29+2.1*grazing*grazing);
+        view*=mix(1.,.58,smoothstep(.40,.5,edge));
+        // Reflect the window as a broad daylight source. Grazing incidence
+        // picks up more sky and lowers the visible diffuse contribution.
+        float f2=grazing*grazing;
+        float fresnel=.036+.82*f2*f2*grazing;
+        float gloss=min(1.,surface.w*2.65);
+        vec3 skyRadiance=mix(vec3(.48,.54,.63),vec3(1.71,2.08,2.44),smoothstep(.4,2.75,at.y));
+        outgoingLight=mix(outgoingLight,skyRadiance*contact,fresnel*gloss*view);
+        if(surface.y>.5){
+          // Dielectric panels pick up the warm ceiling and the darker
+          // floor on opposite sides of the reflected horizon.
+          vec3 reflected=mix(vec3(.12,.093,.064),vec3(.56,.475,.385),smoothstep(-.22,.5,refl.y));
+          float glint=pow(max(.0,dot(refl,normalize(vec3(-.74,.29,-.53)))),90.);
+          outgoingLight=reflected+vec3(4.2,3.25,2.15)*glint;
+          diffuseColor.a=.048+.82*fresnel;
+        }
         // Small warm highlights from the grid of recessed luminaires.
         if (refl.y>.16) {
           vec2 ceiling=localPoint.xz+refl.xz*((3.10-localPoint.y)/refl.y);
           vec2 delta=mod(ceiling-vec2(1.85,1.4)+vec2(1.075,1.375),vec2(2.15,2.75))-vec2(1.075,1.375);
           float spread=1./(1.+dot(delta,delta)*29.);
-          outgoingLight+=vec3(1.,.83,.62)*surface.w*spread*spread*contact*refl.y;
+          outgoingLight+=vec3(1.44,1.11,.74)*surface.w*spread*spread*contact*refl.y;
         }
       }
-      // Film response keeps warm practical lights legible on pale ceilings.
-      vec3 peaks=max(vec3(0.),outgoingLight-.57);
-      outgoingLight=outgoingLight-peaks+peaks/(1.+peaks*2.32);
+      // Keep linear radiance intact until the display or export transform.
       `
           : ''
       }
@@ -446,16 +465,19 @@ export function studio(scene, width, depth, settings, refresh) {
               gl_Position=projectionMatrix*p;
             }`,
           fragmentShader: `
+            uniform float lampRadiance;
             varying vec3 n;
             varying vec3 eye;
             varying vec3 unit;
             void main(){
               float v=max(0.,dot(normalize(n),normalize(eye)));
-              vec3 diffuse=mix(vec3(.72,.36,.12),vec3(1.5,1.12,.79),sqrt(v));
+              vec3 diffuse=mix(vec3(.38,.22,.089),vec3(1.5,1.12,.79),pow(v,.88));
+              float diffuser=.56+.44*(1.-4.*unit.y*unit.y);
               float ribs=sin(atan(unit.x,unit.z)*40.);
-              gl_FragColor=vec4(diffuse*(.94+.06*ribs),1.);
+              gl_FragColor=vec4(diffuse*(.94+.06*ribs)*mix(1.,lampRadiance*diffuser,step(1.01,lampRadiance)),1.);
               #include <colorspace_fragment>
             }`,
+          uniforms: { lampRadiance: { value: residence ? 3.73 : 1 } },
         })
         opal.name = 'opal'
         materials.set(id, opal)
@@ -479,6 +501,7 @@ export function studio(scene, width, depth, settings, refresh) {
                 shininess: id === 'brass' ? 85 : key === 'marble' ? 68 : key === 'stone' ? 38 : 12,
                 specular: id === 'brass' ? 0xb9965e : key === 'linen' ? 0x080706 : 0x251f1a,
               })
+      if (id === 'light' && residence) m.color.setRGB(6.1, 4.73, 2.99)
       m.userData = {
         fabric: key === 'linen' ? 1 : key === 'plaster' ? -1 : 0,
         panel: id === 'glass' ? 1 : 0,
@@ -532,7 +555,15 @@ export function studio(scene, width, depth, settings, refresh) {
   g.addColorStop(1, 'rgba(20,10,4,0)')
   ctx.fillStyle = g
   ctx.fillRect(0, 0, 128, 128)
-  const ao = new T.MeshBasicMaterial({ map: new T.CanvasTexture(sm), transparent: true, depthWrite: false })
+  // Composite contact shading in linear light. The original tinted canvas
+  // would otherwise lighten dark textiles beneath the furniture.
+  const ao = new T.MeshBasicMaterial({
+    map: new T.CanvasTexture(sm),
+    color: residence ? 0x000000 : 0xffffff,
+    opacity: residence ? 0.72 : 1,
+    transparent: true,
+    depthWrite: false,
+  })
   function shade(x, z, w, d, y = 0.018) {
     box(ao, x, y, z, w, 0.002, d)
   }
@@ -680,13 +711,22 @@ export function studio(scene, width, depth, settings, refresh) {
             // Rectilinear mapping through the centre of the window keeps
             // verticals upright. Compress only near the photographic edges.
             float span=tan(clamp(a,-1.52,1.52));
-            float u=.5+shift+.47*tanh(span*1.67);
+            // The waterline crosses the full pane. Map the wider shore
+            // photograph cylindrically to keep the bridge deck continuous
+            // without expanding a tiny strip of sea at oblique angles.
+            bool sea=terrace==coast;
+            float u=sea ? .5+shift*.6+.336*a : .5+shift+.47*tanh(span*1.67);
             float rise=tan(clamp(h,-1.30,1.30))*sqrt(1.+min(1.25,span*span));
-            float v=terrace==coast ? .472+rise*1.16+altitude*.17 : .485+rise*1.02+altitude*.235;
-            vec2 uv=vec2(bounds(u),bounds(v));
-            vec3 color=terrace==coast ? texture2D(shore,uv).rgb : texture2D(urban,uv).rgb*vec3(1.08,.98,.92);
+            float v=sea ? .476+tan(clamp(h,-1.3,1.3))*.736+altitude*.177 : .485+rise*1.02+altitude*.235;
+            vec2 uv=vec2(sea ? clamp(u,.002,.998) : bounds(u),bounds(v));
+            vec3 color=sea ? texture2D(shore,uv).rgb : texture2D(urban,uv).rgb*vec3(1.08,.98,.92);
             color=mix(color,vec3(.25,.38,.56),smoothstep(.91,1.48,v));
             color=mix(color,vec3(.044,.058,.066),smoothstep(.0,.59,-v));
+            // Calibrate these LDR backplates to the daylight exposure of
+            // the room. This models exterior radiance, not measured HDR.
+            float exteriorY=dot(color,vec3(.2126,.7152,.0722));
+            color*=mix(1.40,2.87,smoothstep(.055,.69,exteriorY));
+            color+=vec3(.052,.065,.084)*smoothstep(.03,.46,v);
             gl_FragColor=vec4(color,1.);
             #include <colorspace_fragment>
           }`,
@@ -718,7 +758,7 @@ export function studio(scene, width, depth, settings, refresh) {
           vec3 ink=texture2D(pattern,vec2(.818+coord.x*.098,.29+.38*coord.y)).rgb;
           ink=mix(ink*vec3(1.05,.97,.9)*facing,vec3(.32,.36,.42),.14);
           if(facing>1.5)ink=vec3(.28,.27,.25);
-          gl_FragColor=vec4(ink, facing>1.5?1.:smoothstep(.0,.46,coord.y));
+          gl_FragColor=vec4(ink*1.76+vec3(.052,.065,.084), facing>1.5?1.:smoothstep(.0,.46,coord.y));
           #include <colorspace_fragment>
         }`,
       depthWrite: false,
@@ -894,7 +934,12 @@ export function studio(scene, width, depth, settings, refresh) {
       lamps.push({ x, y, z, k, range })
       return
     }
-    let l = new T.PointLight(residence ? 0xffe3c0 : 0xffdbad, k * (residence ? 0.52 : 0.73), range, 1.7)
+    const l = new T.PointLight(
+      residence ? 0xffe0bc : 0xffdbad,
+      k * (residence ? 0.41 : 0.73),
+      range,
+      residence ? 2 : 1.7,
+    )
     l.position.set(x, y, z)
     root.add(l)
   }
@@ -915,7 +960,9 @@ export function studio(scene, width, depth, settings, refresh) {
     })
   }
   function finish() {
-    volume = contactVolume(width, depth, batches, lamps, residence)
+    const azimuth = residence?.tower === 'view' ? -8.1 : residence?.tower === 'crest' ? -3 : -5
+    const sunlight = new T.Vector3(-13, residence ? 6.4 : 6, azimuth)
+    volume = contactVolume(width, depth, batches, lamps, residence, sunlight)
     volume.origin = root.position
     for (const mat of materials.values()) adaptMaterial(mat)
     adaptModel(root)
@@ -938,28 +985,34 @@ export function studio(scene, width, depth, settings, refresh) {
       inst.receiveShadow = !mat.isMeshBasicMaterial
       root.add(inst)
     }
-    const amb = new T.HemisphereLight(0xe7f2ff, 0xf8e6d6, residence ? 0.78 : 1.73)
+    const amb = new T.HemisphereLight(0xe7f2ff, 0xf8e6d6, residence ? 0.48 : 1.73)
     scene.add(amb)
     const sun = new T.DirectionalLight(
-      residence?.tower === 'view' ? 0xfff5e0 : 0xffe5c1,
-      residence ? 4.35 : 3.15,
+      residence?.tower === 'view' ? 0xfff3df : 0xffe5c1,
+      residence ? 9.25 : 3.15,
     )
-    sun.target.position.set(width / 2, 0, depth / 2)
-    const azimuth = residence?.tower === 'view' ? -9 : residence?.tower === 'crest' ? -3 : -5
-    sun.position.copy(sun.target.position).add(new T.Vector3(-13 * sx, 6, azimuth * sz))
+    sun.target.position.set(width / 2, residence ? 1.56 : 0, depth / 2)
+    sun.position.copy(sun.target.position).add(sunlight.clone().multiply(mirror))
     sun.castShadow = true
-    const radius = residence ? Math.hypot(width, depth) * 0.515 : Math.max(width, depth) * 0.82
+    // Fit the light camera to the plan projected orthogonally onto the
+    // solar direction. More of the shadow texels then cover the interior.
+    const horizontal = Math.hypot(sunlight.x, sunlight.z)
+    const lateral = (width * Math.abs(sunlight.z) + depth * Math.abs(sunlight.x)) / horizontal
+    const along = (width * Math.abs(sunlight.x) + depth * Math.abs(sunlight.z)) / horizontal
+    const rise = (along * sunlight.y + 3.32 * horizontal) / sunlight.length()
+    const radius = residence ? lateral * 0.52 : Math.max(width, depth) * 0.82
+    const vertical = residence ? rise * 0.52 : radius
     Object.assign(sun.shadow.camera, {
       left: -radius,
       right: radius,
-      bottom: -radius,
-      top: radius,
+      bottom: -vertical,
+      top: vertical,
       near: 0.1,
       far: 42,
     })
     sun.shadow.mapSize.setScalar(residence && settings.ultra ? 3072 : innerWidth < 650 ? 1024 : 2048)
-    sun.shadow.bias = -0.00018
-    sun.shadow.normalBias = settings.ultra ? 0.009 : 0.018
+    sun.shadow.bias = residence ? -0.000075 : -0.00018
+    sun.shadow.normalBias = residence ? (settings.ultra ? 0.005 : 0.011) : settings.ultra ? 0.009 : 0.018
     scene.add(sun, sun.target)
     return { width, depth, stops, blocks }
   }

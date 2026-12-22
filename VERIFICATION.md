@@ -2,6 +2,8 @@
 
 ## World Towers explorer
 
+Run `python checks/hdr.py` with Python Playwright, Chromium and Pillow. Pass a site URL to test a deployment and set `PICKER_SHOTS` to keep both images in a chosen directory. The check opens A1 in UHD mode, verifies the settled 3,840 × 2,160 WebGL buffer and saves both downloads through the settings panel. It checks the HDR PNG's bit depth, PQ and colour metadata, light levels and integrity, and the JPEG dimensions and tonal range. It cannot verify the brightness of a physical screen.
+
 With the local server running, run `python checks/estate.py`, `python checks/balconies.py`, `python checks/flat_picker.py`, `python checks/immersive.py` and `python checks/residences.py`. Each requires Python Playwright and Chromium and accepts the deployed URL as its first argument.
 
 - The balcony test checks selecting an adjacent flat, swiping on both axes, ignoring a short swipe, preserving a wing across World Crest levels 18 and 19, and entering a flat by its outlined balcony. Set `CHECK_UHD=1` to test the 4K drawing buffer and JPEG export with Pillow. Set `PICKER_SHOTS` to an existing folder to collect screenshots.
