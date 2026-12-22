@@ -14,7 +14,7 @@ let resources
 export function warmup() {
   if (!resources) {
     resources = Promise.all([
-      import('../tour/engine.js?v=hdr2').then((module) => {
+      import('../tour/engine.js?v=photo1').then((module) => {
         module.preloadProps?.()?.catch(() => {})
         return module
       }),
@@ -291,6 +291,7 @@ export function residence({ leave, change, share, choose }) {
       try {
         engine = module.createTour(host, { estate: true })
         visit(animate && !area && !view)
+        await engine.appearance()
       } catch (err) {
         console.warn('3D unavailable', err)
         engine?.destroy()

@@ -6,9 +6,9 @@ To browse the building, select **Explore floors**. Scroll or swipe vertically an
 
 Use the walking pad, tap the floor or use WASD. Drag to look around. **Rooms** opens the interactive floor plan, **Tour all** walks through the home and **Amenities** takes you into shared spaces.
 
-Try [World View A1 in 4K](./?uhd=1#tower=view&level=42&wing=A1&section=walk&room=living). **4K** increases the render resolution when you stop moving. Compatible HDR displays and browsers can show brighter lighting in these still views. Other screens get an SDR version with compressed highlights. In the sliders menu, choose **Save 4K HDR** for a 16-bit PQ PNG or **Save 4K** for a standard JPEG. The apartment and lighting are 3D visualizations. The exterior illustration and window photographs remain SDR sources.
+Try [World View A1 in 4K](./?uhd=1#tower=view&level=42&wing=A1&section=walk&room=living). **4K** increases the render resolution when you stop moving. Compatible HDR displays and browsers can show brighter lighting in these still views. Other screens get an SDR version with compressed highlights. In the sliders menu, choose **Save 4K HDR** for a 16-bit PQ PNG or **Save 4K** for a standard JPEG. The apartment and lighting are 3D visualizations. The opening photograph and window backdrops are SDR sources.
 
-Run `python serve.py` and visit [the local explorer](http://127.0.0.1:8789/). The guide uses an illustrated elevation. Public floor references do not establish which apartments are available or the actual view from each window. See [the data and media guide](ESTATE.md) for coverage, source files and controls.
+Run `python serve.py` and visit [the local explorer](http://127.0.0.1:8789/). The explorer places estimated floor bands on a photograph of the towers, with an illustrative 3D close-up for selecting a flat. Public floor references do not establish which apartments are available or the actual view from each window. See [the data and media guide](ESTATE.md) for coverage, source files and controls.
 
 ## Separate 3D demo · Aravalli Crest
 

@@ -88,7 +88,7 @@ export function createTour(host, { estate = false } = {}) {
     powerPreference: 'high-performance',
   })
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = T.PCFSoftShadowMap
+  renderer.shadowMap.type = estate ? T.PCFShadowMap : T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
   const maxSide = Math.min(
     3840,
@@ -267,7 +267,21 @@ export function createTour(host, { estate = false } = {}) {
             )
           : ctx.media
         world = (area ? common : apartment)(scene, { ...ctx, ultra, media: sources, reflections }, refresh)
-        if (ctx.estate) prepareStaticModel(scene, mobile && !ultra)
+        if (ctx.estate) {
+          prepareStaticModel(scene, mobile && !ultra)
+          // Let the first apartment frame arrive furnished. Limit the wait
+          // so an individual slow texture can still stream in afterwards.
+          const instance = scene
+          const assets = instance.userData
+          assets.waiting = true
+          assets.appearance = Promise.race([
+            Promise.allSettled([assets.propsReady, ...(assets.mapsPending || [])]),
+            new Promise((resolve) => setTimeout(resolve, 1600)),
+          ]).then(() => {
+            assets.waiting = false
+            if (!dead && scene === instance) refresh()
+          })
+        }
         if (scene.userData.propsReady) {
           const instance = scene
           host.dataset.furniture = 'loading'
@@ -471,7 +485,7 @@ export function createTour(host, { estate = false } = {}) {
   }
   function frame(now) {
     raf = 0
-    if (dead || !scene) return
+    if (dead || !scene || scene.userData.waiting) return
     const elapsed = now - last
     advance(now, Math.min(0.06, elapsed / 1000))
     last = now
@@ -483,11 +497,25 @@ export function createTour(host, { estate = false } = {}) {
       pose.pitch = clamp(pose.pitch, full ? -0.45 : -0.084, full ? 0.45 : 0.084)
     } else pose.pitch = clamp(pose.pitch, -1.23, 1.2)
     camera.position.set(pose.x, 1.6, pose.z)
-    camera.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ')
+    // Shift the lens vertically in the horizontal viewing range. This
+    // keeps columns straight at room stops, giving way gradually to
+    // the usual free-look projection when looking up or down.
+    const tilt = ctx.estate && !street ? pose.pitch * 0.86 * Math.exp(-Math.pow(pose.pitch / 0.43, 4)) : 0
+    camera.rotation.set(pose.pitch - tilt, pose.yaw, 0, 'YXZ')
+    const projection = camera.projectionMatrix
+    const offset = Math.tan(tilt) * projection.elements[5]
+    if (projection.elements[9] !== offset) {
+      projection.elements[9] = offset
+      camera.projectionMatrixInverse.copy(projection).invert()
+    }
     const active = !!(!hold && (moving || drag || keys.size || drive))
     for (const obj of scene.children)
       if (obj.isReflector) {
-        obj.visible = obj.userData.marble ? !active : distance(pose, obj.position) < 2.85
+        obj.visible = obj.userData.marble
+          ? !active
+          : obj.userData.glazing
+            ? !active && Math.abs(pose.x - obj.position.x) < 9 && pose.z > 3.7
+            : distance(pose, obj.position) < 2.85
       }
     draw(active, elapsed)
     pin()
@@ -625,6 +653,8 @@ export function createTour(host, { estate = false } = {}) {
     const shot = camera.clone()
     shot.aspect = width / height
     shot.updateProjectionMatrix()
+    shot.projectionMatrix.elements[9] = camera.projectionMatrix.elements[9]
+    shot.projectionMatrixInverse.copy(shot.projectionMatrix).invert()
     if (hdr) {
       if (!ctx.estate || !hdrCapable) throw Error('HDR export unavailable')
       capturing = true
@@ -672,5 +702,5 @@ export function createTour(host, { estate = false } = {}) {
     stick.remove()
     marks.forEach((m) => m.btn.remove())
   }
-  return { visit, destroy, resize, pause, snapshot, hdrCapable }
+  return { visit, destroy, resize, pause, snapshot, hdrCapable, appearance: () => scene?.userData.appearance }
 }

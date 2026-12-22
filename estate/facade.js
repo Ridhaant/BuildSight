@@ -36,8 +36,11 @@ export function facade(ctx, refresh) {
     render = undefined
     refresh()
   })
-  function draw(w, h, tower, level, x, y, span, dh, exit, moving, angle, index) {
-    const alpha = smooth(clamp((dh - 11) / Math.min(27, h * 0.037)))
+  function draw(w, h, tower, level, x, y, originalPitch, dh, exit, moving, angle, index) {
+    // On a large display the photographic row may already fill more than
+    // eleven pixels before zoom starts. Fade only after the camera moves.
+    const start = Math.max(11, originalPitch * 1.09)
+    const alpha = smooth(clamp((dh - start) / Math.min(27, h * 0.037)))
     if (!alpha) {
       hide()
       return

@@ -1,10 +1,10 @@
 import { icon } from '../tour/icons.js?v=homes1'
 import { towers } from './towers.js?v=wt1'
 import { amenities, places, films as media } from './places.js?v=wt1'
-import { photos } from './photos.js?v=wt1'
+import { photos } from './photos.js?v=photo1'
 import { drawings } from './drawings.js?v=wt1'
-import { elevation } from './elevation.js?v=hdr2'
-import { residence, warmup } from './residence.js?v=hdr2'
+import { elevation } from './elevation.js?v=photo1'
+import { residence, warmup } from './residence.js?v=photo1'
 import { chooser } from './chooser.js?v=hdr2'
 import { examples, makeHome } from './layout.js?v=hdr2'
 import { planKey } from './plans.js?v=wt1'
@@ -224,7 +224,7 @@ function exterior(instant = false, turn = false) {
   foot.innerHTML =
     button(
       'menu',
-      icon('info', 14) + (n ? 'Illustrative 3D layout' : 'Independent guide · AI elevation'),
+      icon('info', 14) + (n ? 'Illustrative 3D layout' : 'Street photograph · Creater903a'),
       'credit',
     ) +
     (n
@@ -490,14 +490,14 @@ function gallery() {
  <div class="row">${button('watch:6', icon('play', 16) + 'Films', 'solid')}${button('plans', 'Explore residences', 'outline')}</div>`
 }
 function sources() {
-  return `<div class="box"><h3>Independent property guide</h3><p>BuildSight is independent of Lodha. The exterior is an AI architectural illustration. Its gold bands locate approximate storeys. ${note}</p><p>Plans and films belong to their publishers. No live apartment inventory or surveyed window views were provided.</p></div>
+  return `<div class="box"><h3>Independent property guide</h3><p>BuildSight is independent of Lodha. The opening photograph is by Creater903a (CC0). Gold floor bands and balcony close-ups use an illustrative model and AI-generated surfaces. Floor positions are approximate. ${note}</p><p>Plans and films belong to their publishers. No live apartment inventory or surveyed window views were provided.</p></div>
  <label class="lineLink"><span>Reduce motion</span><input type="checkbox" id="motion" ${reduced ? 'checked' : ''}></label>
  ${button('share', icon('share', 15) + 'Copy this view', 'outline')}
  <div class="cap">Navigation</div><p>Choose a flat to compare furnished plans, or select a tower and swipe or scroll through levels. Pause for a second to zoom in. Tap a flat code to enter. Use Change flat to switch homes from inside the tour. These homes, shared spaces and outlooks are independent reconstructions.</p>
  <p>Use arrow keys to change levels or towers. Home and End jump to the first and last level. Enter opens the level. Escape goes back.</p>
  ${linked('demo.html?tour=1#mode=unit&flat=602&room=living', 'Original fictional 3D walkthrough')}
  <div class="cap">Photography</div>${button('gallery', 'Photographs and credits ' + icon('arrow', 16), 'outline')}
- <p class="fine">The exterior rendering uses Creater903a’s CC0 photograph as its visual reference. The gallery credits each photographer and links the original licence. Scaled copies retain the same licence.</p>
+ <p class="fine">The exterior uses Creater903a’s CC0 photograph. The detailed balcony model is illustrative. The gallery credits each photographer and links the original licence. Scaled copies retain the same licence.</p>
  ${towers.map((q) => `<h3>${q.name}</h3>${q.sources.map((link) => external(link.url, link.title)).join('')}`).join('')}`
 }
 const sections = {
@@ -717,7 +717,7 @@ document.addEventListener(
     }
     if (img.id === 'sky' && !img.dataset.fallback) {
       img.dataset.fallback = 'true'
-      img.src = 'estate/images/skyline-small.webp'
+      img.src = 'estate/images/world-sm.webp'
     }
   },
   true,

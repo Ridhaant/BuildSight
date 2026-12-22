@@ -14,10 +14,10 @@ const sofas = new Set(['sand', 'jade', 'umber'])
 // normalised to the object's width and depth. Both sides mirror in X.
 const feet = {
   sand: [
-    [0, 0.471],
-    [0, -0.407],
-    [0.486, 0.445],
-    [0.465, -0.345],
+    [0, 0.339],
+    [0, -0.364],
+    [0.443, 0.339],
+    [0.443, -0.367],
   ],
   jade: [
     [0.437, 0.466],
@@ -38,8 +38,9 @@ const feet = {
 }
 function load(name) {
   if (!cache.has(name)) {
+    const model = name === 'sand' ? 'three-seat' : name
     const result = loader
-      .loadAsync('media/props/' + name + '.glb')
+      .loadAsync('media/props/' + model + '.glb')
       .then(({ scene }) => {
         const bounds = new Box3().setFromObject(scene, true)
         const size = bounds.getSize(new Vector3())
@@ -76,6 +77,7 @@ function surface(name, original, style) {
   const material = new MeshPhongMaterial({
     map: texture(original.map),
     normalMap: texture(original.normalMap),
+    vertexColors: original.vertexColors,
     color: original.color,
     side: original.side,
     alphaTest: original.alphaTest || 0,
@@ -84,6 +86,12 @@ function surface(name, original, style) {
   })
   material.name = original.name
   if (original.normalScale) material.normalScale.copy(original.normalScale)
+  // Warm flax upholstery. The mesh also carries baked ambient occlusion
+  // in the creases between the seats, armrests and back cushions.
+  if (name === 'sand') {
+    material.color.setRGB(1.14, 0.938, 0.752)
+    material.normalScale.multiplyScalar(0.75)
+  }
   // Leather and timber retain detail in the shaded seating areas.
   if (name === 'jade') material.color.setRGB(0.81, 1.86, 1.69)
   if (name === 'dining' || name === 'chair') material.color.multiplyScalar(1.36)
@@ -150,7 +158,9 @@ export function furnishingSet({ scene, root, refresh, adaptModel, lifetime, styl
     slot.name = 'furnishing-' + name
     slot.position.set(x, y, z)
     slot.rotation.set(0, yaw, lean, 'YXZ')
-    slot.scale.set(w, h, d)
+    // Keep the three-seater's cushion tops 0.50 m above the floor while
+    // retaining the footprint and throw cushions of the furnished plan.
+    slot.scale.set(w, name === 'sand' ? h * 0.9 : h, d)
     root.add(slot)
     const footSize = sofas.has(name) ? 0.17 : 0.118
     for (const [dx, dz] of feet[name] || [])

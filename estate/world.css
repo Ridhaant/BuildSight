@@ -98,28 +98,28 @@ h1 {
 }
 #scene {
   overflow: hidden;
-  background: #9fa8b2;
+  background: #91a0af;
   touch-action: none;
 }
 #scene:before {
   content: '';
-  background: url('images/skyline-small.webp') center 48% / cover;
+  background: url('images/world-sm.webp') center 35% / cover;
   inset: -12%;
-  filter: blur(36px);
+  filter: blur(62px);
 }
 #camera {
   position: absolute;
-  width: 1672px;
-  height: 941px;
+  width: 1440px;
+  height: 1920px;
   left: 0;
   top: 0;
   transform-origin: 0 0;
   will-change: transform;
   mask-image:
-    linear-gradient(transparent, #000 9%, #000 90%, transparent),
-    linear-gradient(90deg, transparent, #000 9%, #000 95%, transparent);
+    linear-gradient(transparent, #000 3.5%, #000 94%, transparent),
+    linear-gradient(90deg, transparent, #000 21%, #000 98%, transparent);
   mask-composite: intersect;
-  background: url('images/skyline-small.webp') center/cover;
+  background: url('images/world-sm.webp') center/cover;
 }
 #sky {
   width: 100%;
@@ -259,6 +259,10 @@ nav button:not(.active):hover,
   gap: 0;
   font-size: 14px;
   letter-spacing: -0.01em;
+  transition: opacity 0.2s ease;
+}
+#scene.previewing .marker:not(:hover):not(:focus-visible) {
+  opacity: 0.22;
 }
 .markerName {
   display: block;
@@ -1253,15 +1257,15 @@ figure button:last-child {
 }
 /* The rendering fades into a matching sky beyond the camera frame. */
 #scene {
-  background: linear-gradient(#91adcb 0%, #c5d0dc 37%, #b3b9bd 52%, #535a60 72%, #19252e 100%);
+  background: linear-gradient(160deg, #697b8b, #c9d4db 46%, #253339);
 }
 #scene:before {
-  mask-image: linear-gradient(transparent 27%, #000 55%, #000 77%, transparent 95%);
+  mask-image: linear-gradient(transparent, #000 28%, #000 78%, transparent);
 }
-#camera {
-  mask-image:
-    linear-gradient(transparent, #000 3.2%, #000 93%, transparent),
-    linear-gradient(90deg, transparent, #000 7%, #000 95%, transparent);
+#estate:not(.inside) #wash {
+  background:
+    linear-gradient(180deg, #0a172a9e, transparent 23%, transparent 73%, #0b141e9e 100%),
+    linear-gradient(90deg, #07131ee6 0%, #172933a8 32%, #11242f16 59%, transparent 84%, #0b1e2c26 100%);
 }
 #intro h1 {
   font-kerning: normal;
@@ -1522,8 +1526,8 @@ figure .photoPrev {
     font-size: min(11.6vw, 6.7vh);
     white-space: nowrap;
   }
-  #scene:before {
-    mask-image: linear-gradient(transparent 32%, #000 50%, transparent 77%);
+  #estate:not(.inside) #wash {
+    background: linear-gradient(#091624ad, transparent 28%, transparent 48%, #09192473 65%, #0c1c28ed 100%);
   }
   #panel .zoomArea.enlarged {
     height: 43dvh;

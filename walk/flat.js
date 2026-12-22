@@ -1,8 +1,11 @@
 import { studio } from './studio.js'
+import { slidingDoors } from './windows.js'
 import { furnishingSet } from './props.js'
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
 import { softFurnishings } from './bedroom.js'
 import {
+  CanvasTexture,
+  SRGBColorSpace,
   DoubleSide,
   LatheGeometry,
   Mesh,
@@ -126,11 +129,67 @@ export function apartment(scene, settings, refresh) {
     [0.36, 0.35],
     [0, 0.35],
   ]
-  function books(x, y, z, rotate = 0) {
-    for (let i = 0; i < 3; i++) {
-      const a = rotate + i * 0.092
-      box(['trim', 'rust', 'sage'][i], x, y + 0.015 + i * 0.03, z, 0.205, 0.03, 0.276, a)
-      box('white', x, y + 0.015 + i * 0.03, z, 0.206, 0.023, 0.277, a)
+  // Separate boards, paper blocks and spines keep the edges visible at
+  // bedside height. The jackets are original typographic canvas textures.
+  const jackets = []
+  function books(x, y, z, rotate = 0, n = 3) {
+    const wrapped = estate && typeof window !== 'undefined'
+    if (wrapped && !jackets.length) {
+      for (const [name, caption, ink] of [
+        ['Bombay', 'ARCHITECTURE', '#20302f'],
+        ['FORM', 'STUDIES IN STONE', '#783d27'],
+        ['Garden', 'BOTANICAL PLATES', '#364940'],
+      ]) {
+        const page = document.createElement('canvas')
+        page.width = 384
+        page.height = 512
+        const ctx = page.getContext('2d')
+        ctx.fillStyle = ink
+        ctx.fillRect(0, 0, 384, 512)
+        ctx.strokeStyle = '#d9be92'
+        ctx.fillStyle = '#efe0c6'
+        ctx.textAlign = 'center'
+        ctx.lineWidth = 2
+        ctx.strokeRect(28, 23, 336, 466)
+        ctx.font = '60px Georgia, serif'
+        ctx.fillText(name, 196, 132)
+        ctx.font = '14px sans-serif'
+        ctx.fillText(caption, 196, 175)
+        for (let k = 0; k < 16; k++) {
+          ctx.beginPath()
+          ctx.ellipse(196, 320, 72, 93, (k * Math.PI) / 16, 0, Math.PI * 2)
+          ctx.stroke()
+        }
+        const map = new CanvasTexture(page)
+        map.colorSpace = SRGBColorSpace
+        map.anisotropy = 4
+        if (root.scale.x * root.scale.z < 0) {
+          map.repeat.x = -1
+          map.offset.x = 1
+        }
+        jackets.push(new MeshPhongMaterial({ name: 'print', map, shininess: 17, specular: 0x171514 }))
+      }
+    }
+    shade(x, z, 0.444, 0.43, y + 0.0018)
+    for (let i = 0; i < n; i++) {
+      const a = rotate + [0, -0.092, 0.083][i],
+        w = 0.216 - i * 0.009,
+        d = 0.289 - i * 0.015,
+        cy = y + 0.03 * i
+      const cover = ['trim', 'rust', 'sage'][i]
+      box(cover, x, cy + 0.0015, z, w, 0.003, d, a)
+      box('#e0d4bc', x, cy + 0.015, z, w - 0.009, 0.024, d - 0.008, a)
+      box(
+        cover,
+        x - (w / 2 - 0.002) * Math.cos(a),
+        cy + 0.015,
+        z + (w / 2 - 0.002) * Math.sin(a),
+        0.005,
+        0.026,
+        d,
+        a,
+      )
+      box(wrapped ? jackets[i] : cover, x, cy + 0.0285, z, w, 0.003, d, a)
     }
   }
   function bottle(x, y, z, material, height = 0.19) {
@@ -230,8 +289,10 @@ export function apartment(scene, settings, refresh) {
     floor.renderOrder = -1
     scene.add(floor)
   }
-  for (let x = 0.5; x < w; x += 1.18) box('#b5a18d', x, 0.001, 5, 0.006, 0.002, 10)
-  for (let z = 0; z < 10; z += 1.18) box('#b5a18d', w / 2, 0.001, z, w, 0.002, 0.006)
+  if (!estate) {
+    for (let x = 0.5; x < w; x += 1.18) box('#b5a18d', x, 0.001, 5, 0.006, 0.002, 10)
+    for (let z = 0; z < 10; z += 1.18) box('#b5a18d', w / 2, 0.001, z, w, 0.002, 0.006)
+  }
   box('white', w / 2, h + 0.06, 5, w, 0.12, 10)
   wall(w, 5, 0.14, 10, h)
   wall(w / 2, 10, w, 0.14, h)
@@ -270,6 +331,7 @@ export function apartment(scene, settings, refresh) {
   block(0.59, 7.69, 0.4, 0.4, 0.08)
   windowWall(1.5, 4, 6, false, h, 2.45)
   if (estate) {
+    slidingDoors(scene, { root, point, registerShape, mesh, box, cyl, texture }, h, settings)
     // Pane collision bounds leave only the open pair of sliding doors passable.
     block(1.5, 4.7, 0.11, 1.4)
     block(1.5, 8.7, 0.11, 2.6)
@@ -412,6 +474,7 @@ export function apartment(scene, settings, refresh) {
   } else sofa(mid, 9.23, seatingWidth)
   table(mid, 7.96, Math.min(0.98, living * 0.32))
   if (estate) {
+    books(mid, 0.455, 7.96, 0.53, 2)
     // Small bellied vase and fresh stems on the marble table.
     const vx = mid + 0.292
     shade(vx, 7.95, 0.255, 0.25, 0.457)
@@ -464,21 +527,37 @@ export function apartment(scene, settings, refresh) {
       if (i % 3 !== 1)
         for (let j = 0; j < 9; j++) {
           const angle = j * 2.4,
-            radius = 0.01 + 0.018 * (j / 8)
+            radius = 0.006 + 0.018 * (j / 8)
           orb(
             j % 2 ? '#f1e6ba' : '#fff1db',
             prev[0] + radius * Math.cos(angle),
             prev[1] + 0.018 * Math.sin(j * 3.62),
             prev[2] + radius * Math.sin(angle),
-            0.027,
-            0.029,
-            0.025,
+            0.034,
+            0.012,
+            0.021,
+            -angle,
+            0.44 * Math.sin(j + 1),
+            0.6 * Math.sin(angle),
           )
         }
     }
   }
-  for (let i = 0; i < 3; i++)
-    fixture(mid - 0.18 + 0.29 * i, 8 + Math.sin(i * 3.8) * 0.31, h, 2.44 - i * 0.13, 0.26 + i * 0.055)
+  if (estate) {
+    // Stagger the pendant heights and leave a clear sightline to the artwork.
+    const cx = mid - 0.24
+    cyl('brass', cx, h - 0.025, 7.94, 0.83, 0.046, 0.83)
+    cyl('darkwood', cx, h - 0.052, 7.94, 0.79, 0.012, 0.79)
+    for (const [x, z, y, r] of [
+      [-0.3, -0.09, 2.38, 0.235],
+      [0.13, 0.24, 2.56, 0.211],
+      [0.21, -0.19, 2.247, 0.323],
+    ]) {
+      fixture(cx + x, 7.94 + z, h - 0.055, y, r)
+    }
+  } else
+    for (let i = 0; i < 3; i++)
+      fixture(mid - 0.18 + 0.29 * i, 8 + Math.sin(i * 3.8) * 0.31, h, 2.44 - i * 0.13, 0.26 + i * 0.055)
   const sofaWallW = living - 0.25
   if (estate) {
     // Overlapping plaster soffit and recessed strip hide the curtain return.
@@ -521,7 +600,8 @@ export function apartment(scene, settings, refresh) {
     art(mid, 1.73, 9.78, Math.min(living * 0.59, 1.92), 0.97, 'south', Math.PI)
   }
   if (wide) {
-    plant(2.41, 9.15, 1.57)
+    plant(2.41, 9.15, 1.57, 0.017)
+    shade(2.41, 9.15, 0.79, 0.79, 0.023)
     block(2.41, 9.15, 0.63, 0.63, 0.11)
     // A separate reading corner leaves the route to the terrace and dining room open.
     const chairX = mid + 2.214,

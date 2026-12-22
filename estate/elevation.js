@@ -1,63 +1,8 @@
-import { facade } from './facade.js?v=arc1'
+import { facade } from './facade.js?v=photo1'
 import { examples } from './layout.js?v=arc1'
-// Reference coordinates in the original 1672 × 941 illustration. Each
-// knot gives x and its visible roof and podium heights, in pixels. The
-// storey index interpolates the curves and is independent of lift numbering.
-const columns = {
-  one: [
-    [790, 130, 806],
-    [795, 124, 811],
-    [810, 119, 814],
-    [823, 115, 816],
-    [833, 103, 823],
-    [841, 88, 835],
-    [845, 72, 840],
-    [858, 61, 844],
-    [879, 56, 846],
-    [897, 59, 844],
-    [910, 67, 839],
-    [917, 80, 831],
-    [925, 100, 820],
-    [942, 111, 813],
-    [965, 116, 811],
-    [979, 127, 803],
-  ],
-  view: [
-    [1050, 165, 803],
-    [1059, 156, 812],
-    [1077, 147, 817],
-    [1100, 140, 820],
-    [1137, 132, 824],
-    [1176, 129, 826],
-    [1200, 130, 825],
-    [1217, 134, 822],
-    [1225, 140, 811],
-  ],
-  crest: [
-    [1278, 282, 809],
-    [1291, 272, 817],
-    [1312, 264, 824],
-    [1338, 258, 830],
-    [1360, 254, 833],
-    [1390, 250, 839],
-    [1423, 248, 842],
-    [1443, 251, 840],
-    [1451, 257, 835],
-  ],
-}
+import { framing, pinPosition, levelAim, floorAt, ribbon } from './photograph.js?v=photo1'
 const mix = (a, b, t) => a + (b - a) * t
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n))
-const edges = (key, x) => {
-  const pts = columns[key]
-  const i = Math.max(
-    1,
-    pts.findIndex((p) => p[0] >= x),
-  )
-  const [a, b, c] = pts[i - 1],
-    [d, e, f] = pts[i]
-  return [mix(b, e, (x - a) / (d - a)), mix(c, f, (x - a) / (d - a))]
-}
-const centre = (t) => (columns[t.id][0][0] + columns[t.id].at(-1)[0]) / 2
 export function elevation(scene, towers, select, focusWing) {
   const still = scene.querySelector('img'),
     camera = scene.querySelector('#camera'),
@@ -78,27 +23,14 @@ export function elevation(scene, towers, select, focusWing) {
     tracking = false,
     phase = 'wide',
     reduced = false
-  const wide = () => {
-    const narrow = w / h < 0.91
-    const k = narrow ? Math.min(w / 754, (h * 0.6) / 846) : Math.min((h * 0.93) / 941, w / 1330)
-    const left = narrow
-      ? w / 2 - 1106 * k
-      : w > 1672 * k
-        ? w * 0.69 - 1114 * k
-        : clamp(w * 0.665 - 1114 * k, w - 1672 * k, 0)
-    return { x: left, y: narrow ? Math.max(96, h * 0.153) : h * 0.088, k, angle: 0 }
-  }
+  const wide = () => framing(w, h)
   function aim() {
     if (!tower) return wide()
     const close = phase === 'close',
       entering = phase === 'enter',
       wideView = wide()
     const tight = w / h < 0.91
-    const cx = centre(tower),
-      points = columns[tower.id],
-      span = points.at(-1)[0] - points[0][0]
-    const [top, bottom] = edges(tower.id, cx)
-    const cy = mix(bottom, top, (level - 0.5) / tower.count)
+    const { cx, cy, pitch } = levelAim(tower, level)
     const target = entering
       ? tight
         ? 0.485
@@ -111,14 +43,8 @@ export function elevation(scene, towers, select, focusWing) {
           ? tight
             ? 0.123
             : 0.174
-          : tight
-            ? 0.055
-            : 0.073
-    const k = Math.max(
-      wideView.k,
-      Math.min((w * 1.06) / span, (h * 0.09 * tower.count) / (bottom - top)),
-      (h * target * tower.count) / (bottom - top),
-    )
+          : 0.085
+    const k = Math.max(wideView.k, (h * target) / pitch)
     const ax = entering ? w * 0.5 : tight ? (w - 62) * 0.5 : w * (w / h > 1.85 ? 0.59 : 0.525)
     const ay = h * (entering ? 0.5 : tight ? (h < 670 ? 0.438 : 0.408) : 0.447)
     return { k, x: ax - cx * k, y: ay - cy * k, angle }
@@ -151,6 +77,7 @@ export function elevation(scene, towers, select, focusWing) {
   function preview(f) {
     clearTimeout(hoverTimer)
     hover = f
+    scene.classList.toggle('previewing', !!hover)
     paint()
     if (f)
       hoverTimer = setTimeout(() => {
@@ -171,36 +98,25 @@ export function elevation(scene, towers, select, focusWing) {
     if (!tower) {
       for (const [i, t] of towers.entries()) {
         const pin = pins.children[i]
-        pin.style.left = x + centre(t) * k + 'px'
-        pin.style.top = y + [283, 386, 476][i] * k + 'px'
+        const [px, py] = pinPosition(t)
+        pin.style.left = x + px * k + 'px'
+        pin.style.top = y + py * k + 'px'
       }
     }
     if (tower || hover) {
       const t = tower || hover.t,
         n = level || hover.n
-      const coords = columns[t.id],
-        mid = centre(t)
-      const stretch = phase === 'close' ? clamp((k / wide().k - 1) * 0.25, 0, 1) : 0
-      const drawPoint = (v, ratio) => {
-        const [top, bottom] = edges(t.id, v)
-        return [
-          x + (mid + (v - mid) * (1.027 + stretch * 0.04)) * k,
-          y + mix(bottom, top, (n - 0.5 + ratio * (1.42 + stretch * 0.65)) / t.count) * k,
-        ]
-      }
-      const left = coords[0][0],
-        right = coords.at(-1)[0]
+      const { cx, cy, pitch } = levelAim(t, n)
       if (tower) {
-        const [roof, base] = edges(t.id, mid)
-        const dh = ((base - roof) * k) / t.count
+        const dh = pitch * k
         detail = terraces.draw(
           w,
           h,
           t,
           n,
-          x + mid * k,
-          y + base * k - (n - 0.5) * dh,
-          (right - left) * k,
+          x + cx * k,
+          y + cy * k,
+          pitch * wide().k,
           dh,
           phase === 'enter',
           moving,
@@ -234,85 +150,11 @@ export function elevation(scene, towers, select, focusWing) {
           return
         }
       }
-      // Lift the illuminated façade ribbon out from the adjacent storeys.
-      const path = new Path2D()
-      const rail = (curve, offset, reverse = false) => {
-        for (let i = 0; i <= 90; i++) {
-          let v = mix(left, right, (reverse ? 90 - i : i) / 90)
-          const point = drawPoint(v, offset)
-          if (i === 0 && !reverse) curve.moveTo(...point)
-          else curve.lineTo(...point)
-        }
-      }
-      rail(path, 0.5)
-      rail(path, -0.5, true)
-      path.closePath()
-      pen.save()
-      pen.shadowColor = '#160d059c'
-      pen.shadowBlur = 9
-      pen.shadowOffsetY = tower ? 7 : 2
-      pen.fillStyle = '#d9a560'
-      pen.fill(path)
-      pen.shadowColor = 'transparent'
-      pen.clip(path)
-      if (still.naturalWidth) {
-        const sx = still.naturalWidth / 1672,
-          sy = still.naturalHeight / 941
-        for (let i = 0; i < 100; i++) {
-          const v = mix(left, right, i / 100),
-            [a, b] = edges(t.id, v),
-            [l, top] = drawPoint(v, 0.5),
-            [r] = drawPoint(v + (right - left) / 100, 0.5)
-          const [, bt] = drawPoint(v, -0.5)
-          pen.drawImage(
-            still,
-            v * sx,
-            mix(b, a, n / t.count) * sy,
-            ((right - left) / 100 + 0.12) * sx,
-            ((b - a) / t.count) * sy,
-            l,
-            top - 1,
-            r - l + 1,
-            bt - top + 2,
-          )
-        }
-      }
-      const glaze = pen.createLinearGradient(x + left * k, 0, x + right * k, 0)
-      glaze.addColorStop(0, '#ffd091bd')
-      glaze.addColorStop(0.47, '#f8ad4670')
-      glaze.addColorStop(0.81, '#ffe9b1a6')
-      glaze.addColorStop(1, '#f6b45694')
-      pen.fillStyle = glaze
-      pen.fill(path)
-      if (stretch > 0.08) {
-        const glass = new Path2D()
-        rail(glass, -0.035)
-        rail(glass, -0.4, true)
-        glass.closePath()
-        pen.fillStyle = 'rgba(13,40,56,.28)'
-        pen.fill(glass)
-        for (let i = 0; i <= 68; i++) {
-          const u = mix(left, right, i / 68)
-          pen.beginPath()
-          pen.moveTo(...drawPoint(u, -0.42))
-          pen.lineTo(...drawPoint(u, i % 4 ? -0.035 : 0.48))
-          pen.lineWidth = i % 4 ? 0.7 : 2
-          pen.strokeStyle = i % 4 ? '#ffeac590' : '#f8f2d9d9'
-          pen.stroke()
-        }
-        pen.beginPath()
-        rail(pen, -0.035)
-        pen.lineWidth = 1.4
-        pen.strokeStyle = '#ffedca'
-        pen.stroke()
-      }
-      pen.restore()
-      pen.strokeStyle = '#fff1c0'
-      pen.lineWidth = tower ? 2 : 1.5
-      pen.stroke(path)
-      if (tower) {
-        const [xn, yn] = drawPoint(mid, 0.5)
-        tag = { x: xn, y: yn - 25 }
+      pen.globalAlpha = 1 - (detail?.alpha || 0)
+      const stripe = ribbon(pen, pose, t, n, tower, still)
+      if (stripe) {
+        const { x: xn, y: yn } = stripe
+        if (tower) tag = { x: xn, y: yn - 25 }
         pen.fillStyle = '#191f24ec'
         pen.beginPath()
         pen.roundRect(xn - 32, yn - 39, 64, 28, 15)
@@ -327,6 +169,7 @@ export function elevation(scene, towers, select, focusWing) {
         pen.fillStyle = '#fff8e6'
         pen.fillText('L ' + String(n).padStart(2, '0'), xn, yn - 20)
       }
+      pen.globalAlpha = 1
     }
   }
   function at(x, y) {
@@ -335,22 +178,8 @@ export function elevation(scene, towers, select, focusWing) {
     const px = (x - pose.x) / pose.k,
       py = (y - pose.y) / pose.k
     for (const t of tower ? [tower] : towers) {
-      const pts = columns[t.id],
-        lo = pts[0][0],
-        hi = pts.at(-1)[0]
-      if (px < lo - 8 || px > hi + 8) continue
-      const [top, bottom] = edges(t.id, clamp(px, lo, hi))
-      if (py < top - 10 || py > bottom + 8) continue
-      const n = clamp(Math.ceil(((bottom - py) / (bottom - top)) * t.count), 1, t.count)
-      return {
-        t,
-        n:
-          level &&
-          Math.abs(n - level) < 2 &&
-          Math.abs(((bottom - py) / (bottom - top)) * t.count - level + 0.5) < 1.12
-            ? level
-            : n,
-      }
+      const n = floorAt(t, px, py)
+      if (n) return { t, n: level && Math.abs(n - level) < 2 ? level : n }
     }
   }
   function resize() {
@@ -382,6 +211,7 @@ export function elevation(scene, towers, select, focusWing) {
     tower = t
     level = n
     hover = null
+    scene.classList.remove('previewing')
     clearTimeout(delay)
     phase = t ? (instant ? 'close' : 'browse') : 'wide'
     pins.hidden = !!tower

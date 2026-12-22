@@ -173,6 +173,16 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
         vec2 uvM = ax.y > max(ax.z,ax.x) ? localPoint.xz :
           (ax.z > ax.x ? localPoint.xy : localPoint.zy);
         vec3 base = texture2D(map,uvM / surface.z).rgb;
+        if(objectScale.x>10. && abs(localPoint.y)<.0001 && ax.y>.9) {
+          // Thin grout stays visible at oblique angles without a mesh
+          // narrower than a screen pixel flickering against the marble.
+          vec2 slab=uvM-vec2(.5,0.);
+          vec2 seam=abs(fract(slab/1.18+.5)-.5)*1.18;
+          vec2 pixel=max(fwidth(slab),vec2(.0001));
+          vec2 line=1.-smoothstep(vec2(.0006),.0020+.53*pixel,seam);
+          line*=min(vec2(1.),.003/pixel);
+          base*=1.-.38*max(line.x,line.y);
+        }
         // Fine-grained limewash modulates the wall colour just slightly.
         diffuseColor.rgb *= surface.x<-.5 ? clamp(.87+base*.43,.87,1.14) : base;
         if(surface.x > .5) {
@@ -471,13 +481,13 @@ export function studio(scene, width, depth, settings, refresh) {
             varying vec3 unit;
             void main(){
               float v=max(0.,dot(normalize(n),normalize(eye)));
-              vec3 diffuse=mix(vec3(.38,.22,.089),vec3(1.5,1.12,.79),pow(v,.88));
+              vec3 diffuse=mix(vec3(.18,.105,.055),vec3(1.76,1.24,.86),pow(v,1.6));
               float diffuser=.56+.44*(1.-4.*unit.y*unit.y);
-              float ribs=sin(atan(unit.x,unit.z)*40.);
-              gl_FragColor=vec4(diffuse*(.94+.06*ribs)*mix(1.,lampRadiance*diffuser,step(1.01,lampRadiance)),1.);
+              float ribs=sin(atan(unit.x,unit.z)*58.);
+              gl_FragColor=vec4(diffuse*(.84+.16*ribs)*mix(1.,lampRadiance*diffuser,step(1.01,lampRadiance)),1.);
               #include <colorspace_fragment>
             }`,
-          uniforms: { lampRadiance: { value: residence ? 3.73 : 1 } },
+          uniforms: { lampRadiance: { value: residence ? 2.78 : 1 } },
         })
         opal.name = 'opal'
         materials.set(id, opal)
@@ -673,8 +683,8 @@ export function studio(scene, width, depth, settings, refresh) {
         side: T.BackSide,
         depthWrite: false,
         uniforms: {
-          shore: { value: texture('shore', 'estate/images/sea1.webp') },
-          urban: { value: texture('urban', 'estate/images/worli.webp') },
+          shore: { value: texture('shore', 'estate/images/sea-wide.webp') },
+          urban: { value: texture('cityWide', 'estate/images/mumbai-wide.webp') },
           altitude: { value: altitude },
           shift: { value: shift },
           coast: { value: coast },
@@ -708,24 +718,21 @@ export function studio(scene, width, depth, settings, refresh) {
             float run=(eye.x-1.5)/max(.001,-unit.x);
             bool terrace=eye.z>4. && (eye.x<=1.5 || (unit.x<0. && eye.z+unit.z*run>=4.));
             float a=terrace ? atan(-unit.z,-unit.x) : atan(unit.x,-unit.z);
-            // Rectilinear mapping through the centre of the window keeps
-            // verticals upright. Compress only near the photographic edges.
-            float span=tan(clamp(a,-1.52,1.52));
-            // The waterline crosses the full pane. Map the wider shore
-            // photograph cylindrically to keep the bridge deck continuous
-            // without expanding a tiny strip of sea at oblique angles.
+            // Uniform horizontal scale across the entire balcony keeps
+            // buildings near the edges distinct as the camera pans.
             bool sea=terrace==coast;
-            float u=sea ? .5+shift*.6+.336*a : .5+shift+.47*tanh(span*1.67);
-            float rise=tan(clamp(h,-1.30,1.30))*sqrt(1.+min(1.25,span*span));
-            float v=sea ? .476+tan(clamp(h,-1.3,1.3))*.736+altitude*.177 : .485+rise*1.02+altitude*.235;
-            vec2 uv=vec2(sea ? clamp(u,.002,.998) : bounds(u),bounds(v));
+            float u=.50+shift*.43+a*(sea?.275:.298);
+            float v=sea ? .580+h*.590+altitude*.152 : .475+h*.730+altitude*.141;
+            vec2 uv=vec2(clamp(u,.001,.999),bounds(v));
             vec3 color=sea ? texture2D(shore,uv).rgb : texture2D(urban,uv).rgb*vec3(1.08,.98,.92);
             color=mix(color,vec3(.25,.38,.56),smoothstep(.91,1.48,v));
             color=mix(color,vec3(.044,.058,.066),smoothstep(.0,.59,-v));
             // Calibrate these LDR backplates to the daylight exposure of
             // the room. This models exterior radiance, not measured HDR.
             float exteriorY=dot(color,vec3(.2126,.7152,.0722));
-            color*=mix(1.40,2.87,smoothstep(.055,.69,exteriorY));
+            if(!sea)color=mix(vec3(exteriorY),color,.79);
+            else color*=vec3(1.31,1.39,1.54);
+            color*=mix(1.60,sea?2.85:2.68,smoothstep(.055,.59,exteriorY));
             color+=vec3(.052,.065,.084)*smoothstep(.03,.46,v);
             gl_FragColor=vec4(color,1.);
             #include <colorspace_fragment>
@@ -735,44 +742,6 @@ export function studio(scene, width, depth, settings, refresh) {
     sky.position.set(width * 0.5, 1.6, depth * 0.5)
     sky.renderOrder = 1
     root.add(sky)
-
-    // Near towers are meshes, with a band of windows from the same city
-    // texture. Ground moves down by one window pitch per storey. Their
-    // varying distance creates parallax when walking along the balcony.
-    const material = new T.ShaderMaterial({
-      transparent: true,
-      uniforms: { pattern: { value: texture('urban') } },
-      vertexShader: `
-        varying vec2 coord;
-        varying float facing;
-        void main(){
-          coord=uv;
-          facing=normal.y>.5 ? 2. : normal.x>.5 ? .77 : normal.z>.5 ? 1. : .65;
-          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-        }`,
-      fragmentShader: `
-        uniform sampler2D pattern;
-        varying vec2 coord;
-        varying float facing;
-        void main(){
-          vec3 ink=texture2D(pattern,vec2(.818+coord.x*.098,.29+.38*coord.y)).rgb;
-          ink=mix(ink*vec3(1.05,.97,.9)*facing,vec3(.32,.36,.42),.14);
-          if(facing>1.5)ink=vec3(.28,.27,.25);
-          gl_FragColor=vec4(ink*1.76+vec3(.052,.065,.084), facing>1.5?1.:smoothstep(.0,.46,coord.y));
-          #include <colorspace_fragment>
-        }`,
-      depthWrite: false,
-    })
-    for (const [side, at, lower, span, levels] of [
-      [-1, 12, -48, 5.3, 29],
-      [1, 25, -34, 3.9, 38],
-    ]) {
-      const shape = new T.Mesh(new T.BoxGeometry(span, 26, span), material)
-      const x = side * at + width / 2
-      const offset = (levels - level) * 0.54 - 13
-      shape.position.set(coast ? x : lower, offset, coast ? lower : x)
-      root.add(shape)
-    }
   }
   let seed = 34
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -838,11 +807,13 @@ export function studio(scene, width, depth, settings, refresh) {
     cyl('marble', x, y, z, r, 0.07, r)
     cyl('brass', x, y - 0.035, z, r * 0.992, 0.018, r * 0.992)
     block(x, z, r * 0.77, r * 0.77, 0.13)
-    box('#ede1c7', x, y + 0.057, z, r * 0.32, 0.04, r * 0.26, 0.26)
-    box('trim', x, y + 0.08, z, r * 0.325, 0.006, r * 0.265, 0.26)
-    box('#b59266', x, y + 0.098, z, r * 0.23, 0.03, r * 0.22, 0.1)
-    box('trim', x, y + 0.115, z, r * 0.237, 0.005, r * 0.224, 0.1)
-    box('brass', x, y + 0.118, z, r * 0.13, 0.002, r * 0.018, 0.1)
+    if (!residence) {
+      box('#ede1c7', x, y + 0.057, z, r * 0.32, 0.04, r * 0.26, 0.26)
+      box('trim', x, y + 0.08, z, r * 0.325, 0.006, r * 0.265, 0.26)
+      box('#b59266', x, y + 0.098, z, r * 0.23, 0.03, r * 0.22, 0.1)
+      box('trim', x, y + 0.115, z, r * 0.237, 0.005, r * 0.224, 0.1)
+      box('brass', x, y + 0.118, z, r * 0.13, 0.002, r * 0.018, 0.1)
+    } else shade(x - r * 0.27, z + 0.02, 0.235, 0.235, y + 0.037)
     cyl('brass', x - r * 0.27, y + 0.046, z + 0.02, r * 0.17, 0.012, r * 0.17)
     cyl('stone', x - r * 0.27, y + 0.108, z + 0.02, r * 0.127, 0.115, r * 0.127)
     cyl('darkwood', x - r * 0.27, y + 0.167, z + 0.02, r * 0.1, 0.004, r * 0.1)
@@ -1011,6 +982,7 @@ export function studio(scene, width, depth, settings, refresh) {
       far: 42,
     })
     sun.shadow.mapSize.setScalar(residence && settings.ultra ? 3072 : innerWidth < 650 ? 1024 : 2048)
+    if (residence) sun.shadow.radius = settings.ultra ? 3.15 : 1.9
     sun.shadow.bias = residence ? -0.000075 : -0.00018
     sun.shadow.normalBias = residence ? (settings.ultra ? 0.005 : 0.011) : settings.ultra ? 0.009 : 0.018
     scene.add(sun, sun.target)

@@ -9,13 +9,14 @@ varying vec2 st;
 uniform sampler2D depthMap;
 uniform vec2 pixel;
 uniform vec4 view;
+uniform float lensShift;
 float distanceAt(vec2 uv){
   float z=texture2D(depthMap,uv).r;
   return view.x/(view.y-z);
 }
 vec3 cameraPoint(vec2 uv) {
   float d=distanceAt(uv);
-  return vec3((uv*2.-1.)*view.zw*d,-d);
+  return vec3((uv*2.-1.+vec2(0.,lensShift))*view.zw*d,-d);
 }
 `
 const contact =
@@ -150,6 +151,7 @@ export function fineDetail(renderer) {
     pixel: { value: new T.Vector2() },
     tap: { value: new T.Vector2() },
     view: { value: new T.Vector4() },
+    lensShift: { value: 0 },
     quality: { value: 1 },
     glow: { value: 0 },
     delta: { value: new T.Vector2() },
@@ -211,6 +213,7 @@ export function fineDetail(renderer) {
   function draw(scene, camera, w, h, active = false) {
     if (width !== w || height !== h) allocate(w, h)
     const { near, far, projectionMatrix: m } = camera
+    uniforms.lensShift.value = m.elements[9]
     uniforms.view.value.set(
       (near * far) / (far - near),
       far / (far - near),
