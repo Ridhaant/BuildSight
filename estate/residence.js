@@ -16,7 +16,7 @@ let resources
 export function warmup() {
   if (!resources) {
     resources = Promise.all([
-      import('../tour/engine.js?v=motion1').then((module) => {
+      import('../tour/engine.js?v=light1').then((module) => {
         module.preloadProps?.()?.catch(() => {})
         return module
       }),

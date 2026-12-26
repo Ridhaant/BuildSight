@@ -65,7 +65,7 @@ export function slidingDoors(scene, studio, h, settings) {
     cyl('darkwood', 1.642, 1.052, z, 0.029, 0.233, 0.029)
   }
   for (const z of [4.29, 9.71]) box('trim', 1.72, h - 0.16, z, 0.34, 0.024, 0.05)
-  if (!settings.reflections) return
+  if (!settings.reflections) return fabric
   // Reflection travels with the eye and is projected onto the two closed
   // panes. Exclude all layer-one mirrors from the reflection camera.
   const size = settings.ultra ? 640 : 320
@@ -118,4 +118,5 @@ export function slidingDoors(scene, studio, h, settings) {
   panel.userData.glazing = true
   panel.renderOrder = 1
   scene.add(panel)
+  return fabric
 }

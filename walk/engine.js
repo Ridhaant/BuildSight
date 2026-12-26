@@ -10,6 +10,7 @@ const clamp = (v, min, max) => Math.max(min, Math.min(v, max))
 const distance = (a, b) => Math.hypot(b.x - a.x, b.z - a.z)
 const smooth = (t) => t * t * (3 - 2 * t)
 function release(scene) {
+  scene?.userData.probes?.reset()
   const resources = new Set()
   scene?.traverse((obj) => {
     if (obj.isReflector) resources.add(obj.getRenderTarget())
@@ -183,6 +184,8 @@ export function createTour(host, { estate = false } = {}) {
   }
   on(canvas, 'webglcontextlost', resetDisplay)
   on(canvas, 'webglcontextrestored', () => {
+    scene?.userData.probes?.reset()
+    if (scene) scene.userData.captureRooms = true
     renderer.shadowMap.needsUpdate = true
     refresh()
   })
@@ -274,13 +277,19 @@ export function createTour(host, { estate = false } = {}) {
           const instance = scene
           const assets = instance.userData
           assets.waiting = true
-          assets.appearance = Promise.race([
-            Promise.allSettled([assets.propsReady, ...(assets.mapsPending || [])]),
-            new Promise((resolve) => setTimeout(resolve, 1600)),
-          ]).then(() => {
-            assets.waiting = false
-            if (!dead && scene === instance) refresh()
-          })
+          const ready = Promise.allSettled([assets.propsReady, ...(assets.mapsPending || [])])
+          if (assets.probes)
+            ready.then(() => {
+              if (dead || instance !== scene) return
+              assets.captureRooms = true
+              refresh()
+            })
+          assets.appearance = Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 1600))]).then(
+            () => {
+              assets.waiting = false
+              if (!dead && scene === instance) refresh()
+            },
+          )
         }
         if (scene.userData.propsReady) {
           const instance = scene
@@ -528,6 +537,14 @@ export function createTour(host, { estate = false } = {}) {
             ? full && Math.abs(pose.x - obj.position.x) < 9
             : distance(pose, obj.position) < 2.85
       }
+    if (scene.userData.captureRooms) {
+      scene.userData.captureRooms = false
+      scene.userData.probes?.bake(renderer)
+    }
+    if (scene.userData.moveDoors) {
+      const opened = String(scene.userData.moveDoors(pose))
+      if (host.dataset.openDoors !== opened) host.dataset.openDoors = opened
+    } else if (host.dataset.openDoors) delete host.dataset.openDoors
     draw(active, elapsed)
     pin()
     host.dataset.camera = [pose.x, pose.z, pose.yaw, pose.pitch].map((n) => n.toFixed(3)).join(',')
@@ -701,7 +718,7 @@ export function createTour(host, { estate = false } = {}) {
     dead = true
     resetDisplay()
     display?.destroy()
-    for (const name of ['furniture', 'quality', 'hdr']) delete host.dataset[name]
+    for (const name of ['furniture', 'quality', 'hdr', 'openDoors']) delete host.dataset[name]
     controller.abort()
     cancelAnimationFrame(raf)
     release(scene)

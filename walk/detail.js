@@ -1,7 +1,8 @@
 import * as T from 'three'
 
 // A scene-linear capture remains unclipped until the output transform.
-// Camera motion skips depth-based contact shading to keep navigation responsive.
+// Fixed 4K uses the same shading while moving. Adaptive rendering can
+// temporarily skip diffuse transport to keep the controls responsive.
 const vertexShader = `varying vec2 st;
 void main(){ st=uv; gl_Position=vec4(position.xy,0.,1.); }`
 const depth = `
@@ -22,9 +23,10 @@ vec3 cameraPoint(vec2 uv) {
 const contact =
   depth +
   `
+uniform sampler2D lit;
 void main(){
   vec3 p=cameraPoint(st);
-  if(-p.z>16. || p.z>-.09) {gl_FragColor=vec4(1.); return;}
+  if(-p.z>16. || p.z>-.09) {gl_FragColor=vec4(0.,0.,0.,1.); return;}
   // Recover local normal from the less discontinuous side on each axis.
   vec2 du=vec2(pixel.x,0.),dv=vec2(0.,pixel.y);
   vec3 l=p-cameraPoint(st-du),r=cameraPoint(st+du)-p;
@@ -34,17 +36,23 @@ void main(){
   float phase=6.28318*fract(dot(floor(gl_FragCoord.xy),vec2(.127,.427)));
   vec2 axis=vec2(cos(phase),sin(phase));
   float sum=0.;
+  vec3 irradiance=vec3(0.);
   for(int i=0;i<16;i++){
     float u=(float(i)+.6)/16.;
     vec2 at=st+axis*radius*(u*.82+.18)*u;
     vec3 delta=cameraPoint(at)-p;
     float d2=dot(delta,delta);
     float cosine=max(dot(delta,n)-.003,0.)*inversesqrt(d2+.00001);
-    sum+=max(cosine-.085,0.)*max(1.-d2*2.7,0.);
+    // A near, visible surface both blocks light and returns a fraction
+    // of its own radiance. The range cutoff avoids sampling distant sky.
+    float hit=max(cosine-.067,0.)*max(1.-d2*2.65,0.);
+    sum+=hit;
+    vec3 bounce=texture2D(lit,at).rgb;
+    irradiance+=hit*min(bounce,vec3(2.4));
     axis=mat2(-.73739,.67549,-.67549,-.73739)*axis;
   }
-  float ao=exp2(-sum*.398);
-  gl_FragColor=vec4(ao,ao,ao,1.);
+  float ao=exp2(-sum*.418);
+  gl_FragColor=vec4(sqrt(irradiance*.066),ao);
 }`
 const combine =
   depth +
@@ -80,22 +88,46 @@ vec3 expose(vec3 color){
     return min(value,knee)+.60*(1.-1./(1.+d/.60+d*d*.96));
   #endif
 }
+// One-frame edge reconstruction keeps the glass rails, thin curtain tracks
+// and cabinet gaps stable during a turn. No history buffer or motion trails.
+float edgeLuma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+vec3 edgeResolve(vec2 p){
+  vec3 center=texture2D(lit,p).rgb;
+  float l=edgeLuma(center);
+  vec2 u=vec2(pixel.x,0.), v=vec2(0.,pixel.y);
+  float n=edgeLuma(texture2D(lit,p+v).rgb), s=edgeLuma(texture2D(lit,p-v).rgb);
+  float e=edgeLuma(texture2D(lit,p+u).rgb), w=edgeLuma(texture2D(lit,p-u).rgb);
+  float high=max(l,max(max(n,s),max(e,w)));
+  float low=min(l,min(min(n,s),min(e,w)));
+  float contrast=high-low;
+  if(contrast<max(.035,high*.31))return center;
+  vec2 tangent=vec2(s-n,e-w);
+  tangent/=max(.001,max(abs(tangent.x),abs(tangent.y)));
+  vec2 d=pixel*tangent;
+  vec3 along=(texture2D(lit,p+.66*d).rgb+texture2D(lit,p-.66*d).rgb)*.5;
+  float line=clamp(abs(n+s+e+w-4.*l)/(2.*contrast),0.,1.);
+  vec3 sub=texture2D(lit,p+.29*pixel).rgb+texture2D(lit,p-.29*pixel).rgb;
+  return mix(mix(center,along,.46),.5*sub,line*.72);
+}
 void main(){
-  vec3 color=texture2D(lit,st).rgb;
+  vec3 color=edgeResolve(st);
   if(quality>.5){
     float center=distanceAt(st);
-    float total=.0, weight=.0;
+    vec4 total=vec4(.0);
+    float weight=.0;
     // Avoid leaking contact shadows onto the sky through a window frame.
     if(center<16.){
       for (int i=-1;i<=1;i++) for (int j=-1;j<=1;j++){
         vec2 v=st+vec2(float(i),float(j))*tap;
         float d=abs(distanceAt(v)-center);
         float w=1./(1.+d*87.+.42*float(i*i+j*j));
-        total+=texture2D(visibility,v).r*w;
+        total+=texture2D(visibility,v)*w;
         weight+=w;
       }
-      float ao=total/max(weight,.0001);
-      color*=mix(vec3(.16,.17,.185),vec3(1.),ao);
+      total/=max(weight,.0001);
+      vec3 bounced=total.rgb*total.rgb;
+      color*=mix(vec3(.16,.17,.185),vec3(1.),total.a);
+      color+=bounced*(.016+.65*min(color,vec3(.59)));
     }
   }
   if(glow>.0)color+=texture2D(radiance,st).rgb*glow;
@@ -204,7 +236,7 @@ export function fineDetail(renderer) {
     const k = Math.min(1, Math.sqrt(960000 / (w * h)))
     const x = Math.max(1, Math.round(w * k)),
       y = Math.max(1, Math.round(h * k))
-    occlusion = new T.WebGLRenderTarget(x, y, { depthBuffer: false, format: T.RedFormat })
+    occlusion = new T.WebGLRenderTarget(x, y, { depthBuffer: false, format: T.RGBAFormat })
     if (floating) {
       const size = Math.min(1 / 4, Math.sqrt(350000 / (w * h)))
       bright = new T.WebGLRenderTarget(Math.max(1, Math.round(w * size)), Math.max(1, Math.round(h * size)), {

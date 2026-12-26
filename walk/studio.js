@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { roomReflections, probeFunctions, probeLighting } from './reflections.js'
 import { daylightField } from './light-field.js'
 
 // Bake a soft local occlusion volume once for this furnished plan. One trilinear
@@ -117,7 +118,12 @@ function contactVolume(width, depth, batches, lamps, residence, sunlight) {
 function finishSurface(mat, volume, mirror, residence, imported = false) {
   const { fabric, panel, pitch, micro } = mat.userData
   const sheen = mat.userData.sheen ?? (residence && mat.shininess > 35 ? 0.2 : 0)
+  const reflective = volume.probes && sheen > 0.065 && !panel
   mat.onBeforeCompile = (shader) => {
+    if (reflective) {
+      Object.assign(shader.uniforms, volume.probes.uniforms)
+      shader.uniforms.metal = { value: mat.userData.metal || 0 }
+    }
     shader.uniforms.contactMap = { value: volume.texture }
     shader.uniforms.volumeScale = { value: volume.scale }
     shader.uniforms.mirror = { value: mirror }
@@ -158,6 +164,7 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
       `
       uniform highp sampler3D contactMap;
       uniform vec3 volumeScale;
+      ${reflective ? probeFunctions : ''}
       ${residence ? 'uniform highp sampler3D apertureMap; uniform vec3 apertureScale;' : ''}
       ${micro ? 'uniform sampler2D microMap;' : ''}
     ` +
@@ -310,6 +317,7 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
           outgoingLight+=vec3(1.44,1.11,.74)*surface.w*spread*spread*contact*refl.y;
         }
       }
+      ${reflective ? probeLighting : ''}
       // Keep linear radiance intact until the display or export transform.
       `
           : ''
@@ -322,6 +330,7 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
     (residence ? 'world-interior' : 'base-interior') +
     (imported ? '-uv' : '') +
     (mat.userData.slate ? '-slate' : '') +
+    (reflective ? '-reflection' : '') +
     (micro ? '-grain' : '') +
     (fabric ? '-soft' : '')
 }
@@ -426,7 +435,7 @@ export function studio(scene, width, depth, settings, refresh) {
   }
   const oak = media.veneer ? 'veneer' : 'oak'
   const palette = {
-    wood: [media.veneer ? '#e2c5b1' : '#f6eee4', oak, 1.84, 0.09],
+    wood: [media.veneer ? '#e2c5b1' : '#f6eee4', oak, 1.84, 0.115],
     darkwood: ['#896248', oak, 1.84, 0.09],
     floorboards: ['#f5ece5', media.planks ? 'planks' : 'oak', 2.75, 0.15],
     stone: ['#f7f6f5', 'stone', 2.35, 0.16],
@@ -521,6 +530,7 @@ export function studio(scene, width, depth, settings, refresh) {
       if (id === 'light' && residence) m.color.setRGB(6.1, 4.73, 2.99)
       m.userData = {
         fabric: key === 'linen' ? 1 : key === 'plaster' ? -1 : 0,
+        metal: id === 'brass' ? 0.82 : 0,
         panel: id === 'glass' ? 1 : 0,
         pitch,
         sheen,
@@ -880,6 +890,30 @@ export function studio(scene, width, depth, settings, refresh) {
   function art(x, y, z, w, h, id = 'west', yaw = 0) {
     box('brass', x, y, z, w + 0.07, h + 0.07, 0.052, yaw)
     box('white', x + Math.sin(yaw) * 0.04, y, z + Math.cos(yaw) * 0.04, w, h, 0.036, yaw)
+    if (residence) {
+      for (const s of [-1, 1]) {
+        box(
+          'darkwood',
+          x + s * (w / 2 + 0.017) * Math.cos(yaw) + Math.sin(yaw) * 0.053,
+          y,
+          z - s * (w / 2 + 0.017) * Math.sin(yaw) + Math.cos(yaw) * 0.053,
+          0.032,
+          h + 0.069,
+          0.057,
+          yaw,
+        )
+        box(
+          'darkwood',
+          x + Math.sin(yaw) * 0.053,
+          y + s * (h / 2 + 0.017),
+          z + Math.cos(yaw) * 0.053,
+          w,
+          0.032,
+          0.057,
+          yaw,
+        )
+      }
+    }
     box(
       residence
         ? new T.MeshPhongMaterial({
@@ -942,6 +976,10 @@ export function studio(scene, width, depth, settings, refresh) {
     const sunlight = new T.Vector3(-13, residence ? 6.4 : 6, azimuth)
     volume = contactVolume(width, depth, batches, lamps, residence, sunlight)
     volume.origin = root.position
+    if (residence && settings.reflections) {
+      volume.probes = roomReflections(scene, width, point, settings.ultra)
+      scene.userData.probes = volume.probes
+    }
     for (const mat of materials.values()) adaptMaterial(mat)
     adaptModel(root)
     // Free the shared volume with the first material on scene changes.

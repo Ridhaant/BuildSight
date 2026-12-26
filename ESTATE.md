@@ -14,6 +14,12 @@ Use **4K** in the tour header or open [a 4K residence](./?uhd=1#tower=view&level
 
 The renderer computes lighting and bloom in linear floating point where available. The motion path sends two byte planes per frame from WebGL to WebGPU, reconstructs the half-float channels and presents them on a supported extended-range canvas. This requires a display reporting high dynamic range, WebGPU extended tone mapping and working canvas transfers. If transfer is unavailable the viewer can use HDR stills or fall back to SDR. The tower overview and original photography remain SDR.
 
+### Materials and movement
+
+The furnished model renders a local reflection map in the living room, kitchen and main bedroom when the textures are ready on supported devices. The shader uses the reflected direction, room boundaries and material roughness to place highlights on fittings and finishes. The bedroom row shares one reflection map. Moving doors and small loose objects can differ from their static reflections. The floor, glass wall and nearby mirrors use separate planar views. Depth samples soften contacts and pick up colour from nearby visible surfaces. An edge filter works within the current frame without carrying over pixels from previous frames.
+
+The sliding doors are automatic in this model. They respond to distance and retract fully before the camera crosses a doorway. Furniture, doors, tableware, fitted kitchen details, upholstery and artwork are choices made for the simulation. They do not represent an inventory of an actual flat.
+
 ### Published design references
 
 These choices apply to four-bedroom examples of the indicated plan across levels. The original publications identify homes and designers. The tour assigns each finish to a sample plan. The publications do not establish that these plan codes belong to those homes.
@@ -21,6 +27,8 @@ These choices apply to four-bedroom examples of the indicated plan across levels
 - World View A1 uses navy seating, stone, muted blues and a mint guest room inspired by [LMC Architects’ level 42 Titan Hideaway](https://www.lodhagroup.com/blogs/design-and-architecture/contemporary-lodha-home-fluid-spaces-interior-design) and [Lodha’s film](https://www.youtube.com/watch?v=iGA30b4hh9M).
 - World Crest E1 draws on the soft blue textiles, teal headboard and pale cabinetry in [Asumi Rawat’s level 30 home](https://www.architecturaldigest.in/content/mumbai-4bhk-highrise-apartment-designed-asumi-rawat/).
 - World One N1 takes warm earth tones and rounded forms from [Shimona Bhansali’s level 51 House of Contours](https://www.lodhagroup.com/blogs/design-and-architecture/spectacular-spaces-house-of-contours-at-lodha-ciel).
+
+Layered curtains, nesting tables, timber and brass also draw on [a World View interior by Arriva Designs](https://www.re-thinkingthefuture.com/residentail-interior-design/12278-world-view-residence-by-arriva-designs/) and [a World Towers residence by PS Design](https://www.architecturaldigest.in/story/a-colourful-mumbai-home-thats-a-clever-manifestation-of-varied-personalities/). The individual objects in the model are independent designs.
 
 No room photography or video frames from these sources are packaged as textures or scans. The [World One sales centre experience](https://immersivedesignstudios.com/en/project/world_one_sales_center/) describes an on-site installation. No verifiable public whole-home scan was found for integration.
 

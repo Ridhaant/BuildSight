@@ -6,6 +6,8 @@ To browse the building, select **Explore floors**. Scroll or swipe vertically an
 
 Use the walking pad, tap the floor or use WASD. Drag to look around. **Rooms** opens the interactive floor plan, **Tour all** walks through the home and **Amenities** takes you into shared spaces.
 
+Bedroom and bathroom doors slide into the wall as you approach. Walk away to close them. The kitchen and dining area share the same continuous space. Try the [fitted kitchen](./?uhd=1#tower=view&level=42&wing=A1&section=walk&room=kitchen), [main bedroom](./?uhd=1#tower=view&level=42&wing=A1&section=walk&room=main) or [bathroom](./?uhd=1#tower=view&level=42&wing=A1&section=walk&room=bath).
+
 Try [World View A1 in 4K](./?uhd=1#tower=view&level=42&wing=A1&section=walk&room=living). **4K** keeps a fixed resolution while you walk, up to 3,840 pixels on the long edge and 8.29 MP. Supported displays and browsers can show HDR as you move. Turn off 4K for adaptive resolution on slower devices. In the sliders menu, choose **Save 4K HDR** for a 16-bit PQ PNG or **Save 4K** for a standard JPEG. The apartment and lighting are 3D visualizations. The opening photograph and window backdrops are SDR sources.
 
 The [World View A1](./#tower=view&level=42&wing=A1&section=walk&room=living), [World One N1](./#tower=one&level=51&wing=N1&section=walk&room=main) and [World Crest E1](./#tower=crest&level=30&wing=E1&section=walk&room=main) four-bedroom examples use finishes inspired by published homes. The sliders menu links to the original stories. The models and plan pairings are illustrative. No whole-flat 360° survey was available.

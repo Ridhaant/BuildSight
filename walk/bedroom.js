@@ -19,53 +19,72 @@ const clamp = (x) => min(1, max(0, x))
 const bell = (x) => exp(-x * x)
 const white = new Color(0xfff9f0)
 
-// Small seamless weave. Keep mipmaps to average the threads at room distance.
+// A reversible twill with varying yarn thickness. Both the fibres and their
+// surface normals are filtered as the camera recedes from the bed.
 function cotton() {
   const n = 256,
-    pixels = new Uint8Array(4 * n * n)
+    pixels = new Uint8Array(4 * n * n),
+    normals = new Uint8Array(pixels.length)
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
       const i = (y * n + x) * 4
-      const along = sin((2 * PI * x) / 4 + 0.4 * cos((8 * PI * y) / n))
-      const across = sin((2 * PI * y) / 4 + 0.4 * cos((6 * PI * x) / n))
-      const thread = cos((PI * x) / 4) * cos((PI * y) / 4)
-      const grain = 8 * cos((36 * PI * x) / n) + 6 * sin((56 * PI * y) / n)
-      const value = 209 + 10 * (along + across) + 14 * thread + grain
-      pixels[i] = pixels[i + 1] = pixels[i + 2] = value
+      const warp = (PI * y) / 2 + 0.46 * cos((6 * PI * x) / n)
+      const weft = (PI * x) / 2 + 0.38 * sin((8 * PI * y) / n)
+      const slub = sin((y * 74 * PI) / n + sin((x * 4 * PI) / n)) + 0.65 * cos((x * 92 * PI) / n)
+      const twill = sin(((abs((x % 32) - 16) + y) * PI) / 4 + 0.18 * slub)
+      const value = 212 + 6 * (cos(warp) + cos(weft)) + 23 * twill + 6 * slub
+      pixels[i] = pixels[i + 1] = pixels[i + 2] = min(255, value)
       pixels[i + 3] = 255
+      const dx = 0.35 * sin(weft) + (x % 32 < 16 ? -0.32 : 0.32) * twill
+      const dy = 0.35 * sin(warp) + 0.32 * twill
+      const scale = 127 / hypot(dx, dy, 1)
+      normals[i] = 128 + dx * scale
+      normals[i + 1] = 128 + dy * scale
+      normals[i + 2] = 128 + scale
+      normals[i + 3] = 255
     }
-  const tex = new DataTexture(pixels, n, n)
-  tex.wrapS = tex.wrapT = RepeatWrapping
-  tex.generateMipmaps = true
-  tex.minFilter = LinearMipmapLinearFilter
-  tex.magFilter = LinearFilter
-  tex.anisotropy = 4
-  tex.needsUpdate = true
+  function yarn(data) {
+    const tex = new DataTexture(data, n, n)
+    tex.wrapS = tex.wrapT = RepeatWrapping
+    tex.generateMipmaps = true
+    tex.minFilter = LinearMipmapLinearFilter
+    tex.magFilter = LinearFilter
+    tex.anisotropy = 4
+    tex.needsUpdate = true
+    return tex
+  }
   const mat = new MeshPhongMaterial({
     color: 0xfff5e8,
-    map: tex,
+    map: yarn(pixels),
+    normalMap: yarn(normals),
     vertexColors: true,
     side: DoubleSide,
     specular: 0x100e0c,
     shininess: 7,
   })
+  // Use the UV path in studio.js so the grain follows the textile over a
+  // rolled edge, a hanging corner or a tilted pillow.
+  mat.name = 'print'
+  mat.normalScale.setScalar(0.48)
   mat.userData = { fabric: 1, pitch: 0.27, sheen: 0.025, customFabric: true }
   return mat
 }
 
 // Each fabric assembly is one indexed mesh. Vertex tints describe thread colour,
 // shadow inside the seams, and the occlusion between layers of fabric.
-function panels() {
+function panels(woven = false) {
   const points = [],
     tints = [],
+    uv = [],
     indices = []
   return {
     grid(cols, rows, point, reverse = false) {
       const offset = points.length / 3
       for (let j = 0; j <= rows; j++)
         for (let i = 0; i <= cols; i++) {
-          const [x, y, z, color = white, light = 1] = point(i / cols, j / rows, i, j)
+          const [x, y, z, color = white, light = 1, s, t] = point(i / cols, j / rows, i, j)
           points.push(x, y, z)
+          if (woven) uv.push(s, t)
           tints.push(color.r * light, color.g * light, color.b * light)
           if (!i || !j) continue
           const a = offset + j * (cols + 1) + i,
@@ -80,6 +99,7 @@ function panels() {
       const geo = new BufferGeometry()
       geo.setAttribute('position', new Float32BufferAttribute(points, 3))
       geo.setAttribute('color', new Float32BufferAttribute(tints, 3))
+      if (woven) geo.setAttribute('uv', new Float32BufferAttribute(uv, 2))
       geo.setIndex(indices)
       geo.computeVertexNormals()
       return geo
@@ -104,16 +124,20 @@ function drape(size, phase, x, z, loft) {
   const billow = sin(s + 3 * z) + 0.57 * sin(x * 14 - 8 * z + phase)
   const wrinkle =
     0.008 * billow + 0.004 * cos(s * 2.26 + z * 8) + 0.003 * sin(x * 26 + z * 16 + 0.4 * cos(8 * z))
-  const flute = sin(23 * x + 18 * z + phase + 4 * skirt) + 0.33 * cos(48 * x - 35 * z + 6 * skirt)
+  // Folds on each hanging side are primarily vertical, curving outward
+  // towards the corners. The top of the mattress stays almost flat.
+  const along = dz > 0 ? sign * (abs(z) - dz + 0.146 * Math.atan2(dz, dx) + max(0, 2.298 - x)) : z
+  const flute =
+    sin(22 * along + phase + 3 * skirt + 0.67 * sin(7 * along)) + 0.44 * cos(43 * along - 3 * skirt)
   const fan = sin(17 * Math.atan2(dx, dz) + phase)
-  const wave = wrinkle + skirt * (0.053 * flute + corner * (0.11 * fan + 0.09))
+  const wave = wrinkle + skirt * (0.083 * flute + corner * (0.078 * fan + 0.046))
   const reach = (r + loft + wave) * sin(turn) + skirt * 0.084
   const height = 0.735 - r + (r + loft + wave) * cos(turn) - skirt * (0.98 + 0.045 * flute - 0.085 * corner)
   return [x - dx + edgeX * reach, height, z + sign * (edgeZ * reach - dz)]
 }
 
 function comforter(size, tint, phase, dense) {
-  const fabric = panels(),
+  const fabric = panels(true),
     cross = dense ? 84 : 52
   const length = size + 0.805
   const duvet = new Color(0xf6f2eb)
@@ -121,15 +145,17 @@ function comforter(size, tint, phase, dense) {
   const piping = new Color(0xc3b7a4)
   // Box-stitched down duvet. The quilt rises between rows of pinched thread.
   fabric.grid(dense ? 64 : 40, cross, (u, v) => {
-    const z = (v - 0.5) * length,
-      x = 0.822 + 1.928 * u + 0.012 * cos(z * 6 + phase)
+    const z = (v - 0.5) * (length + 0.052 * sin(6.1 * u + phase) + 0.019 * cos(21 * u)),
+      x = 0.822 + 1.928 * u + 0.012 * cos(z * 6 + phase) + 0.017 * u * sin(12 * z + 2 * phase)
     const seamX = abs(sin((x - 0.9 + 0.009 * sin(z * 8)) * 8.85))
     const seamZ = abs(sin((z + 0.008 * cos(x * 8)) * 9.1))
     const swell = Math.pow(seamX * seamZ, 0.58)
     const foldShadow = 0.35 * bell((x - 1.29) / 0.065)
     const throwShadow = 0.32 * bell((x - 1.917 - 0.05 * z) / 0.367)
-    const a = drape(size, phase, x, z, 0.026 * swell - 0.028 * bell((x - 0.824) / 0.08))
-    return [...a, duvet, 1.08 - 0.17 * (1 - swell) - foldShadow - throwShadow - 0.17 * abs(2 * v - 1) ** 7]
+    const pinch = bell(seamZ / 0.145) + bell(seamX / 0.145)
+    const a = drape(size, phase, x, z, 0.031 * swell - 0.004 * pinch - 0.028 * bell((x - 0.824) / 0.08))
+    const occlusion = 0.14 * pinch + foldShadow + throwShadow + 0.16 * abs(2 * v - 1) ** 7
+    return [...a, duvet, 0.93 + 0.16 * swell - occlusion, x * 7, z * 7]
   })
   // The top sheet wraps over the duvet at the head. Extra samples around the
   // rolled edges keep their profiles rounded in a close-up.
@@ -160,62 +186,112 @@ function comforter(size, tint, phase, dense) {
       ...drape(size, phase, x, z, dy + crease),
       i === 9 ? piping : fold,
       1 - 0.4 * bell((x - 0.815) / 0.147) - 0.32 * bell((x - 1.27) / 0.03) * clamp((i - 12) / 3),
+      u * 4.2,
+      z * 7,
     ]
   })
   const throwColor = new Color(tint),
     stripe = throwColor.clone().lerp(white, 0.35)
   // A heavy crosswise throw has a softer hand and hangs below the quilt.
-  const widthSegments = dense ? 40 : 24
-  fabric.grid(widthSegments, cross, (u, v, i) => {
-    const z = (v - 0.5) * (length + 0.24)
-    const x = 1.586 + 0.646 * u + 0.052 * z + 0.032 * sin(4 * z + phase) + 0.016 * sin(8 * z - u * 2)
+  const widthSegments = dense ? 44 : 30
+  function throwSurface(u, v, roll = 0) {
+    const z = (v - 0.5) * (length + 0.224 + 0.03 * cos(11 * u + phase)) + 0.017 * sin(8 * u)
+    const x =
+      1.57 +
+      0.646 * u +
+      0.056 * z +
+      0.04 * sin(4 * z + phase) +
+      0.019 * sin(8 * z - u * 2) +
+      (u < 0.5 ? 1 : -1) * roll * 0.013
     const width = min(u, 1 - u)
     const crest = sin(27 * u + z * 3.5 + 0.5 * cos(z * 8)) + 0.48 * cos(45 * u - z * 3.7)
     const crinkle = 0.008 * crest + 0.006 * cos(15 * u + z * 4)
     const lip = 0.014 * bell((width - 0.042) / 0.045)
     const trim = min(v, 1 - v)
-    const edge = (trim < 0.075 && (trim < 0.028 || trim > 0.05)) || min(i, widthSegments - i) === 2
-    const raise = 0.057 + lip + crinkle - 0.045 * bell(width / 0.027)
+    const edge = (trim < 0.07 && (trim < 0.021 || trim > 0.054)) || abs(width - 0.067) < 0.012
+    const tuck = 0.026 * bell((u - 0.38 - 0.09 * sin(4 * z + phase)) / 0.065) * bell((z - 0.45) / 0.68)
+    const raise = 0.053 + lip + crinkle + tuck - 0.026 * bell(width / 0.027) - roll * 0.047
     return [
       ...drape(size, phase, x, z, raise),
       edge ? stripe : throwColor,
-      1.03 + 0.06 * crest - 0.25 * bell(width / 0.03) - 0.13 * bell((width - 0.084) / 0.028),
+      1.03 + 0.06 * crest - 0.25 * bell(width / 0.03) - 0.13 * bell((width - 0.084) / 0.028) - roll * 0.44,
+      u * 2.49 + (u < 0.5 ? -1 : 1) * roll * 0.15,
+      z * 3.85,
     ]
+  }
+  fabric.grid(widthSegments + 2, cross, (u, v, i) => {
+    const position = (i - 1) / widthSegments
+    return throwSurface(clamp(position), v, position < 0 || position > 1 ? 1 : 0)
   })
+  // Knotted fringe. Each bundle hangs from its own point along the folded
+  // edge and tapers to a pair of loose strands, all in the same draw call.
+  for (const side of [0, 1]) {
+    const count = dense ? 54 : 36
+    for (let k = 0; k < count; k++) {
+      const u = (k + 0.5) / count
+      const [x, y, z] = throwSurface(u, side)
+      const turn = phase + k * 2.378
+      const drop = min(y - 0.052, 0.069 + 0.009 * cos(turn))
+      const splits = dense ? 2 : 1
+      for (let j = 0; j < splits; j++) {
+        const twist = j * PI + turn
+        fabric.grid(1, 4, (a, v) => {
+          const width = (dense ? 0.005 : 0.008) * (1.16 - 0.54 * v)
+          return [
+            x + (a - 0.5) * width + v * (0.007 * cos(turn) + 0.005 * sin(twist + v * 3)),
+            y - v * drop,
+            z + v * (0.006 * cos(twist + v * 4) + (side ? 1 : -1) * 0.011),
+            stripe,
+            0.86 + 0.13 * cos(twist + v * 5),
+            a * 0.036,
+            v * 0.51,
+          ]
+        })
+      }
+    }
+  }
   return fabric.build()
 }
 
 // Two panels converge into a welt. Draw in the centre of each edge while
 // leaving the four corners unstuffed and vary the direction of the creases.
 function pillow(tint, phase, dense) {
-  const g = panels(),
+  const g = panels(true),
     tone = new Color(tint),
     thread = tone.clone().lerp(white, 0.31)
-  const n = dense ? 28 : 20
+  const n = dense ? 32 : 22
   for (const side of [-1, 1])
     g.grid(
       n,
       n,
-      (u, v) => {
-        const a = 2 * u - 1,
-          b = 2 * v - 1
+      (u, v, i, j) => {
+        // Concentrate samples around the flange without subdividing the
+        // smooth middle. Both sides share the same outer boundary.
+        const a = sin(PI * (u - 0.5)),
+          b = sin(PI * (v - 0.5))
+        const seam = min(i, j, n - i, n - j)
         const t = 1 - a * a,
-          s = 1 - b * b,
-          rim = min(t, s)
-        const fullness = Math.pow(t * s, 0.4)
+          s = 1 - b * b
+        const fullness = Math.pow(t * s, 0.34)
         const pull =
           (sin(a * 17 + 3 * b + phase) + 0.44 * sin(a * 28 - b * 6)) * t * (1 - s) ** 3 +
           (cos(b * 16 - 5 * a + phase) + 0.38 * sin(24 * b + 3 * a)) * s * (1 - t) ** 3
-        const face = fullness * (0.489 + 0.057 * pull + 0.019 * sin(a * 4 + phase) * cos(b * 7))
-        const x = face * side + 0.033 * b * b + 0.021 * sin(4 * a + phase) * b
-        const y = b * (0.5 - 0.039 * t) + 0.014 * sin(a * 3 + phase) + 0.012 * pull
-        const z = a * (0.5 - 0.035 * s) + 0.005 * pull
+        const tuck = bell((a - 0.33 * sin(phase) - 0.19 * s) / 0.092) * bell((b - 0.85) / 0.4)
+        const corner = (a * b) ** 6
+        const wrinkle = 0.086 * pull - 0.096 * tuck + 0.024 * sin(a * 4 + phase) * cos(b * 7)
+        const face = seam === 1 ? 0.018 : seam === 2 ? 0.031 : fullness * (0.49 + wrinkle - 0.043 * b)
+        const x = face * side + 0.033 * b * b + 0.041 * sin(4 * a + phase) * b
+        const y =
+          b * (0.5 - 0.029 * t - 0.042 * corner) + 0.016 * sin(a * 3 + phase) + 0.012 * pull - 0.033 * tuck
+        const z = a * (0.5 - 0.028 * s - 0.041 * corner) + 0.009 * pull
         return [
           x,
           y,
           z,
-          rim === 0 ? thread : tone,
-          (1 - 0.21 * bell(rim / 0.137)) * (1 + 0.12 * pull - 0.2 * bell(v / 0.18)),
+          seam < 2 ? thread : tone,
+          (seam === 2 ? 0.57 : 1) * (1 + 0.131 * pull - 0.24 * bell(v / 0.23) - 0.21 * tuck),
+          1.73 * a,
+          1.42 * b,
         ]
       },
       side === -1,
@@ -225,7 +301,7 @@ function pillow(tint, phase, dense) {
 
 // Fold a hand towel over its rail. The uneven folds open up near the hem.
 function handTowel() {
-  const g = panels(),
+  const g = panels(true),
     stripe = new Color(0x968471)
   g.grid(36, 32, (u, v) => {
     const a = PI * clamp((v - 0.38) / 0.17)
@@ -234,7 +310,7 @@ function handTowel() {
     const x = cos(a) * (0.026 + 0.007 * wave) - fall * (0.023 * wave + 0.022)
     const y = sin(a) * 0.029 - fall - 0.01 * wave * fall
     const z = (u - 0.5) * (0.411 + 0.086 * fall) + 0.006 * sin(fall * 9)
-    return [x, y, z, v === 0.875 || v === 0.9375 ? stripe : white, 0.96 + 0.07 * wave]
+    return [x, y, z, v === 0.875 || v === 0.9375 ? stripe : white, 0.96 + 0.07 * wave, u * 2, v * 5]
   })
   return g.build()
 }
@@ -346,8 +422,8 @@ export function softFurnishings({ registerShape, mesh, cyl, box, steel, ultra })
   }
   function bed(x, z, size, tint) {
     const twins = size === 1
-    const phase = twins ? 1.24 : size === 1.93 ? 2.13 : 4.2
-    form('quilt' + size, () => comforter(size, tint, phase, ultra), cloth, x, 0, z)
+    const phase = twins ? 1.24 : size === 1.93 ? 2.13 : 4.2 + (tint % 13) * 0.22
+    form('quilt' + size + '-' + tint, () => comforter(size, tint, phase, ultra), cloth, x, 0, z)
     const cushionWidth = twins ? 0.72 : size * 0.47
     for (const s of twins ? [0] : [-1, 1]) {
       const offset = s * size * 0.243
@@ -356,28 +432,28 @@ export function softFurnishings({ registerShape, mesh, cyl, box, steel, ultra })
         () => pillow(0xfffaf5, 0, ultra),
         cloth,
         x + 0.51,
-        0.874,
+        0.887 + 0.009 * s,
         z + offset,
         0.286,
         0.623,
         cushionWidth,
-        0.036 * s,
-        -0.225,
-        0.04 * s,
+        0.043 * s,
+        0.226 + 0.017 * s,
+        0.037 * s + 0.027,
       )
       form(
         'square' + tint,
         () => pillow(tint, 1.1, ultra),
         cloth,
         x + 0.752,
-        0.851,
+        0.868 - 0.011 * s,
         z + offset * 0.86,
         0.242,
         0.502,
-        cushionWidth * 0.77,
-        -0.074 * s,
-        -0.31,
-        -0.073 * s,
+        cushionWidth * 0.724,
+        -0.088 * s,
+        0.254 - 0.039 * s,
+        -0.077 * s + 0.045,
       )
     }
     if (!twins)
@@ -392,7 +468,7 @@ export function softFurnishings({ registerShape, mesh, cyl, box, steel, ultra })
         0.284,
         0.677,
         -0.09,
-        -0.27,
+        0.195,
         0.054,
       )
   }
