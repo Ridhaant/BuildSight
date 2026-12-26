@@ -10,6 +10,7 @@ uniform vec4 lens;  // cell width, storey height, radius and focal length
 uniform vec4 frame; // pixel size and principal point
 uniform vec4 focus; // orbit offset, closest index, storey, homes per level
 uniform vec4 range; // first storey, count, tower hue, selected index
+uniform vec4 reveal; // projected level, depth, upper and lower clearance
 out vec2 v;
 out vec3 local;
 out float facing;
@@ -20,10 +21,23 @@ void main(){
  float level=range.x+float(gl_InstanceID/7);
  float index=mod(col+focus.y,focus.w);
  float angle=(point.x+col-focus.x)*lens.x/lens.z;
+ float row=level-reveal.x;
+ bool openRow=abs(row)<.5;
+ float advance=openRow?reveal.y:0.;
+ float shift=openRow?0.:(row>.5?-reveal.z:reveal.w);
+ if(part>7.5){
+    if(!openRow || advance<=0.){gl_Position=vec4(2.,2.,2.,1.);return;}
+    // Stitch the projecting fascia back into the tower. The rear edge
+    // remains locked to the recessed storey above or below it.
+    if(part<9.5) {
+       advance*=1.-uv.y;
+       shift=uv.y*(part<8.5?-reveal.z:reveal.w);
+    }
+ }
  float radius=lens.z-point.z*lens.y;
- float z=lens.z-radius*cos(angle);
+ float z=lens.z-radius*cos(angle)-advance*lens.w;
  float dist=lens.w+z;
- vec2 pos=vec2(radius*sin(angle),(point.y+focus.z-level)*lens.y);
+ vec2 pos=vec2(radius*sin(angle),(point.y+shift+(focus.z-level)*(1.-advance))*lens.y);
  vec2 clip=vec2(2.,-2.)*((frame.zw/frame.xy-.5)*dist+pos*lens.w/frame.xy);
  gl_Position=vec4(clip, z,dist);
  v=uv;
@@ -44,6 +58,7 @@ uniform sampler2D cool;
 uniform sampler2D city;
 uniform vec4 range;
 uniform float arriving;
+uniform vec4 reveal;
 
 uniform float aspect;
 out vec4 outputColor;
@@ -51,6 +66,9 @@ void main(){
  float id=mod(state.x+range.z+2.*state.y+floor(state.y/3.),6.);
  float seed=fract(sin(state.y*4.721+id*1.23)*521.97);
  float chosen=state.z*state.w;
+ float row=state.y-reveal.x;
+ float lift=reveal.y*6.25;
+ float deck=lift*(1.-step(.5,abs(row)));
  float light=mix(.68+seed*.17,mix(.90,1.03,state.w),state.z);
  float sun=clamp(.75-facing*.85,.03,1.);
  vec3 color;
@@ -72,12 +90,16 @@ void main(){
      color*=mix(vec3(.91,.975,1.03), vec3(1.10,1.,.87),seed);
     color*=mix(vec3(.95,1.,1.06),vec3(1.13,1.04,.94),sun);
     color*=1.-.4*smoothstep(.96,1.,y);
- } else if(kind<1.5) {
+    // A warmer light falls on the room surfaces behind the window.
+    float glow=occlusion*(.76+.24*cos((xx-.5)*6.283));
+    color+=deck*vec3(.095,.047,.009)*glow*color*(1.5-.8*color)*(.43+.57*chosen);
+ } else if(kind<1.5 || kind>9.5) {
     // Slab fascia and its lower reveal.
     color=mix(vec3(.49,.51,.54),vec3(.99,.932,.836),sun);
     color*=.85+.14*smoothstep(.05,.19,y)-.21*smoothstep(.88,1.,y);
     if (y<.057) color*=1.19;
     if (y>.94) color*=.61;
+    color+=vec3(.18,.092,.025)*deck*exp(-abs(y-.71)*16.);
  } else if(kind<2.5) {
     color=mix(vec3(.105,.093,.089),vec3(.51,.477,.44),.12+.78*y);
     color+=vec3(.23,.137,.071)*pow(max(0.,1.-abs(y-.28)*8.),2.);
@@ -97,15 +119,39 @@ void main(){
     float seam=abs(fract(xx*10.)-.5);
     color=reflection*vec3(.86,.95,1.1);
     alpha=.095+.11*y+.34*pow(abs(facing),2.);
-    if(seam>.486){color=vec3(.62,.72,.78);alpha=.3;}
- } else {
+    float aa=max(.002,fwidth(xx)*5.);
+    float line=smoothstep(.485-aa,.485+aa,seam);
+    color=mix(color,vec3(.74,.81,.84),line);
+    alpha=mix(alpha,.4,line);
+ } else if(kind<7.5) {
     color=mix(vec3(.105,.114,.131),vec3(.86,.835,.8),smoothstep(.48,.80,y)*(.4+.6*sun));
+ } else if(kind<8.5) {
+    // Stone coping in front, recessed shadow at the back of the terrace.
+    float tiles=xx*max(3.,floor(aspect*2.+.5));
+    float joint=abs(fract(tiles)-.5);
+    float aa=max(.001,fwidth(tiles)*.5);
+    float seam=smoothstep(.491-aa,.491+aa,joint);
+    float grain=fract(sin(dot(floor(vec2(tiles,y*3.)),vec2(23.63,31.3)))*439.3);
+    color=mix(vec3(.58,.63,.66),vec3(.98,.894,.746),sun);
+    color*=.97+.052*grain-.2*seam;
+    color*=1.-.34*smoothstep(.035,.4,y)-.43*smoothstep(.32,1.,y);
+    color*=.83+.17*smoothstep(0.,.12,min(xx,1.-xx));
+    color+=vec3(.103,.081,.044)*exp(-y*37.);
+    color*=1.-.27*exp(-abs(y-.14)*52.);
+ } else {
+    // Recessed downlights under the overhang and a continuous brass trim.
+    float spot=fract(xx*max(2.,floor(aspect*1.4)))-.5;
+    float r=length(vec2(spot*4.2,y-.45));
+    color=mix(vec3(.387,.334,.276),vec3(.113,.105,.101),smoothstep(.0,.94,y));
+    color+=vec3(.63,.42,.215)*(exp(-r*4.)+.64*exp(-r*27.)+.32*exp(-abs(y-.09)*16.));
  }
  // Shade surrounding flats, keeping only this apartment in full sunlight.
  float brightness=mix(light,1.,arriving);
  vec3 shaded=mix(color*.72, color, .33+.67*max(chosen,arriving));
  color=mix(shaded, color, .38);
  color=brightness*color+(.025*(1.-brightness))*vec3(.54,.76,1.);
+ if(abs(row+1.)<.5) color*=1.-.52*lift*(1.-smoothstep(.0,.82,y));
+ if(abs(row-1.)<.5) color*=1.-.18*lift*smoothstep(.58,1.,y);
  outputColor=vec4(color,alpha);
 }`
 function program(gl) {
@@ -178,6 +224,9 @@ function geometry(gl) {
     quad([b, -0.46, 0.38], [b, -0.46, 0.042], [b, 0.46, 0.042], [b, 0.46, 0.38], 5)
   }
   arc(0.145, 0.022, 0.159, 0.022, 7)
+  arc(-0.54, 0, -0.54, 0, 8)
+  arc(0.54, 0, 0.46, 0, 9)
+  arc(0.46, 0, 0.54, 0, 10)
   const glass = vertices.length / 6
   arc(0.159, 0.026, 0.46, 0.026, 6)
   const buffer = gl.createBuffer()
@@ -207,7 +256,7 @@ export function balconies(canvas, refresh) {
   const city = new Image()
   city.onload = refresh
   city.src = 'estate/images/worli-sm.webp'
-  const uniforms = ['lens', 'frame', 'focus', 'range', 'arriving', 'aspect'].map(u)
+  const uniforms = ['lens', 'frame', 'focus', 'range', 'arriving', 'aspect', 'reveal'].map(u)
   function upload(map, i) {
     if (textures[i] === map) return
     gl.activeTexture(gl.TEXTURE0 + i)
@@ -225,7 +274,15 @@ export function balconies(canvas, refresh) {
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
   return function draw(maps, cam) {
     const { w, h, x, y, width, height, radius, focal, angle, count, index, level, tower, tint, enter } = cam
-    if (!city.naturalWidth || !maps[1]?.naturalWidth || gl.isContextLost()) return false
+    // Dimensions can be known while a WebP is still streaming. Uploading
+    // it early leaves a permanently empty texture in the facade cache.
+    if (
+      gl.isContextLost() ||
+      !city.complete ||
+      !city.naturalWidth ||
+      maps.some((img) => !img?.complete || !img.naturalWidth)
+    )
+      return false
     upload(maps[0], 0)
     upload(maps[1], 1)
     upload(city, 2)
@@ -241,6 +298,7 @@ export function balconies(canvas, refresh) {
     gl.uniform4f(uniforms[3], first, last - first + 1, tint, index)
     gl.uniform1f(uniforms[4], enter)
     gl.uniform1f(uniforms[5], width / height)
+    gl.uniform4fv(uniforms[6], cam.reveal)
     gl.drawArraysInstanced(gl.TRIANGLES, 0, geo.glass, instances)
     gl.enable(gl.BLEND)
     gl.depthMask(false)

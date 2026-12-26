@@ -585,3 +585,325 @@
     bottom: 61px;
   }
 }
+
+/* The model, clock and return-to-plan control share one viewport. */
+#walkTools {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#residence.arriving #walkTools,
+#residence.planView #walkTools .toolStack {
+  display: none;
+}
+#walkTools .toolStack {
+  position: absolute;
+  width: 94px;
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  right: var(--pad);
+  bottom: calc(10vh + 88px + env(safe-area-inset-bottom));
+}
+#walkTools .modelKey,
+#walkTools .timeButton,
+.lightPanel {
+  color: #fffcf4;
+  background: #0f1a22bf;
+  backdrop-filter: blur(23px);
+  box-shadow:
+    inset 0 0 0 1px #fff3,
+    0 8px 30px #10162218;
+}
+#walkTools .modelKey,
+#walkTools .timeButton {
+  width: 94px;
+  font-size: 12px;
+  border-radius: 16px;
+  gap: 5px;
+}
+#walkTools .timeButton {
+  height: 42px;
+  border-radius: 22px;
+  margin-bottom: 8px;
+}
+.timeButton strong {
+  font-weight: 500;
+}
+#walkTools .timeButton svg {
+  color: #ffdda1;
+}
+#walkTools .modelKey {
+  flex-direction: column;
+  padding: 10px 9px 8px;
+}
+.modelKey svg {
+  width: 100%;
+  height: 42px;
+  pointer-events: none;
+}
+.modelKey text {
+  display: none;
+}
+.modelKey rect {
+  fill: #ffffff09;
+  stroke: #ffffffbb;
+  stroke-width: 0.13;
+}
+.modelKey g.here rect {
+  fill: #efc07b80;
+}
+.modelKey .avatar circle {
+  fill: #fff;
+  stroke: #1d2623;
+  stroke-width: 0.22;
+  r: 0.62;
+}
+.modelKey .avatar path {
+  fill: #fff;
+  transform: scale(1.7);
+}
+#residence .planButtons {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+#residence .planButtons button {
+  height: 48px;
+}
+#residence .planButtons .wMain {
+  min-width: 168px;
+}
+.planCaption h2 {
+  font-size: clamp(32px, 3.3vw, 48px);
+  letter-spacing: -0.025em;
+  margin: 6px 0 3px;
+}
+.planCaption h2 span {
+  opacity: 0.6;
+}
+.planCaption p {
+  font-size: 13px;
+  color: #ede5d8;
+  margin: 0;
+}
+#residence.planView #walkBar {
+  padding: 0;
+  align-items: center;
+}
+#residence.planView #walkTools .lightPanel {
+  color: #fff;
+}
+.planView .walkShade {
+  background: linear-gradient(#07111f80, transparent 16%, transparent 70%, #060f19cb);
+}
+.lightPanel {
+  position: absolute;
+  right: var(--pad);
+  bottom: calc(10vh + 235px + env(safe-area-inset-bottom));
+  pointer-events: auto;
+  border-radius: 21px;
+  padding: 12px 16px 7px;
+  width: min(344px, calc(100% - 2 * var(--pad)));
+}
+.planView .lightPanel {
+  bottom: calc(3vh + env(safe-area-inset-bottom));
+  right: 50%;
+  transform: translateX(50%);
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.lightRow,
+.timePresets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.lightRow label {
+  font-size: 15px;
+  font-weight: 500;
+}
+.lightRow output {
+  color: #fbdca6;
+}
+#residence .lightRow .lampSwitch {
+  background: #ffffff14;
+  border-radius: 21px;
+  min-height: 35px;
+  padding: 0 12px;
+  gap: 5px;
+  font-size: 12px;
+}
+#residence .lampSwitch[aria-pressed='true'] {
+  background: #ffe3b1;
+  color: #202321;
+}
+#residence .lightRow .wRound {
+  width: 34px;
+  height: 34px;
+  background: transparent;
+}
+#sunHour {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 32px;
+  cursor: pointer;
+  margin: 3px 0 -3px;
+  background: linear-gradient(90deg, #fff5d1, #ffd48c 56%, #de9071 67%, #757fac 89%, #54688d) center / 100%
+    4px no-repeat;
+  touch-action: pan-y;
+}
+#sunHour::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 100%;
+  background: white;
+  box-shadow:
+    0 0 0 5px #ffffff20,
+    0 2px 6px #0005;
+}
+#sunHour::-moz-range-thumb {
+  width: 17px;
+  height: 17px;
+  border-radius: 100%;
+  background: white;
+}
+#residence .timePresets button {
+  font-size: 12px;
+  height: 31px;
+  min-width: 44px;
+  color: #fffcf4;
+  opacity: 0.9;
+}
+.timePresets button:first-child {
+  justify-content: start;
+}
+.timePresets button:last-child {
+  justify-content: end;
+}
+@media (max-width: 1040px) and (min-height: 541px) {
+  #residence.planView #walkBar {
+    bottom: calc(2.25vh + env(safe-area-inset-bottom));
+    align-items: flex-end;
+  }
+  .planView .lightPanel {
+    bottom: calc(2.25vh + 63px + env(safe-area-inset-bottom));
+    padding: 0;
+    width: min(90%, 350px);
+  }
+  .planCaption h2 {
+    font-size: 27px;
+  }
+  .planCaption .walkEyebrow {
+    display: none;
+  }
+  #walkTools .toolStack {
+    bottom: calc(180px + env(safe-area-inset-bottom));
+  }
+  .lightPanel {
+    bottom: calc(330px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 730px) and (min-height: 541px) {
+  #residence.planView #walkBar {
+    justify-content: center;
+  }
+  .planCaption {
+    position: fixed;
+    top: calc(80px + env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    text-align: center;
+  }
+  .planCaption h2 {
+    display: none;
+  }
+  .planButtons {
+    width: 100%;
+    max-width: 350px;
+  }
+  .planButtons .wMain {
+    flex: 1;
+  }
+  #walkTools .timeButton,
+  #walkTools .modelKey {
+    width: 80px;
+    font-size: 11px;
+  }
+  #walkTools .timeButton svg {
+    width: 15px;
+  }
+  #walkTools .modelKey svg {
+    height: 32px;
+  }
+}
+@media (max-width: 625px) and (min-height: 541px) {
+  .planCaption {
+    top: calc(111px + env(safe-area-inset-top));
+  }
+  .planCaption p {
+    font-size: 12px;
+  }
+}
+@media (max-height: 540px) {
+  #residence.planView #walkBar {
+    bottom: 9px;
+    justify-content: flex-end;
+  }
+  #residence .planCaption {
+    display: none;
+  }
+  .planView .lightPanel {
+    right: auto;
+    left: var(--pad);
+    transform: none;
+    bottom: 4px;
+    width: min(40%, 285px);
+    padding: 0;
+  }
+  .planView .timePresets {
+    display: none;
+  }
+  .planView .lightRow label {
+    font-size: 12px;
+  }
+  #residence .planButtons .wMain {
+    min-width: 125px;
+  }
+  #walkTools .toolStack {
+    bottom: calc(50% - 48px);
+  }
+  #walkTools .modelKey,
+  #walkTools .timeButton {
+    width: 79px;
+    font-size: 11px;
+  }
+  #walkTools .modelKey svg {
+    height: 29px;
+  }
+  #walkTools .timeButton {
+    height: 37px;
+  }
+  #walkTools .timeButton svg {
+    width: 15px;
+  }
+  .lightPanel {
+    bottom: calc(50% - 55px);
+    right: calc(var(--pad) + 90px);
+  }
+}
+@media (max-width: 540px) and (max-height: 540px) {
+  .planView .lightPanel {
+    bottom: 60px;
+    width: 90%;
+  }
+  .lightPanel {
+    bottom: 110px;
+    right: var(--pad);
+  }
+}

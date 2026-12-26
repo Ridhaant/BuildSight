@@ -94,8 +94,8 @@ export function daylightField(nx, ny, nz, density, coverage, batches, sun) {
     }
   }
   // A compact diffusion kernel spreads the first bounce through open air.
-  // Store it alongside direct practical illumination in the warm channel.
-  // No extra light, texture or post-process is required as the camera moves.
+  // Keep the solar bounce separate from the electric fittings. A single
+  // red channel lets the two vary independently without rebuilding the field.
   const local = new Float32Array(size)
   let src = glow,
     dst = light
@@ -114,7 +114,8 @@ export function daylightField(nx, ny, nz, density, coverage, batches, sun) {
     src = dst
     dst = swap
   }
-  for (let k = 0; k < size; k++) data[k * 4 + 3] = Math.min(51, local[k] * 49)
+  const bounce = new Uint8ClampedArray(size)
+  for (let k = 0; k < size; k++) bounce[k] = Math.min(51, local[k] * 49)
   // Integrate the actual luminous strips and lamps into a warm irradiance
   // field. Finite emitters illuminate the nearby counter, curtain or wall
   // without adding a point light and a shadow pass for every fitting.
@@ -160,8 +161,12 @@ export function daylightField(nx, ny, nz, density, coverage, batches, sun) {
     }
   }
   const texture = new T.Data3DTexture(new Uint8Array(data.buffer), w, h, d)
-  texture.minFilter = texture.magFilter = T.LinearFilter
-  texture.unpackAlignment = 1
-  texture.needsUpdate = true
-  return { texture, scale: new T.Vector3(1 / (pitch * w), 1 / (pitch * h), 1 / (pitch * d)) }
+  const solar = new T.Data3DTexture(new Uint8Array(bounce.buffer), w, h, d)
+  solar.format = T.RedFormat
+  for (const map of [texture, solar]) {
+    map.minFilter = map.magFilter = T.LinearFilter
+    map.unpackAlignment = 1
+    map.needsUpdate = true
+  }
+  return { texture, solar, scale: new T.Vector3(1 / (pitch * w), 1 / (pitch * h), 1 / (pitch * d)) }
 }

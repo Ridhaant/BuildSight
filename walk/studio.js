@@ -2,6 +2,7 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { roomReflections, probeFunctions, probeLighting } from './reflections.js'
 import { daylightField } from './light-field.js'
+import { daylightStudy, eveningSky } from './sunlight.js'
 
 // Bake a soft local occlusion volume once for this furnished plan. One trilinear
 // sample provides contact shadows even for walls and furniture away from the sun.
@@ -129,7 +130,9 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
     shader.uniforms.mirror = { value: mirror }
     shader.uniforms.planOrigin = { value: volume.origin }
     if (volume.light) {
+      Object.assign(shader.uniforms, volume.study.uniforms)
       shader.uniforms.apertureMap = { value: volume.light.texture }
+      shader.uniforms.solarMap = { value: volume.light.solar }
       shader.uniforms.apertureScale = { value: volume.light.scale }
     }
     if (micro) shader.uniforms.microMap = { value: micro }
@@ -165,7 +168,7 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
       uniform highp sampler3D contactMap;
       uniform vec3 volumeScale;
       ${reflective ? probeFunctions : ''}
-      ${residence ? 'uniform highp sampler3D apertureMap; uniform vec3 apertureScale;' : ''}
+      ${residence ? 'uniform highp sampler3D apertureMap, solarMap; uniform vec3 apertureScale, roomScale, windowLight; uniform vec4 cycle;' : ''}
       ${micro ? 'uniform sampler2D microMap;' : ''}
     ` +
       shader.fragmentShader
@@ -258,16 +261,19 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
       vec3 refl = reflect(-eye,normal) * mat3(viewMatrix) * mirror;
       float grazing = 1.-clamp(dot(eye,normal),0.,1.);
       float strip = smoothstep(.22,.85,max(-refl.x,-refl.z))*(1.-smoothstep(.02,.57,abs(refl.y-.15)));
-      outgoingLight += vec3(1.,.9,.78) * surface.w * (strip+.09) * (.15+grazing*grazing) * contact;
-      if(surface.x>.5)outgoingLight+=diffuseColor.rgb*.24*grazing*grazing*contact;
+      vec3 shaft=${residence ? 'windowLight' : 'vec3(1.)'};
+      outgoingLight += shaft * vec3(1.,.9,.78) * surface.w * (strip+.09) * (.15+grazing*grazing) * contact;
+      if(surface.x>.5)outgoingLight+=shaft*diffuseColor.rgb*.24*grazing*grazing*contact;
       if(surface.y>.5)diffuseColor.a+=grazing*grazing*.27;
       ${
         residence
           ? `
       // Read local direct and bounced light. The aperture channels come
       // from separate sweeps through the furnished scene on each axis.
-      vec4 field=texture(apertureMap,(localPoint+localNormal*.235+.5)*apertureScale);
-      vec3 daylight=vec3(.813,.941,1.085);
+      vec3 cell=(localPoint+localNormal*.235+.5)*apertureScale;
+      vec4 field=texture(apertureMap,cell);
+      float scattered=texture(solarMap,cell).r;
+      vec3 daylight=vec3(.813,.941,1.085)*windowLight;
       float clearSky=field.r+field.g;
       vec2 toward=vec2(-localNormal.x,-localNormal.z)+localNormal.yy*.23;
       float energy=dot(field.rg,clamp(.39+.61*toward,0.,1.));
@@ -275,10 +281,20 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
       float low=smoothstep(.0,.62,localPoint.y);
       float roomAO=mix(.78,1.,low)*broad;
       if(localNormal.y>.78) roomAO=broad;
-      vec3 ambient=vec3(.051,.047,.042)+daylight*(energy*1.68+clearSky*.32);
-      ambient+=field.a*vec3(2.27,1.59,1.02);
+      vec3 ambient=vec3(.051,.047,.042)*windowLight+daylight*(energy*1.68+clearSky*.32);
+      ambient+=(field.a*cycle.z+scattered*cycle.w)*vec3(2.27,1.59,1.02);
       vec3 incident=(roomLight.gba*255.-128.)/64.;
-      ambient+=vec3(1.,.835,.655)*max(0.,dot(localNormal,incident));
+      ambient+=cycle.z*vec3(1.,.835,.655)*max(0.,dot(localNormal,incident));
+      // Lower sun reveals the soft pools below the recessed fittings.
+      // Reuse the ceiling grid, shading only faces toward a light source.
+      if(cycle.y*cycle.z>.001){
+        vec2 delta=mod(localPoint.xz-vec2(1.85,1.4)+vec2(1.075,1.375),vec2(2.15,2.75))-vec2(1.075,1.375);
+        float height=max(.04,3.1-localPoint.y);
+        float facing=max(.0,dot(localNormal,normalize(vec3(-delta.x,height,-delta.y))));
+        float cone=1./(1.+dot(delta,delta)/(.14+.17*height*height));
+        float pool=cone*cone*facing;
+        ambient+=cycle.y*cycle.z*vec3(1.,.687,.412)*(.094+pool*.171);
+      }
       outgoingLight=(outgoingLight+diffuseColor.rgb*ambient*contact)*roomAO;
       // Project the reflected ray onto the glazing planes. Soft pane edges,
       // narrow dividers and Fresnel give polished stone a moving sheen.
@@ -300,13 +316,13 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
         float fresnel=.036+.82*f2*f2*grazing;
         float gloss=min(1.,surface.w*2.65);
         vec3 skyRadiance=mix(vec3(.48,.54,.63),vec3(1.71,2.08,2.44),smoothstep(.4,2.75,at.y));
-        outgoingLight=mix(outgoingLight,skyRadiance*contact,fresnel*gloss*view);
+        outgoingLight=mix(outgoingLight,skyRadiance*windowLight*contact,fresnel*gloss*view);
         if(surface.y>.5){
           // Dielectric panels pick up the warm ceiling and the darker
           // floor on opposite sides of the reflected horizon.
           vec3 reflected=mix(vec3(.12,.093,.064),vec3(.56,.475,.385),smoothstep(-.22,.5,refl.y));
           float glint=pow(max(.0,dot(refl,normalize(vec3(-.74,.29,-.53)))),90.);
-          outgoingLight=reflected+vec3(4.2,3.25,2.15)*glint;
+          outgoingLight=reflected*(windowLight+cycle.z*cycle.y*vec3(.31,.225,.126))+vec3(4.2,3.25,2.15)*glint*cycle.w;
           diffuseColor.a=.048+.82*fresnel;
         }
         // Small warm highlights from the grid of recessed luminaires.
@@ -314,7 +330,7 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
           vec2 ceiling=localPoint.xz+refl.xz*((3.10-localPoint.y)/refl.y);
           vec2 delta=mod(ceiling-vec2(1.85,1.4)+vec2(1.075,1.375),vec2(2.15,2.75))-vec2(1.075,1.375);
           float spread=1./(1.+dot(delta,delta)*29.);
-          outgoingLight+=vec3(1.44,1.11,.74)*surface.w*spread*spread*contact*refl.y;
+          outgoingLight+=cycle.z*vec3(1.44,1.11,.74)*surface.w*spread*spread*contact*refl.y;
         }
       }
       ${reflective ? probeLighting : ''}
@@ -341,6 +357,8 @@ export function studio(scene, width, depth, settings, refresh) {
   scene.add(root)
   const { u, media } = settings
   const residence = u && settings.estate
+  const lightStudy = residence && daylightStudy(scene)
+  if (lightStudy) scene.userData.daylight = lightStudy.uniforms
   const style = residence && u.style
   const study = settings.study
   const sx = u?.sides[0] === 'east' ? -1 : 1,
@@ -500,7 +518,7 @@ export function studio(scene, width, depth, settings, refresh) {
               vec3 diffuse=mix(vec3(.18,.105,.055),vec3(1.76,1.24,.86),pow(v,1.6));
               float diffuser=.56+.44*(1.-4.*unit.y*unit.y);
               float ribs=sin(atan(unit.x,unit.z)*58.);
-              gl_FragColor=vec4(diffuse*(.84+.16*ribs)*mix(1.,lampRadiance*diffuser,step(1.01,lampRadiance)),1.);
+              gl_FragColor=vec4(diffuse*(.84+.16*ribs)*lampRadiance*mix(1.,diffuser,step(1.01,lampRadiance)),1.);
               #include <colorspace_fragment>
             }`,
           uniforms: { lampRadiance: { value: residence ? 2.78 : 1 } },
@@ -700,6 +718,7 @@ export function studio(scene, width, depth, settings, refresh) {
         side: T.BackSide,
         depthWrite: false,
         uniforms: {
+          cycle: lightStudy.uniforms.cycle,
           shore: { value: texture('shore', 'estate/images/sea-wide.webp') },
           urban: { value: texture('cityWide', 'estate/images/mumbai-wide.webp') },
           altitude: { value: altitude },
@@ -720,6 +739,7 @@ export function studio(scene, width, depth, settings, refresh) {
           uniform sampler2D shore, urban;
           uniform float altitude,shift;
           uniform bool coast;
+          ${eveningSky}
           // Compress only at the edge of a photograph. Looking up or down
           // still changes the view after the edge would otherwise clamp.
           float bounds(float y){
@@ -751,12 +771,13 @@ export function studio(scene, width, depth, settings, refresh) {
             else color*=vec3(1.31,1.39,1.54);
             color*=mix(1.60,sea?2.85:2.68,smoothstep(.055,.59,exteriorY));
             color+=vec3(.052,.065,.084)*smoothstep(.03,.46,v);
-            gl_FragColor=vec4(color,1.);
+            gl_FragColor=vec4(evening(color,exteriorY,sea,uv,v),1.);
             #include <colorspace_fragment>
           }`,
       }),
     )
     sky.position.set(width * 0.5, 1.6, depth * 0.5)
+    sky.name = 'Mumbai panorama'
     sky.renderOrder = 1
     root.add(sky)
   }
@@ -975,9 +996,11 @@ export function studio(scene, width, depth, settings, refresh) {
     const azimuth = residence?.tower === 'view' ? -8.1 : residence?.tower === 'crest' ? -3 : -5
     const sunlight = new T.Vector3(-13, residence ? 6.4 : 6, azimuth)
     volume = contactVolume(width, depth, batches, lamps, residence, sunlight)
+    volume.study = lightStudy
     volume.origin = root.position
     if (residence && settings.reflections) {
       volume.probes = roomReflections(scene, width, point, settings.ultra)
+      lightStudy.trackCapture(volume.probes)
       scene.userData.probes = volume.probes
     }
     for (const mat of materials.values()) adaptMaterial(mat)
@@ -989,6 +1012,7 @@ export function studio(scene, width, depth, settings, refresh) {
       .value?.addEventListener('dispose', () => {
         volume.texture.dispose()
         volume.light?.texture.dispose()
+        volume.light?.solar.dispose()
         maps.get('weave')?.dispose()
         maps.get('grain')?.dispose()
       })
@@ -1031,7 +1055,8 @@ export function studio(scene, width, depth, settings, refresh) {
     sun.shadow.bias = residence ? -0.000075 : -0.00018
     sun.shadow.normalBias = residence ? (settings.ultra ? 0.005 : 0.011) : settings.ultra ? 0.009 : 0.018
     scene.add(sun, sun.target)
-    return { width, depth, stops, blocks }
+    const setLight = lightStudy && lightStudy.bind({ root, sun, amb, batches })
+    return { width, depth, stops, blocks, setLight }
   }
   return {
     root,

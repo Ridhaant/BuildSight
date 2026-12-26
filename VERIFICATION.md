@@ -2,6 +2,8 @@
 
 ## World Towers explorer
 
+Run `python checks/cutaway.py "http://127.0.0.1:8789/?uhd=1"` to open a selected floor on a 390 × 844 touch viewport. The check changes the time and lamp state, taps two rooms in the furnished model, checks the moving camera and drawing buffer, rotates the plan and returns to eye level on the same canvas. Set `PICKER_SHOTS` to a directory to keep screenshots.
+
 Run `python checks/hdr.py` with Python Playwright, Chromium and Pillow. Pass a site URL to test a deployment and set `PICKER_SHOTS` to keep both images in a chosen directory. The check opens A1 in UHD mode, checks the 3,840 × 2,160 WebGL drawing buffer at rest and during three changes of camera position and saves both downloads through the settings panel. It checks the HDR PNG's bit depth, PQ and colour metadata, light levels and integrity, and the JPEG dimensions and tonal range. Set `CHECK_HDR_SCREEN=1` to also test the full apartment with an emulated HDR display signal. The test checks the WebGPU canvas size and extended tone mapping at the same three positions. It cannot verify the brightness of a physical screen.
 
 Run `python checks/doors.py` to follow a continuous route from the dining area into the bathroom, through the lounge and main bedroom, then back to the kitchen. It verifies that panels retract on approach, close on retreat and preserve the same canvas. A page URL may be passed as the first argument.

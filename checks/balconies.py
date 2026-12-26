@@ -73,6 +73,11 @@ def run(browser):
         settled(page, "living")
         page.wait_for_selector('#walkScene[data-furniture="ready"]')
         assert parse_qs(urlsplit(page.url).fragment)["wing"] == ["A1"]
+        page.wait_for_selector('#walkScene[data-view=plan]')
+        capture("furnished-plan")
+        page.locator('[data-walk=inside]').tap()
+        page.wait_for_selector('#walkScene[data-view=inside]')
+        settled(page, "living")
         capture("interior")
         print("PASS tower change, turning back to A1 and arrival into the selected flat")
         if os.getenv("CHECK_UHD"):

@@ -135,6 +135,10 @@ def run(browser, touch):
             page.mouse.click(850, 428)
         settled(page)
         assert not videos, videos
+        page.wait_for_selector('#walkScene[data-view=plan]')
+        activate(page, '[data-walk=inside]', touch)
+        page.wait_for_selector('#walkScene[data-view=inside]')
+        settled(page)
         look_around(page, touch)
         print(f"PASS {tower} {level} floor entry and {'touch drag' if touch else 'mouse and keyboard'}", flush=True)
         travel(page, "kitchen", touch)

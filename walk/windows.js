@@ -21,7 +21,7 @@ export function slidingDoors(scene, studio, h, settings) {
     transparent: true,
     depthWrite: false,
     side: DoubleSide,
-    uniforms: { linen: { value: texture('linen') } },
+    uniforms: { linen: { value: texture('linen') }, ...scene.userData.daylight },
     vertexShader: `
       varying vec2 coord;
       varying float facing;
@@ -39,13 +39,17 @@ export function slidingDoors(scene, studio, h, settings) {
       varying float facing;
       varying float fullness;
       uniform sampler2D linen;
+      uniform vec3 windowLight;
+      uniform vec4 cycle;
       void main() {
         float weave = texture2D(linen,coord*vec2(1.9,4.3)).g;
         float hem = 1.-smoothstep(.018,.021,min(coord.x,1.-coord.x));
         hem += 1.-smoothstep(.039,.041,min(coord.y,1.-coord.y));
         float alpha = 1.-exp(-(.24+.27*weave+.46*hem) / max(.22,facing));
         float exposure = (.88+fullness*.48+facing*.31)*(.94+.19*weave);
-        gl_FragColor=vec4(vec3(1.18,1.12,1.024)*exposure, alpha);
+        vec3 backlight=vec3(1.18,1.12,1.024)*windowLight;
+        vec3 inside=cycle.y*cycle.z*vec3(.18,.13,.089)*(.7+.3*coord.y);
+        gl_FragColor=vec4((backlight+inside)*exposure, alpha);
         #include <colorspace_fragment>
       }`,
   })

@@ -86,7 +86,7 @@ export const probeLighting = `
   if (captured && surface.w>.065 && surface.y<.5) {
     float roughness=clamp(1.-surface.w*1.55,.105,.86);
     float lod=1. + roughness*4.8;
-    vec3 radiance=roomSample(localPoint,refl,lod);
+    vec3 radiance=roomScale*roomSample(localPoint,refl,lod);
     float f=pow(grazing,5.);
     float spec=clamp(.039+.16*surface.w+.44*f,.0,.62);
     if(metal>.0) {

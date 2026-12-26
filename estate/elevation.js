@@ -1,4 +1,4 @@
-import { facade } from './facade.js?v=photo1'
+import { facade } from './facade.js?v=slab1'
 import { examples } from './layout.js?v=arc1'
 import { framing, pinPosition, levelAim, floorAt, ribbon } from './photograph.js?v=photo1'
 const mix = (a, b, t) => a + (b - a) * t
@@ -47,13 +47,17 @@ export function elevation(scene, towers, select, focusWing) {
     const k = Math.max(wideView.k, (h * target) / pitch)
     const ax = entering ? w * 0.5 : tight ? (w - 62) * 0.5 : w * (w / h > 1.85 ? 0.59 : 0.525)
     const ay = h * (entering ? 0.5 : tight ? (h < 670 ? 0.438 : 0.408) : 0.447)
-    return { k, x: ax - cx * k, y: ay - cy * k, angle }
+    return { k, x: ax - cx * k, y: ay - cy * k, angle, tower, level, cy, anchor: ay, lift: close ? 1 : 0 }
   }
   function schedule(ms, following = false) {
     cancelAnimationFrame(raf)
     const a = pose || aim(),
       b = aim(),
       now = performance.now()
+    // A few of the low floors share one photographic anchor behind the
+    // street canopy. Scroll the model by storeys, independent of that crop.
+    const same = b.tower && a.tower === b.tower
+    const scroll = same ? clamp((a.scroll || 0) + a.level - b.level, -3, 3) : 0
     scene.dataset.phase = phase
     function tick(t) {
       const p = reduced || !ms ? 1 : clamp((t - now) / ms, 0, 1)
@@ -63,6 +67,16 @@ export function elevation(scene, towers, select, focusWing) {
       const k = a.k * Math.pow(b.k / a.k, u)
       const f = Math.abs(b.k - a.k) < 0.0001 ? u : (k - a.k) / (b.k - a.k)
       pose = { x: mix(a.x, b.x, f), y: mix(a.y, b.y, f), k, angle: mix(a.angle, b.angle, u) }
+      if (b.tower) {
+        pose.tower = b.tower
+        pose.level = b.level
+        pose.anchor = same ? mix(a.anchor, b.anchor, u) : pose.y + b.cy * k
+        pose.scroll = scroll * (1 - u)
+        // Leave the previous slab extended at the start of a new swipe,
+        // then slide it back as the next floor comes into view.
+        pose.open = !b.lift && same && a.open ? a.open : b.level
+        pose.lift = mix(same ? a.lift : 0, b.lift, u)
+      }
       paint(p < 1)
       if (p < 1) raf = requestAnimationFrame(tick)
       else scene.dataset.settled = phase
@@ -115,13 +129,15 @@ export function elevation(scene, towers, select, focusWing) {
           t,
           n,
           x + cx * k,
-          y + cy * k,
+          pose.anchor + pose.scroll * dh * 1.1,
           pitch * wide().k,
           dh,
           phase === 'enter',
           moving,
           pose.angle,
           index,
+          pose.open,
+          pose.lift,
         )
         const covered = detail?.alpha === 1 && detail.left === 0 && detail.right === w
         camera.style.visibility = covered ? 'hidden' : 'visible'

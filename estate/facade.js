@@ -1,4 +1,4 @@
-import { balconies } from './balconies.js?v=arc1'
+import { balconies } from './balconies.js?v=slab1'
 import { examples } from './layout.js?v=arc1'
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v))
 const smooth = (v) => v * v * (3 - 2 * v)
@@ -8,6 +8,8 @@ export function facade(ctx, refresh) {
   canvas.id = 'frontage'
   canvas.setAttribute('aria-hidden', 'true')
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none'
+  // Show sky and podium only where the curved crown or base actually end.
+  canvas.style.background = 'linear-gradient(#7897b9, #e6dacc 42%, #544837 57%, #101d21)'
   ctx.canvas.before(canvas)
   const maps = ['terraces', 'terraces-cool'].map((file) => {
     const img = new Image()
@@ -19,10 +21,11 @@ export function facade(ctx, refresh) {
   function hide() {
     canvas.style.display = 'none'
   }
-  function resize(moving = false) {
-    const scale = moving ? Math.min(1, Math.sqrt(790000 / (ctx.canvas.width * ctx.canvas.height))) : 1
-    const pw = Math.round(ctx.canvas.width * scale),
-      ph = Math.round(ctx.canvas.height * scale)
+  function resize() {
+    // Match the high-DPI canvas throughout the approach. Reallocating a
+    // low resolution buffer on every swipe makes the glazing swim.
+    const pw = ctx.canvas.width,
+      ph = ctx.canvas.height
     if (canvas.width !== pw || canvas.height !== ph) {
       canvas.width = pw
       canvas.height = ph
@@ -36,7 +39,7 @@ export function facade(ctx, refresh) {
     render = undefined
     refresh()
   })
-  function draw(w, h, tower, level, x, y, originalPitch, dh, exit, moving, angle, index) {
+  function draw(w, h, tower, level, x, y, originalPitch, dh, exit, moving, angle, index, open, lift) {
     // On a large display the photographic row may already fill more than
     // eleven pixels before zoom starts. Fade only after the camera moves.
     const start = Math.max(11, originalPitch * 1.09)
@@ -50,13 +53,24 @@ export function facade(ctx, refresh) {
     const count = plans.length
     const height = dh * 1.1
     const enter = clamp((dh / h - 0.21) / 0.22)
-    const width = Math.max(
+    const nominal = Math.max(
       Math.min(w * 0.254, dh * 6.4),
       dh * clamp(((tight ? 0.48 : 0.445) * w) / (h * (tight ? 0.154 : 0.225)), 1.1, 4.6),
     )
+    // Leave two accessible neighbouring flats even on narrow screens.
+    const width = tight
+      ? Math.min(nominal, Math.max(128, 0.84 * (w - 152)) * Math.max(1, dh / (h * 0.154)))
+      : nominal
     const radius = Math.max(width * 3.15, w * 1.46),
       focal = Math.max(w * 0.96, h * 1.18)
     const tint = { one: 0, view: 2, crest: 4 }[tower.id]
+    // The open level moves toward the eye. The adjacent floors separate
+    // enough to show the roof terrace and underside of the projecting slab.
+    const advance = 0.16 * lift,
+      above = 0.37 * lift,
+      below = 0.24 * lift
+    const expansion = (n) => (n === open ? advance : 0)
+    const offset = (n) => (n > open ? -above : n < open ? below : 0)
     const cam = {
       w,
       h,
@@ -72,12 +86,14 @@ export function facade(ctx, refresh) {
       level,
       tower,
       tint,
+      reveal: [open, advance, above, below],
       enter: exit ? enter : 0,
     }
-    const project = (slot, dy = 0) => {
+    const project = (slot, dy = 0, n = level) => {
       const a = ((slot - angle) * width) / radius
-      const k = focal / (focal + radius * (1 - Math.cos(a)))
-      return [x + radius * Math.sin(a) * k, y + dy * height * k]
+      const depth = 1 - expansion(n)
+      const k = focal / (focal * depth + radius * (1 - Math.cos(a)))
+      return [x + radius * Math.sin(a) * k, y + ((level - n) * depth + offset(n) + dy) * height * k]
     }
     const center = Math.round(angle)
     const visible = []
@@ -92,7 +108,7 @@ export function facade(ctx, refresh) {
     // Keep the first broad view responsive to quick swipes while the tower
     // still occupies only a small part of each apartment's full scale.
     const closeEnough = dh >= h * 0.099 || !!render
-    if (closeEnough) resize(moving)
+    if (closeEnough) resize()
     if (render === undefined && closeEnough) {
       try {
         render = balconies(canvas, refresh)
@@ -101,7 +117,7 @@ export function facade(ctx, refresh) {
         console.warn('Using elevation fallback', e)
       }
     }
-    const done = maps[0].naturalWidth && render?.(maps, cam)
+    const done = maps[0].complete && maps[0].naturalWidth && render?.(maps, cam)
     if (done) {
       canvas.style.display = 'block'
       canvas.style.opacity = alpha
@@ -111,50 +127,65 @@ export function facade(ctx, refresh) {
       const cuts = [20, 371, 697, 1009]
       ctx.save()
       ctx.globalAlpha = alpha
-      for (const cell of visible) {
-        const id = mod(cell.slot, count)
-
-        for (
-          let n = Math.max(1, level - Math.ceil((h - y) / height));
-          n <= Math.min(tower.count, level + Math.ceil(y / height));
-          n++
-        ) {
-          const top = y + (level - n - 0.5) * height
+      const bg = ctx.createLinearGradient(0, 0, 0, h)
+      bg.addColorStop(0, '#7897b9')
+      bg.addColorStop(0.42, '#e6dacc')
+      bg.addColorStop(0.57, '#544837')
+      bg.addColorStop(1, '#101d21')
+      ctx.fillStyle = bg
+      ctx.fillRect(0, 0, w, h)
+      const deck = y + (level - open) * height
+      if (lift) {
+        const slab = ctx.createLinearGradient(
+          0,
+          deck - (0.54 + above) * height,
+          0,
+          deck + (0.46 + below) * height,
+        )
+        slab.addColorStop(0, '#3d3934')
+        slab.addColorStop(0.2, '#e4cfae')
+        slab.addColorStop(0.92, '#8f7b5c')
+        slab.addColorStop(1, '#2a2521')
+        ctx.fillStyle = slab
+        ctx.fillRect(0, deck - (0.54 + above) * height, w, (1 + above + below) * height)
+      }
+      for (
+        let n = Math.max(1, level - Math.ceil((h - y) / height));
+        n <= Math.min(tower.count, level + Math.ceil(y / height));
+        n++
+      ) {
+        for (let slot = center - 3; slot <= center + 3; slot++) {
+          const id = mod(slot, count)
+          const left = project(slot - 0.5, 0, n)[0]
+          const right = project(slot + 0.5, 0, n)[0]
+          if (left > w || right < 0 || right <= left) continue
+          const top = project(angle, -0.54, n)[1]
+          const rowHeight = height / (1 - expansion(n))
           const variation = mod(id + tint + 2 * n + Math.floor(n / 3), 6)
-          const source = maps[Math.floor(variation / 3)].naturalWidth
-            ? maps[Math.floor(variation / 3)]
-            : maps[0]
+          const source =
+            maps[Math.floor(variation / 3)].complete && maps[Math.floor(variation / 3)].naturalWidth
+              ? maps[Math.floor(variation / 3)]
+              : maps[0]
           const row = mod(variation, 3)
-          const size = cell.right - cell.left
-          const sw = Math.min(1518, ((cuts[row + 1] - cuts[row]) * size) / height)
-          if (source.naturalWidth)
+          const size = right - left
+          const sw = Math.min(1518, ((cuts[row + 1] - cuts[row]) * size) / rowHeight)
+          if (source.complete && source.naturalWidth)
             ctx.drawImage(
               source,
               768 - sw / 2,
               cuts[row],
               sw,
               cuts[row + 1] - cuts[row],
-              cell.left,
+              left,
               top,
               size + 1,
-              height + 1,
+              rowHeight + 1,
             )
-          ctx.fillStyle = cell === active && n === level ? '#ffc47609' : '#111e2c72'
-          ctx.fillRect(cell.left, top, size + 1, height + 1)
+          ctx.fillStyle = slot === active?.slot && n === level ? '#ffc47609' : '#111e2c72'
+          ctx.fillRect(left, top, size + 1, rowHeight + 1)
         }
       }
       ctx.restore()
-    }
-    const top = y - (tower.count - level + 0.5) * height
-    const base = y + (level - 0.5) * height
-    if (top > 0 || base < h) {
-      const sky = top > 0,
-        edge = sky ? top : base
-      const g = ctx.createLinearGradient(0, edge, 0, sky ? 0 : h)
-      g.addColorStop(0, sky ? '#ecdfcd' : '#514236')
-      g.addColorStop(1, sky ? '#6f92b8' : '#101d21')
-      ctx.fillStyle = g
-      ctx.fillRect(0, sky ? 0 : edge, w, sky ? edge : h - edge)
     }
     if (active && !exit && alpha > 0.3) {
       // Trace the front edge of the slab. Only the chosen flat is outlined.
@@ -168,27 +199,40 @@ export function facade(ctx, refresh) {
       }
       ctx.closePath()
       ctx.globalAlpha = alpha
-      ctx.lineWidth = 2
+      ctx.lineWidth = 1.5
       ctx.strokeStyle = '#ffdb91'
       if (!moving) {
         ctx.shadowColor = '#ffbb52'
-        ctx.shadowBlur = 9
+        ctx.shadowBlur = 5
       }
       ctx.stroke()
       ctx.restore()
     }
     function hit(px, py) {
-      const cell = visible.find((c) => c.left <= px && px <= c.right)
-      if (!cell) return null
-      const ratio = (px - cell.left) / (cell.right - cell.left)
-      const pitch = 2 * (y - cell.top + (cell.top + cell.bottom - 2 * y) * ratio)
-      const floor = level - Math.round((py - y) / Math.max(1, pitch))
-      return floor > 0 && floor <= tower.count ? { t: tower, n: floor, code: cell.plan.code } : null
+      // Invert the curved projection at the tap. The projected row and
+      // the recessed neighbours no longer share horizontal hit bounds.
+      const u = (px - x) / focal
+      const azimuth = (depth) =>
+        Math.asin(clamp((u * (1 + (focal * depth) / radius)) / Math.hypot(1, u), -1, 1)) - Math.atan(u)
+      const az = azimuth(1)
+      const row = ((py - y) * (1 + (radius * (1 - Math.cos(az))) / focal)) / height
+      const relative = row - (level - open)
+      const floor =
+        relative < -0.54 - above
+          ? level - Math.floor(row + above + 0.54)
+          : relative >= 0.46 + below
+            ? level - Math.floor(row - below + 0.54)
+            : open
+      if (floor < 1 || floor > tower.count) return null
+      const slot = Math.round(angle + (azimuth(1 - expansion(floor)) * radius) / width)
+      if (Math.abs(slot - center) > 3) return null
+      const options = floor === level ? plans : examples(tower, floor)
+      return { t: tower, n: floor, code: options[mod(slot, options.length)].code }
     }
     return {
       alpha,
-      top: y - height / 2,
-      bottom: y + height / 2,
+      top: project(angle, -0.5)[1],
+      bottom: project(angle, 0.5)[1],
       left: 0,
       right: w,
       cx: x,

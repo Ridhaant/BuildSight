@@ -1,6 +1,7 @@
 import { pocketDoors } from './doors.js'
 import { interior } from '../estate/interiors.js'
 import { coffeeTables, sofaThrow } from './salon.js'
+import { upholstery } from './upholstery.js'
 import { kitchenDetail } from './kitchen.js'
 import { studio } from './studio.js'
 import { slidingDoors } from './windows.js'
@@ -510,6 +511,10 @@ export function apartment(scene, settings, refresh) {
   plant(mediaX + (mediaWidth - 0.57) * 0.42, 4.245, 0.41, 0.568)
   block(mediaX, 4.237, mediaWidth + 0.03, 0.36, 0.16)
   const seatingWidth = Math.min(living - 0.26, 2.92)
+  const softSeating =
+    props &&
+    (wide || !umber) &&
+    upholstery({ mesh, registerShape, cyl, shade, texture, ultra: settings.ultra, titan, umber, jade })
   if (props) {
     const width = Math.min(seatingWidth, umber ? 2.8 : jade ? 2.64 : 2.59)
     block(mid, 9.23, seatingWidth, 0.94, 0.13)
@@ -519,35 +524,7 @@ export function apartment(scene, settings, refresh) {
     shade(mid, 9.29, width * 1.27, 1.17, 0.021)
     occlude(mid, 0.336, 9.23, width * 0.94, 0.253, 0.82)
     occlude(mid, 0.693, 9.588, width * 0.86, 0.48, 0.131)
-    if (!umber)
-      for (const side of [-1, 1]) {
-        mesh(
-          'cushion',
-          side > 0 ? 'sage' : 'rust',
-          mid + side * (width / 2 - 0.53),
-          jade ? 0.73 : 0.738,
-          9.255,
-          0.46,
-          0.442,
-          0.214,
-          0.39 * side,
-          -0.092 * side,
-          0.31,
-        )
-        mesh(
-          'cushion',
-          'cloth',
-          mid + side * (width / 2 - 0.655),
-          jade ? 0.67 : 0.68,
-          9.078,
-          0.395,
-          0.26,
-          0.196,
-          0.283 * side,
-          0.061 * side,
-          0.23,
-        )
-      }
+    if (!umber) softSeating.pillows(mid, width)
   } else sofa(mid, 9.23, seatingWidth)
   if (wide && !jade)
     coffeeTables({ mid, registerShape, mesh, block, cyl, shade, ceramic, plate, porcelain, steel, titan })
@@ -707,10 +684,9 @@ export function apartment(scene, settings, refresh) {
       chairZ = 8.039
     block(chairX, chairZ, 0.938, 0.922, 0.12)
     if (props) {
-      props.place('chair', chairX, 0.015, chairZ, 0.816, 0.98, 0.894, -1.85)
+      softSeating.chair(chairX, chairZ)
       occlude(chairX, 0.404, chairZ, 0.5, 0.174, 0.674)
-      occlude(chairX + 0.33, 0.672, chairZ + 0.085, 0.126, 0.384, 0.629)
-      shade(chairX, chairZ, 1.46, 1.37, 0.024)
+      occlude(chairX + 0.291, 0.598, chairZ + 0.186, 0.141, 0.346, 0.491, -0.569)
     }
     const lampX = mid + 2.41,
       lampZ = 9.146

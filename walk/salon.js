@@ -99,25 +99,30 @@ export function sofaThrow({ mid, mesh, registerShape, texture, titan, shade }) {
   const p = f.attributes.position,
     uv = f.attributes.uv
   const rgb = [],
-    base = new Color(titan ? '#308688' : '#d1b493'),
-    cream = new Color('#e7ddc9')
+    base = new Color(titan ? '#789e9e' : '#d1b493'),
+    cream = new Color('#f6eddd'),
+    selvedge = new Color(titan ? '#b7744b' : '#946246')
   const { sin, cos, PI } = Math
   for (let i = 0; i < p.count; i++) {
     const u = p.getX(i),
       v = 0.5 - p.getY(i),
-      t = v * 0.927
+      t = v * (0.927 + 0.067 * u + 0.013 * cos(u * 15))
     const bend = Math.min(PI / 2, Math.max(0, (t - 0.474) / 0.121))
     const fall = Math.max(0, t - 0.474 - (PI * 0.121) / 2)
-    const drape = sin(28 * u + v * 1.8 + sin(11 * u)) * 0.0135 + sin(67 * u - v * 3) * 0.0037
+    // A heavy fold rolls diagonally across the cushion before the weave
+    // hangs vertically. The overhang and the density of gathers vary with it.
+    const roll = 0.029 * Math.exp(-((u + 0.19 - 0.138 * v) ** 2) / 0.0047) * (0.5 + 0.5 * cos(3 * v))
+    const drape =
+      sin(28 * u + v * 1.8 + sin(11 * u) + 0.65 * cos(v * 5 + u)) * 0.0135 + sin(67 * u - v * 3) * 0.0037
     const edge = cos(12 * u + v * 2) * 0.012
-    const lift = (0.017 + drape) * (0.93 + 0.45 * v)
+    const lift = (0.017 + drape) * (0.93 + 0.45 * v) + roll
     const x = u * (0.52 + 0.106 * v) + 0.045 * sin(v * 4) + 0.094 * v
     const y = 0.454 + (0.121 + lift) * cos(bend) - fall + edge * v * v - 0.008 * sin(7 * v)
     const z = 9.324 - Math.min(t, 0.474) - (0.121 + lift) * sin(bend) + 0.034 * fall
     p.setXYZ(i, x / 0.7, (y - 0.39) / 0.52, (z - 9.018) / 0.696)
     uv.setXY(i, u * 1.33, v * 2.01)
     const border = (v > 0.87 && v < 0.903) || (v > 0.916 && v < 0.943) || Math.abs(u) > 0.475
-    const c = border ? cream : base
+    const c = border ? cream : v > 0.951 && v < 0.961 ? selvedge : base
     const intensity = (0.89 + drape * 5) * (0.93 + 0.07 * cos(124 * u))
     rgb.push(c.r * intensity, c.g * intensity, c.b * intensity)
   }

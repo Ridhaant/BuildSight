@@ -2,7 +2,9 @@
 
 The [tower explorer](https://ridhaant.github.io/BuildSight/) covers Lodha World One, World View and World Crest in Worli. Start with **Choose a flat**. Pick a tower and level, filter by bedroom count and choose a starting room. Tap a furnished plan to enter. **Change flat** opens the choices again from inside the tour.
 
-To browse the building, select **Explore floors**. Scroll or swipe vertically and pause for one second. A gold outline frames one flat. Swipe sideways or select a neighbouring balcony to move the outline and check the flat code. Tap the outlined flat to walk inside. The codes below the building provide direct entry. **Compare flats** shows the furnished plans. The information button beside **All levels** opens public records, original plans and optional films. **Gallery** opens credited photographs of the site and surrounding area.
+To browse the building, select **Explore floors**. Scroll or swipe vertically and pause for one second. A gold outline frames one flat. Swipe sideways or select a neighbouring balcony to move the outline and check the flat code. Tap the outlined flat or its code to see the furnished home from above. Drag to rotate the model and tap any room to descend into it. **Walk inside** opens the selected room. **3D plan** takes you back up. **Compare flats** shows the furnished plans. The information button beside **All levels** opens public records, original plans and optional films. **Gallery** opens credited photographs of the site and surrounding area.
+
+Try the [furnished model at 5 PM](./?uhd=1#tower=view&level=42&wing=A1&section=walk&room=living&plan=1&hour=17). Slide the clock between 2 PM and 8 PM and switch the lamps separately. Tap the time inside a room to change the light. Shared links keep the selected room, time and lamp state. The light study and evening skyline are simulations based on the daytime view.
 
 Use the walking pad, tap the floor or use WASD. Drag to look around. **Rooms** opens the interactive floor plan, **Tour all** walks through the home and **Amenities** takes you into shared spaces.
 

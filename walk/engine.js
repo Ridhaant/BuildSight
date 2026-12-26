@@ -2,6 +2,7 @@ import * as T from 'three'
 import { fineDetail } from './detail.js'
 import { hdrDisplay } from './hdr-display.js'
 import { hdrFile } from './hdr-file.js'
+import { cutaway } from './cutaway.js'
 import { apartment } from './flat.js'
 export { preloadProps } from './props.js'
 import { common } from './common.js'
@@ -112,6 +113,20 @@ export function createTour(host, { estate = false } = {}) {
   const reflections = !!context.getExtension('EXT_color_buffer_float')
   const ray = new T.Raycaster(),
     ground = new T.Plane(new T.Vector3(0, 1, 0), 0)
+  let section = null,
+    lift = 0,
+    reveal = 0,
+    overview = false,
+    lens = 57,
+    hour = 14,
+    lamps = true,
+    relight = true
+  function lighting(time, enabled) {
+    hour = time
+    lamps = enabled
+    relight = true
+    refresh()
+  }
   let ctx,
     scene,
     world,
@@ -206,6 +221,7 @@ export function createTour(host, { estate = false } = {}) {
         : ctx.estate
           ? 57
           : 65
+    lens = camera.fov
     camera.updateProjectionMatrix()
     refresh()
   }
@@ -239,6 +255,9 @@ export function createTour(host, { estate = false } = {}) {
             ? 'roof'
             : 'ground'
         : 'flat-' + ctx.u.id
+    const before = overview
+    overview = !!(ctx.estate && ctx.overview && !street && !area)
+    reveal = overview && ctx.arrive && !ctx.reduced ? 1 : 0
     const model = next + (!street && ctx.ultra ? '-uhd' : '')
     const destination = area || street ? ctx.a.id : ctx.r.id + (ctx.s.mode === 'view' ? '-view' : '')
     if (identity === model && key === destination && !ctx.revisit) {
@@ -257,6 +276,9 @@ export function createTour(host, { estate = false } = {}) {
       keys.clear()
       identity = model
       release(scene)
+      lift = overview ? 1 : 0
+      section = null
+      relight = true
       scene = new T.Scene()
       scene.background = new T.Color('#e8dcc6')
       if (street) panorama()
@@ -306,7 +328,7 @@ export function createTour(host, { estate = false } = {}) {
         nav = navigation(world)
         const target = world.stops[key] || Object.values(world.stops)[0]
         if (!carryPose) pose = { ...target, ...nav.snap(target) }
-        if (ctx.arrive && !ctx.reduced && key === 'living' && world.stops.balcony) {
+        if (!overview && ctx.arrive && !ctx.reduced && key === 'living' && world.stops.balcony) {
           const start = world.stops.balcony
           pose = {
             ...nav.snap(start),
@@ -318,12 +340,21 @@ export function createTour(host, { estate = false } = {}) {
         renderer.shadowMap.needsUpdate = true
       }
       if (!ctx.reduced && !ctx.arrive) canvas.animate([{ opacity: 0.24 }, { opacity: 1 }], { duration: 460 })
+    } else if (overview || before || lift > 0) {
+      moving = drag = null
+      if (!overview && (ctx.land || !before)) {
+        const target = world.stops[key]
+        pose = { ...target, ...nav.snap(target) }
+      }
+      if (ctx.reduced) lift = overview ? 1 : 0
     } else if (!street) travel(world.stops[key])
     else pose.yaw = ctx.a.id === 'promenade' ? 0.56 : 0
-    stick.hidden = street
+    if (overview && !section) section = cutaway(scene, ctx.u, renderer)
+    if (section && lift === 0) section.section(0, hour)
+    stick.hidden = street || overview || lift > 0
     hint.textContent = street ? 'Drag to look around' : 'Drag to look · Tap the floor to walk'
-    hint.hidden = false
-    host.dataset.moving = moving ? 'yes' : 'no'
+    hint.hidden = overview || lift > 0
+    host.dataset.moving = moving || lift !== Number(overview) ? 'yes' : 'no'
     host.dataset.location = key
     resize()
     markers()
@@ -364,7 +395,7 @@ export function createTour(host, { estate = false } = {}) {
       occupied = []
     for (const { btn, target } of marks) {
       if (!btn.hidden) btn.hidden = true
-      if (moving || drag || occupied.length >= 3) continue
+      if (overview || lift > 0 || moving || drag || occupied.length >= 3) continue
       const v = new T.Vector3(target.x, 0.62, target.z).project(camera)
       if (v.z > 1 || v.z < 0 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1) continue
       const x = (v.x + 1) * w * 0.5,
@@ -527,31 +558,61 @@ export function createTour(host, { estate = false } = {}) {
       projection.elements[9] = offset
       camera.projectionMatrixInverse.copy(projection).invert()
     }
-    const active = !!(!hold && (moving || drag || keys.size || drive))
-    const full = !active || (ctx.estate && ctx.ultra)
-    for (const obj of scene.children)
-      if (obj.isReflector) {
-        obj.visible = obj.userData.marble
-          ? full
-          : obj.userData.glazing
-            ? full && Math.abs(pose.x - obj.position.x) < 9
-            : distance(pose, obj.position) < 2.85
+    if (relight && !area && !street && scene.userData.setLight) {
+      relight = false
+      scene.userData.setLight(hour, lamps)
+      if (scene.userData.dirtyShadows) {
+        renderer.shadowMap.needsUpdate = true
+        scene.userData.dirtyShadows = false
       }
-    if (scene.userData.captureRooms) {
+      host.dataset.hour = String(hour)
+      host.dataset.lamps = lamps ? 'on' : 'off'
+    }
+    const target = overview ? 1 : 0
+    const flying = lift !== target
+    if (flying && !hold) {
+      const step = Math.min(85, elapsed) / 1390
+      lift = target ? Math.min(1, lift + step) : Math.max(0, lift - step)
+    }
+    if (section && (lift > 0 || flying)) {
+      if (reveal && !hold) reveal = Math.max(0, reveal - Math.min(75, elapsed) / 930)
+      section.compose(camera, pose, smooth(lift), tilt, lens, hour, smooth(reveal))
+      stick.hidden = lift > 0
+    }
+    if (scene.userData.captureRooms && lift === 0) {
       scene.userData.captureRooms = false
       scene.userData.probes?.bake(renderer)
     }
+    const state = reveal ? 'revealing' : lift !== target ? 'flight' : overview ? 'plan' : 'inside'
+    if (host.dataset.view !== state) host.dataset.view = state
+    const active = !!(!hold && (reveal || lift !== target || moving || drag || keys.size || drive))
+    const full = !active || (ctx.estate && ctx.ultra)
+    for (const obj of scene.children)
+      if (obj.isReflector) {
+        obj.visible =
+          lift > 0
+            ? false
+            : obj.userData.marble
+              ? full
+              : obj.userData.glazing
+                ? full && Math.abs(pose.x - obj.position.x) < 9
+                : distance(pose, obj.position) < 2.85
+      }
     if (scene.userData.moveDoors) {
       const opened = String(scene.userData.moveDoors(pose))
       if (host.dataset.openDoors !== opened) host.dataset.openDoors = opened
     } else if (host.dataset.openDoors) delete host.dataset.openDoors
     draw(active, elapsed)
     pin()
-    host.dataset.camera = [pose.x, pose.z, pose.yaw, pose.pitch].map((n) => n.toFixed(3)).join(',')
-    const status = moving ? 'yes' : 'no'
+    const eye =
+      lift > 0
+        ? [camera.position.x, camera.position.z, camera.rotation.y, camera.rotation.x]
+        : [pose.x, pose.z, pose.yaw, pose.pitch]
+    host.dataset.camera = eye.map((n) => n.toFixed(3)).join(',')
+    const status = reveal || moving || lift !== target ? 'yes' : 'no'
     if (host.dataset.moving !== status) host.dataset.moving = status
     if (ctx.frame) ctx.frame(pose, key)
-    if (!hold && (moving || keys.size || drive)) refresh()
+    if (!hold && (reveal || lift !== target || moving || keys.size || drive)) refresh()
     else if (!moving && !drag && !drive && !street) ctx.rest?.(key)
   }
   function pause(value) {
@@ -598,7 +659,9 @@ export function createTour(host, { estate = false } = {}) {
   on(stick, 'pointercancel', releaseStick)
   on(canvas, 'pointerdown', (e) => {
     if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return
+    if (lift !== Number(overview)) return
     takeControl()
+    if (overview) manual = false
     drag = { pointer: e.pointerId, x: e.clientX, y: e.clientY, yaw: pose.yaw, pitch: pose.pitch }
     canvas.setPointerCapture(e.pointerId)
     hint.hidden = true
@@ -607,7 +670,15 @@ export function createTour(host, { estate = false } = {}) {
     if (drag?.pointer !== e.pointerId) return
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y
-    if (Math.hypot(dx, dy) < 5) return
+    if (!drag.rotated && Math.hypot(dx, dy) < 5) return
+    if (overview) {
+      section.swing(dx, dy)
+      drag.x = e.clientX
+      drag.y = e.clientY
+      drag.rotated = true
+      refresh()
+      return
+    }
     moving = null
     pose.yaw = drag.yaw + dx * 0.0043
     pose.pitch = drag.pitch + dy * 0.0037
@@ -620,7 +691,7 @@ export function createTour(host, { estate = false } = {}) {
   })
   on(canvas, 'pointerup', (e) => {
     if (drag?.pointer !== e.pointerId) return
-    const tap = Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6
+    const tap = !drag.rotated && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6
     drag = null
     if (tap && !street && padPointer == null) {
       const b = canvas.getBoundingClientRect()
@@ -629,6 +700,17 @@ export function createTour(host, { estate = false } = {}) {
         camera,
       )
       const v = ray.ray.intersectPlane(ground, new T.Vector3())
+      if (overview) {
+        const p = ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -0.55), new T.Vector3())
+        const room =
+          p &&
+          ctx.u.rooms.find(({ rect: [x, z, w, h] }) => p.x >= x && p.x <= x + w && p.z >= z && p.z <= z + h)
+        if (room) ctx.pick?.(room.id)
+        // Include the unpartitioned circulation strip behind the sofa.
+        else if (p && p.x >= 0 && p.x <= ctx.u.width && p.z >= 0 && p.z <= ctx.u.height) ctx.pick?.('living')
+        refresh()
+        return
+      }
       if (v) {
         const d = distance(v, pose),
           q = Math.min(d, 5) / (d || 1)
@@ -654,6 +736,15 @@ export function createTour(host, { estate = false } = {}) {
     )
       return
     e.preventDefault()
+    if (overview || lift > 0) {
+      if (overview)
+        section.swing(
+          key === 'arrowleft' ? -12 : key === 'arrowright' ? 12 : 0,
+          key === 'arrowup' ? 12 : key === 'arrowdown' ? -12 : 0,
+        )
+      refresh()
+      return
+    }
     takeControl()
     keys.add(key)
     hint.hidden = true
@@ -718,7 +809,8 @@ export function createTour(host, { estate = false } = {}) {
     dead = true
     resetDisplay()
     display?.destroy()
-    for (const name of ['furniture', 'quality', 'hdr', 'openDoors']) delete host.dataset[name]
+    for (const name of ['furniture', 'quality', 'hdr', 'openDoors', 'view', 'hour', 'lamps'])
+      delete host.dataset[name]
     controller.abort()
     cancelAnimationFrame(raf)
     release(scene)
@@ -732,6 +824,7 @@ export function createTour(host, { estate = false } = {}) {
   }
   return {
     visit,
+    lighting,
     destroy,
     resize,
     pause,

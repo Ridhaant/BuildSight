@@ -4,8 +4,8 @@ import { towers } from './towers.js?v=wt1'
 import { amenities, places, films as media } from './places.js?v=wt1'
 import { photos } from './photos.js?v=photo1'
 import { drawings } from './drawings.js?v=wt1'
-import { elevation } from './elevation.js?v=photo1'
-import { residence, warmup } from './residence.js?v=light1'
+import { elevation } from './elevation.js?v=slab1'
+import { residence, warmup } from './residence.js?v=section1'
 import { chooser } from './chooser.js?v=hdr2'
 import { examples, makeHome } from './layout.js?v=hdr2'
 import { planKey } from './plans.js?v=wt1'
@@ -157,6 +157,11 @@ function enter(params = {}, restore = false, fromPicker = false) {
     shell.classList.add('approaching')
     scene.dataset.wing = params.wing
     lens.enter?.(params.wing)
+  }
+  // A specific room link or room chosen in the flat picker goes straight inside.
+  if (!restore && !fromPicker && !params.room) {
+    params.plan = '1'
+    params.hour = '17'
   }
   inside.open(t, n, params, reduced, animate)
   urlState(restore || fromPicker)
