@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { roomReflections, probeFunctions, probeLighting } from './reflections.js'
 import { daylightField } from './light-field.js'
 import { daylightStudy, eveningSky } from './sunlight.js'
+import { finishStudy } from './finishes.js'
 
 // Bake a soft local occlusion volume once for this furnished plan. One trilinear
 // sample provides contact shadows even for walls and furniture away from the sun.
@@ -136,7 +137,9 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
       shader.uniforms.apertureScale = { value: volume.light.scale }
     }
     if (micro) shader.uniforms.microMap = { value: micro }
-    shader.uniforms.surface = { value: new T.Vector4(fabric || 0, panel || 0, pitch || 1, sheen || 0) }
+    shader.uniforms.surface = {
+      value: mat.userData.finishSurface || new T.Vector4(fabric || 0, panel || 0, pitch || 1, sheen || 0),
+    }
     const varyings = `
       varying vec3 localPoint;
       varying vec3 objectScale;
@@ -188,7 +191,10 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
         vec2 uvM = ax.y > max(ax.z,ax.x) ? localPoint.xz :
           (ax.z > ax.x ? localPoint.xy : localPoint.zy);
         vec3 base = texture2D(map,uvM / surface.z).rgb;
-        if(objectScale.x>10. && abs(localPoint.y)<.0001 && ax.y>.9) {
+        // Explicit stone at -.125 includes bedrooms. Timber at -.25
+        // uses the board seams in its texture instead of a grout grid.
+        bool slabFloor=surface.x==-.125 || (surface.x==.0 && objectScale.x>10.);
+        if(slabFloor && abs(localPoint.y)<.016 && ax.y>.9) {
           // Thin grout stays visible at oblique angles without a mesh
           // narrower than a screen pixel flickering against the marble.
           vec2 slab=uvM-vec2(.5,0.);
@@ -199,7 +205,7 @@ function finishSurface(mat, volume, mirror, residence, imported = false) {
           base*=1.-.38*max(line.x,line.y);
         }
         // Fine-grained limewash modulates the wall colour just slightly.
-        diffuseColor.rgb *= surface.x<-.5 ? clamp(.87+base*.43,.87,1.14) : base;
+        if(surface.x> -1.5)diffuseColor.rgb *= surface.x<-.5 ? clamp(.87+base*.43,.87,1.14) : base;
         if(surface.x > .5) {
           if(objectScale.y < .028 && min(objectScale.x,objectScale.z)>1.) {
             // Woven edge and double border on low-pile rugs.
@@ -560,9 +566,11 @@ export function studio(scene, width, depth, settings, refresh) {
     }
     return materials.get(id)
   }
+  const selectFinish = residence && finishStudy(scene, width, texture, media)
   function mesh(shape, id, x, y, z, w, h, d, ry = 0, rz = 0, rx = 0) {
     if (w <= 0 || h <= 0 || d <= 0) return
-    const mat = material(id)
+    const base = material(id)
+    const mat = selectFinish ? selectFinish(base, shape, x, y, z, w, h, d) : base
     const key = shape + mat.uuid
     if (!batches.has(key)) batches.set(key, { shape, mat, matrices: [] })
     group.position.set(x, y, z)
@@ -719,6 +727,7 @@ export function studio(scene, width, depth, settings, refresh) {
         depthWrite: false,
         uniforms: {
           cycle: lightStudy.uniforms.cycle,
+          cityLight: lightStudy.uniforms.cityLight,
           shore: { value: texture('shore', 'estate/images/sea-wide.webp') },
           urban: { value: texture('cityWide', 'estate/images/mumbai-wide.webp') },
           altitude: { value: altitude },
@@ -1013,8 +1022,9 @@ export function studio(scene, width, depth, settings, refresh) {
         volume.texture.dispose()
         volume.light?.texture.dispose()
         volume.light?.solar.dispose()
-        maps.get('weave')?.dispose()
-        maps.get('grain')?.dispose()
+        // A finish swap can leave a 4K map absent from every visible
+        // mesh. Release even those parked materials on flat changes.
+        for (const map of maps.values()) map.dispose()
       })
     for (const { shape, mat, matrices } of batches.values()) {
       if (shape === 'proxy') continue
@@ -1055,7 +1065,7 @@ export function studio(scene, width, depth, settings, refresh) {
     sun.shadow.bias = residence ? -0.000075 : -0.00018
     sun.shadow.normalBias = residence ? (settings.ultra ? 0.005 : 0.011) : settings.ultra ? 0.009 : 0.018
     scene.add(sun, sun.target)
-    const setLight = lightStudy && lightStudy.bind({ root, sun, amb, batches })
+    const setLight = lightStudy && lightStudy.bind({ root, sun, amb, batches, width, depth })
     return { width, depth, stops, blocks, setLight }
   }
   return {

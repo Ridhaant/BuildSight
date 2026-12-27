@@ -6,6 +6,7 @@ import { kitchenDetail } from './kitchen.js'
 import { studio } from './studio.js'
 import { slidingDoors } from './windows.js'
 import { furnishingSet } from './props.js'
+import { furniture } from './furniture.js'
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
 import { softFurnishings } from './bedroom.js'
 import {
@@ -71,18 +72,19 @@ export function apartment(scene, settings, refresh) {
   const umber = estate && u.style === 'umber'
   // Use the same finishes throughout the flat and batch the small fittings.
   const steel = new MeshPhongMaterial({ color: 0x938d84, specular: 0xfaf4de, shininess: 42 })
-  const props =
-    estate && typeof window !== 'undefined'
-      ? furnishingSet({
-          scene,
-          root,
-          refresh,
-          adaptModel,
-          lifetime: steel,
-          style: study?.style || u.style,
-          shade,
-        })
-      : null
+  const decor = estate && typeof window !== 'undefined' && furniture(scene, u.style, refresh, mesh)
+  const props = decor
+    ? furnishingSet({
+        decor,
+        scene,
+        root,
+        refresh,
+        adaptModel,
+        lifetime: steel,
+        style: study?.style || u.style,
+        shade,
+      })
+    : null
   if (estate) {
     registerShape('handle', new TorusGeometry(0.4, 0.086, 9, 28))
     registerShape('relief', new TorusGeometry(0.49, 0.009, 10, 64))
@@ -513,23 +515,48 @@ export function apartment(scene, settings, refresh) {
   const seatingWidth = Math.min(living - 0.26, 2.92)
   const softSeating =
     props &&
-    (wide || !umber) &&
-    upholstery({ mesh, registerShape, cyl, shade, texture, ultra: settings.ultra, titan, umber, jade })
+    upholstery({
+      mesh,
+      registerShape,
+      cyl,
+      texture,
+      material,
+      decor,
+      ultra: settings.ultra,
+      titan,
+      umber,
+      jade,
+    })
   if (props) {
     const width = Math.min(seatingWidth, umber ? 2.8 : jade ? 2.64 : 2.59)
     block(mid, 9.23, seatingWidth, 0.94, 0.13)
-    props.place(u.style, mid, 0.015, 9.23, width, umber ? 1.116 : jade ? 0.97 : 1.106, 0.962, Math.PI)
+    for (const form of decor.looks) {
+      const [span, height] = { sand: [2.59, 1.106], umber: [2.8, 1.116], jade: [2.64, 0.97] }[form]
+      props.place(
+        form,
+        mid,
+        0.015,
+        9.23,
+        Math.min(seatingWidth, span),
+        height,
+        0.962,
+        Math.PI,
+        0,
+        (active) => active === form,
+      )
+    }
     shade(mid, 9.23, width * 1.46, 1.74)
     for (const edge of [-1, 1]) shade(mid + edge * width * 0.344, 9.23, width * 0.79, 1.32)
     shade(mid, 9.29, width * 1.27, 1.17, 0.021)
     occlude(mid, 0.336, 9.23, width * 0.94, 0.253, 0.82)
     occlude(mid, 0.693, 9.588, width * 0.86, 0.48, 0.131)
-    if (!umber) softSeating.pillows(mid, width)
+    softSeating.pillows(mid, Math.min(width, 2.64))
   } else sofa(mid, 9.23, seatingWidth)
   if (wide && !jade)
     coffeeTables({ mid, registerShape, mesh, block, cyl, shade, ceramic, plate, porcelain, steel, titan })
   else table(mid, 7.96, Math.min(0.98, living * 0.32))
-  if (estate && u.style === 'sand') sofaThrow({ mid, mesh, registerShape, texture, titan, shade })
+  if (estate && (decor || u.style === 'sand'))
+    sofaThrow({ mid, mesh, registerShape, texture, titan, shade, decor })
   if (estate) {
     books(mid, 0.455, 7.96, 0.53, 2)
     // Small bellied vase and fresh stems on the marble table.
@@ -685,6 +712,18 @@ export function apartment(scene, settings, refresh) {
     block(chairX, chairZ, 0.938, 0.922, 0.12)
     if (props) {
       softSeating.chair(chairX, chairZ)
+      props.place(
+        'chair',
+        chairX,
+        0.017,
+        chairZ,
+        0.8,
+        0.945,
+        0.858,
+        -Math.PI / 2,
+        0,
+        (_, index) => index === 1,
+      )
       occlude(chairX, 0.404, chairZ, 0.5, 0.174, 0.674)
       occlude(chairX + 0.291, 0.598, chairZ + 0.186, 0.141, 0.346, 0.491, -0.569)
     }
@@ -1400,6 +1439,7 @@ export function apartment(scene, settings, refresh) {
     light(x + 1.55, 2.46, 2.43, 4, 6, true)
   }
   const world = finish()
+  if (decor) decor.finish()
   props?.fill()
   return world
 }

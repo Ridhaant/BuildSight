@@ -6,6 +6,7 @@ import { Color, MathUtils, Vector3, Vector4 } from 'three'
 export function daylightStudy(scene) {
   const cycle = { value: new Vector4(0, 0, 1, 1) }
   const windowLight = { value: new Vector3(1, 1, 1) }
+  const cityLight = { value: 1 }
   const roomScale = { value: new Vector3(1, 1, 1) }
   const exposure = new Vector3(1, 1, 1)
   const captured = new Vector3(1, 1, 1)
@@ -19,10 +20,12 @@ export function daylightStudy(scene) {
       bake(renderer)
     }
   }
-  function bind({ root, sun, amb, batches }) {
+  function bind({ root, sun, amb, batches, width, depth }) {
     const sunBase = sun.color.clone()
     const sunset = new Color(1, 0.49, 0.206)
     const noon = sun.position.clone().sub(sun.target.position)
+    const shadow = sun.shadow.camera
+    const original = { right: shadow.right, top: shadow.top }
     const ambientSky = amb.color.clone()
     const ambientFloor = amb.groundColor.clone()
     const bulbs = root.children.filter((obj) => obj.isPointLight).map((obj) => [obj, obj.intensity])
@@ -35,18 +38,24 @@ export function daylightStudy(scene) {
     let lastHour = 14,
       lastOn = true
     function setLight(hour = 14, lightsOn = true) {
-      hour = MathUtils.clamp(Number.isFinite(+hour) ? +hour : 14, 14, 20)
+      hour = MathUtils.clamp(Number.isFinite(+hour) ? +hour : 14, 6, 22)
       if (hour === lastHour && lightsOn === lastOn) return
-      const low = smooth(hour, 14, 18.56)
-      const dusk = smooth(hour, 17.2, 19.7)
-      const amber = smooth(hour, 14.2, 18.06) * (1 - smooth(hour, 18.06, 19.72))
-      const direct = 1 - smooth(hour, 17.1, 18.6)
+      const morning = hour < 14
+      const low = morning ? 1 - smooth(hour, 6.56, 12) : smooth(hour, 14, 18.56)
+      const dusk = morning ? 0.91 * (1 - smooth(hour, 5.67, 7.32)) : smooth(hour, 17.2, 19.7)
+      const amber = morning
+        ? 0.84 * smooth(hour, 5.96, 7.31) * (1 - smooth(hour, 7.31, 10.64))
+        : smooth(hour, 14.2, 18.06) * (1 - smooth(hour, 18.06, 19.72))
+      const direct = morning ? smooth(hour, 6.34, 8.71) : 1 - smooth(hour, 17.1, 18.6)
+      const blue = morning ? 0.1 * (1 - smooth(hour, 8.73, 14)) : 0
+      const late = 1 - 0.32 * smooth(hour, 20, 22)
+      cityLight.value = late
       const lamp = lightsOn ? 1 + 0.47 * dusk : 0
       cycle.value.set(amber, dusk, lamp, direct)
       const tint = windowLight.value.set(
-        (1 - 0.19 * amber) * (1 - dusk) + 0.024 * dusk,
-        (1 - 0.43 * amber) * (1 - dusk) + 0.049 * dusk,
-        (1 - 0.67 * amber) * (1 - dusk) + 0.102 * dusk,
+        (1 - 0.19 * amber - blue) * (1 - dusk) + 0.024 * dusk * late,
+        (1 - 0.43 * amber) * (1 - dusk) + 0.049 * dusk * late,
+        (1 - 0.67 * amber + blue) * (1 - dusk) + 0.102 * dusk * late,
       )
       // Retain the original box-projected detail as the light changes,
       // re-exposing it relative to the lighting when the probes were made.
@@ -59,6 +68,30 @@ export function daylightStudy(scene) {
       if (hour !== lastHour) {
         sun.position.copy(noon)
         sun.position.y *= 1 - 0.81 * low
+        // Sweep the morning key toward the bedroom glazing. Equal
+        // horizontal length keeps the beam and floor shadow in register.
+        if (morning) {
+          const angle = Math.atan2(-noon.z, -noon.x)
+          const azimuth = angle + (1.19 - angle) * (1 - smooth(hour, 7.4, 14))
+          const length = Math.hypot(noon.x, noon.z)
+          sun.position.x = -length * Math.cos(azimuth)
+          sun.position.z = -length * Math.sin(azimuth)
+          // Refit the orthographic shadow camera as the beam crosses the
+          // apartment, including the far corners of the widest penthouses.
+          const side = Math.abs(sun.position.x) / length
+          const front = Math.abs(sun.position.z) / length
+          const across = width * front + depth * side
+          const along = width * side + depth * front
+          const height = (along * sun.position.y + 3.32 * length) / sun.position.length()
+          shadow.right = 0.52 * across
+          shadow.top = 0.52 * height
+        } else {
+          shadow.right = original.right
+          shadow.top = original.top
+        }
+        shadow.left = -shadow.right
+        shadow.bottom = -shadow.top
+        shadow.updateProjectionMatrix()
         sun.position.add(sun.target.position)
         sun.updateMatrixWorld(true)
         sun.intensity = 9.25 * direct
@@ -90,7 +123,7 @@ export function daylightStudy(scene) {
   }
   const lampColor = new Vector3(1, 0.78, 0.56)
   exposure.copy(lampColor).multiplyScalar(0.26).addScalar(0.74)
-  return { uniforms: { cycle, windowLight, roomScale }, trackCapture, bind }
+  return { uniforms: { cycle, windowLight, roomScale, cityLight }, trackCapture, bind }
 }
 
 // Shade the existing Mumbai plates in their native UVs. Detail on building
@@ -98,6 +131,7 @@ export function daylightStudy(scene) {
 // when looking around. They are illustrative, not a nighttime photograph.
 export const eveningSky = `
   uniform vec4 cycle;
+  uniform float cityLight;
   float cityHash(vec2 p) {
     vec3 p3=fract(p.xyx*vec3(.1031,.1030,.0973));
     p3+=dot(p3,p3.yzx+33.33);
@@ -135,6 +169,6 @@ export const eveningSky = `
     vec2 opening=1.-smoothstep(vec2(.416,.29)-radius,vec2(.416,.29)+radius,line);
     float lit=mask*windows*shade*local*(.29+.82*opening.x*opening.y);
     vec3 bulb=mix(vec3(1.,.555,.219),vec3(.58,.78,1.),smoothstep(.79,.93,building));
-    city+=bulb*lit*(.41+rand*.83);
+    city=city*cityLight+bulb*lit*(.41+rand*.83)*mix(.62,1.,cityLight);
     return mix(view,city,cycle.y);
   }`

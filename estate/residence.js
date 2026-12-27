@@ -1,3 +1,5 @@
+import { designStudio, brush, timeLabel } from './design.js?v=design1'
+import { blueprint } from './blueprint.js?v=design1'
 import { tapButtons } from './tap.js?v=motion2'
 import { interior } from './interiors.js?v=motion1'
 import { icon } from '../tour/icons.js'
@@ -17,7 +19,7 @@ let resources
 export function warmup() {
   if (!resources) {
     resources = Promise.all([
-      import('../tour/engine.js?v=section1').then((module) => {
+      import('../tour/engine.js?v=design1').then((module) => {
         module.preloadProps?.()?.catch(() => {})
         return module
       }),
@@ -67,7 +69,15 @@ export function residence({ leave, change, share, choose }) {
           Math.max(screen.width, screen.height) * devicePixelRatio >= 2450)))
   const list = () => (area ? facilities : u.rooms)
   const active = () => !root.hidden
+  const designer = designStudio(
+    root,
+    (values) => engine?.decorate?.(values),
+    change,
+    () => [hour, lamps],
+    adjust,
+  )
   const linked = () => ({
+    ...designer.linked(),
     room: room.id,
     wing: u.plan.code,
     ...(view ? { outlook: '1' } : {}),
@@ -111,13 +121,40 @@ export function residence({ leave, change, share, choose }) {
     <div class="walkActions">${fallback ? '' : btn('ultra', '4K', ultra ? 'Disable 4K rendering' : 'Enable 4K rendering', 'wRound qualityToggle ' + (ultra ? 'enabled' : ''))}${small('share', 'share', 'Share this room') + small('options', 'settings', 'Tour settings') + small('exit', 'close', 'Exit walkthrough')}</div>`
   }
   function clock() {
-    const minutes = Math.round(hour * 60)
-    return Math.floor(minutes / 60) - 12 + ':' + String(minutes % 60).padStart(2, '0') + ' PM'
+    return timeLabel(hour)
+  }
+  let timeTimer = 0
+  function stopSun(write = true) {
+    if (!timeTimer) return
+    clearInterval(timeTimer)
+    timeTimer = 0
+    illumination()
+    if (write && active()) change()
+  }
+  function startSun() {
+    if (timeTimer) {
+      stopSun()
+      return
+    }
+    const advance = () => {
+      const next = hour >= 22 ? 6 : hour + 0.25
+      adjust(next, next < 7.5 || next >= 18.25, false)
+      if (hour >= 22) stopSun()
+    }
+    timeTimer = setInterval(advance, 220)
+    if (hour >= 21.75) adjust(6, true, false)
+    else illumination()
   }
   function illumination() {
     if (!tools.childElementCount) return
     const time = tools.querySelector('output')
     time.textContent = clock()
+    const play = tools.querySelector('[data-walk=cycle]')
+    if (play) {
+      play.innerHTML = icon(timeTimer ? 'pause' : 'play', 15)
+      play.title = timeTimer ? 'Pause daylight preview' : 'Play daylight preview with automatic lights'
+      play.setAttribute('aria-label', play.title)
+    }
     const range = tools.querySelector('input')
     range.value = hour
     range.setAttribute('aria-valuetext', clock())
@@ -136,17 +173,17 @@ export function residence({ leave, change, share, choose }) {
     const miniature = planSVG(u, room)
       .replaceAll('data-walk=', 'data-part=')
       .replace('class="livePlan"', 'aria-hidden="true"')
-    tools.innerHTML = `<div class="toolStack">${btn('light', sun + '<strong></strong>', 'Adjust daylight and lights', 'timeButton')}${overview ? '' : btn('plan', miniature + '<span>3D plan</span>', 'Open furnished 3D plan', 'modelKey')}</div>
+    tools.innerHTML = `<div class="toolStack">${btn('design', brush + 'Design', 'Design this interior', 'timeButton customize')}${btn('light', sun + '<strong></strong>', 'Adjust daylight and lights', 'timeButton')}${overview ? '' : btn('plan', miniature + '<span>3D plan</span>', 'Open furnished 3D plan', 'modelKey')}</div>
     <div class="lightPanel" ${overview || showingLight ? '' : 'hidden'}>
-    <div class="lightRow"><label for="sunHour">Light at <output for="sunHour"></output></label>${btn('lamps', bulb + '<span></span>', 'Toggle interior lights', 'lampSwitch')}${overview ? '' : small('light', 'close', 'Close lighting controls')}</div>
-    <input type="range" id="sunHour" aria-label="Time of day" min="14" max="20" step=".25">
-    <div class="timePresets">${btn('hour:14', 'Day')}${btn('hour:17.75', 'Sunset')}${btn('hour:20', 'Night')}</div></div>`
+    <div class="lightRow">${reduced ? '' : btn('cycle', icon('play', 15), 'Play daylight preview', 'dayPlayer')}<label for="sunHour"><output for="sunHour"></output></label>${btn('lamps', bulb + '<span></span>', 'Toggle interior lights', 'lampSwitch')}${overview ? '' : small('light', 'close', 'Close lighting controls')}</div>
+    <input type="range" id="sunHour" aria-label="Time of day" min="6" max="22" step=".25">
+    <div class="timePresets">${btn('hour:6', 'Dawn')}${btn('hour:8', 'Morning')}${btn('hour:14', 'Day')}${btn('hour:17.75', 'Sunset')}${btn('hour:20', 'Night')}</div></div>`
     illumination()
     const [x, z, yaw] = (host.dataset.camera || '0,0,0').split(',').map(Number)
     camera({ x, z, yaw })
   }
   function adjust(time, on, save = true) {
-    hour = Math.max(14, Math.min(20, time))
+    hour = Math.max(6, Math.min(22, time))
     lamps = on
     engine?.lighting?.(hour, lamps)
     illumination()
@@ -157,19 +194,23 @@ export function residence({ leave, change, share, choose }) {
   })
   host.addEventListener('pointerdown', () => {
     if (showingLight) {
+      stopSun()
       showingLight = false
       toolBar()
     }
   })
   tools.addEventListener('input', (e) => {
-    if (e.target.id === 'sunHour') adjust(Number(e.target.value), lamps, false)
+    if (e.target.id === 'sunHour') {
+      stopSun(false)
+      adjust(Number(e.target.value), lamps, false)
+    }
   })
   function paintBar() {
     root.classList.toggle('planView', overview)
     toolBar()
     if (overview) {
       bar.innerHTML = `<div class="planCaption"><div class="walkEyebrow">Furnished model · ${t.name}</div><h2>Flat ${u.plan.code} <span>·</span> ${u.beds} BHK</h2><p>Drag to rotate · Tap a room to enter</p></div>
-      <div class="planButtons">${btn('rooms', icon('flats', 16) + 'Rooms', '', 'wPill')}${btn('inside', 'Walk inside' + icon('arrow', 18), 'Walk inside ' + room.name, 'wMain')}</div>`
+      <div class="planButtons">${btn('rooms', icon('flats', 16) + 'Rooms', '', 'wPill')}${btn('design', brush + 'Design', 'Design this interior', 'wPill customize')}${btn('inside', 'Walk inside' + icon('arrow', 18), 'Walk inside ' + room.name, 'wMain')}</div>`
       return
     }
     const i = list().indexOf(room)
@@ -245,7 +286,7 @@ export function residence({ leave, change, share, choose }) {
     }
     <p>The residence and amenities are illustrative 3D models. Room layouts, finishes and window views are approximate. Estate photography is credited in Gallery.</p>${links}
     ${btn('details', icon('info', 16) + 'Level details and plans', '', 'optionRow')}`
-        : `${rooms ? planSVG(u, room) : ''}<div class="destinationList">${items}</div>
+        : `${rooms ? blueprint(u, room) : ''}<div class="destinationList">${items}</div>
     ${
       rooms
         ? `<div class="walkEyebrow">Compare layouts · ${t.name}</div><div class="wingList">${examples(
@@ -301,6 +342,7 @@ export function residence({ leave, change, share, choose }) {
     }
     engine.visit(settings)
     engine.lighting?.(hour, lamps)
+    if (!area) designer.apply()
     updateHeading()
     paintBar()
     if (fallback) {
@@ -314,6 +356,8 @@ export function residence({ leave, change, share, choose }) {
     timer = null
     const target = [...u.rooms, ...facilities].find((x) => x.id === id)
     if (!target) return
+    designer.close()
+    stopSun(false)
     const land = overview
     overview = false
     showingLight = false
@@ -326,7 +370,9 @@ export function residence({ leave, change, share, choose }) {
     change()
   }
   function close() {
+    stopSun(false)
     suspended = false
+    designer.close()
     generation++
     stop()
     ready = false
@@ -365,13 +411,14 @@ export function residence({ leave, change, share, choose }) {
     reduced = motion
     fallback = false
     u = makeHome(t, level, params.wing)
+    designer.load(params.decor)
     area = facilities.some((q) => q.id === params.room)
     room = list().find((q) => q.id === params.room) || u.rooms[0]
     view = !!room.view && params.outlook === '1'
     overview = !area && params.plan === '1'
     showingLight = false
     hour = Number(params.hour)
-    if (!Number.isFinite(hour) || hour < 14 || hour > 20) hour = 14
+    if (!Number.isFinite(hour) || hour < 6 || hour > 22) hour = 14
     lamps = params.lights !== '0'
     root.className = 'arriving'
     root.hidden = false
@@ -407,6 +454,7 @@ export function residence({ leave, change, share, choose }) {
           notice.textContent = ''
           if (fallback) message('WebGL unavailable · Browse still previews')
           host.querySelector('canvas,.stillView')?.focus({ preventScroll: true })
+          if (params.edit === '1' && !fallback && !area) designer.open()
         }),
       )
     } catch (err) {
@@ -417,6 +465,7 @@ export function residence({ leave, change, share, choose }) {
   }
   async function action(value) {
     const [key, arg] = value.split(':')
+    if (key !== 'cycle') stopSun()
     if (key === 'exit' || key === 'details') {
       close()
       leave(key === 'details')
@@ -426,12 +475,19 @@ export function residence({ leave, change, share, choose }) {
       open(t, level, linked(), reduced, false)
       return
     }
+    if (designer.shown() && key !== 'room') designer.close()
     if (key === 'share') {
       share()
       return
     }
     if (!ready) return
     switch (key) {
+      case 'design':
+        stop()
+        showingLight = false
+        toolBar()
+        designer.open()
+        break
       case 'plan':
       case 'inside':
         stop()
@@ -444,6 +500,9 @@ export function residence({ leave, change, share, choose }) {
       case 'light':
         showingLight = !showingLight
         toolBar()
+        break
+      case 'cycle':
+        startSun()
         break
       case 'hour':
         adjust(Number(arg), lamps)
@@ -549,8 +608,43 @@ export function residence({ leave, change, share, choose }) {
     if (b) action(b.dataset.walk || b.dataset.do.replace('spot:', 'room:'))
     else if (e.target === drawer) closeDrawer()
   })
+  let wheelTime = 0,
+    scrollDistance = 0,
+    previousWheel = 0
+  host.addEventListener(
+    'wheel',
+    (e) => {
+      if (
+        !ready ||
+        area ||
+        overview ||
+        suspended ||
+        menu ||
+        designer.shown() ||
+        e.ctrlKey ||
+        Math.abs(e.deltaY) < Math.abs(e.deltaX)
+      )
+        return
+      e.preventDefault()
+      const now = performance.now()
+      if (now - previousWheel > 220) scrollDistance = 0
+      previousWheel = now
+      if (now < wheelTime || host.dataset.moving === 'yes') return
+      scrollDistance += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1)
+      if (Math.abs(scrollDistance) < 52) return
+      const next = list()[list().indexOf(room) + Math.sign(scrollDistance)]
+      scrollDistance = 0
+      wheelTime = now + 530
+      if (next) navigate(next.id)
+    },
+    { passive: false },
+  )
   window.addEventListener('keydown', (e) => {
     if (!active() || suspended) return
+    if (designer.shown()) {
+      if (e.key === 'Escape') designer.close()
+      return
+    }
     if (e.key === 'Escape') action(menu ? 'dismiss' : showingLight ? 'light' : 'exit')
     if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) action('rooms')
   })

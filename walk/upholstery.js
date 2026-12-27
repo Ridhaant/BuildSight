@@ -149,7 +149,18 @@ function pillow(tone, cord, lumbar, dense) {
   return g.finish()
 }
 
-export function upholstery({ mesh, registerShape, cyl, shade, texture, ultra, titan, umber, jade }) {
+export function upholstery({
+  mesh,
+  registerShape,
+  cyl,
+  texture,
+  material,
+  decor,
+  ultra,
+  titan,
+  umber,
+  jade,
+}) {
   const fabric = new MeshPhongMaterial({
     name: 'print',
     map: texture('linen'),
@@ -166,13 +177,16 @@ export function upholstery({ mesh, registerShape, cyl, shade, texture, ultra, ti
   const contrast = new Color(titan ? '#78a7a7' : jade ? '#709690' : '#925437')
   registerShape('lumbar', pillow(flax, accent, true, ultra))
   function pillows(mid, width) {
+    const withCushions = (form) => form !== 'umber'
+    const square = decor.show(decor.woven(fabric.clone(), contrast, 2), withCushions)
+    const striped = decor.show(decor.woven(fabric.clone(), flax, 3), withCushions)
     registerShape('tailored', pillow(contrast, flax, false, ultra))
     for (const side of [-1, 1]) {
       const right = side > 0
       const q = mid + side * (width / 2 - 0.504)
       mesh(
         'tailored',
-        fabric,
+        square,
         q,
         jade ? 0.735 : 0.749,
         right ? 9.244 : 9.269,
@@ -185,7 +199,7 @@ export function upholstery({ mesh, registerShape, cyl, shade, texture, ultra, ti
       )
       mesh(
         'lumbar',
-        fabric,
+        striped,
         q - side * (right ? 0.151 : 0.113),
         0.662,
         right ? 9.058 : 9.089,
@@ -199,12 +213,16 @@ export function upholstery({ mesh, registerShape, cyl, shade, texture, ultra, ti
     }
   }
   function chair(x, z) {
+    const barrel = (_, index) => index !== 1
+    const seat = decor.show(decor.woven(fabric, accent, 1), barrel)
+    const stripe = decor.show(decor.woven(fabric.clone(), flax, 3), barrel)
+    const shade = decor.shadow(barrel)
     registerShape('barrel', lounge(accent, ultra))
     const yaw = -2.14
-    mesh('barrel', fabric, x, 0.466, z, 0.91, 0.73, 0.85, yaw)
+    mesh('barrel', seat, x, 0.466, z, 0.91, 0.73, 0.85, yaw)
     mesh(
       'lumbar',
-      fabric,
+      stripe,
       x - 0.179 * sin(yaw),
       0.578,
       z - 0.179 * cos(yaw),
@@ -216,9 +234,20 @@ export function upholstery({ mesh, registerShape, cyl, shade, texture, ultra, ti
       -0.285,
     )
     // A recessed swivel plinth and narrow metal reveal above the rug.
-    cyl('darkwood', x, 0.059, z, 0.532, 0.084, 0.532)
-    cyl('brass', x, 0.09, z, 0.537, 0.014, 0.537)
-    cyl('trim', x, 0.105, z, 0.511, 0.021, 0.511)
+    function ring(id) {
+      const original = material(id)
+      const own = new MeshPhongMaterial({
+        color: original.color,
+        map: original.map,
+        specular: original.specular,
+        shininess: original.shininess,
+      })
+      own.userData = { ...original.userData }
+      return decor.show(own, barrel)
+    }
+    cyl(ring('darkwood'), x, 0.059, z, 0.532, 0.084, 0.532)
+    cyl(ring('brass'), x, 0.09, z, 0.537, 0.014, 0.537)
+    cyl(ring('trim'), x, 0.105, z, 0.511, 0.021, 0.511)
     shade(x, z, 1.38, 1.29, 0.023)
     shade(x, z, 0.851, 0.851, 0.026)
   }

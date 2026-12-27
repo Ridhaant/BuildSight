@@ -94,7 +94,7 @@ export function coffeeTables({
 
 // Measurements follow the centre cushion of the three-seat mesh. A single
 // continuous textile falls over the rounded front edge and ends above the rug.
-export function sofaThrow({ mid, mesh, registerShape, texture, titan, shade }) {
+export function sofaThrow({ mid, mesh, registerShape, texture, titan, shade, decor }) {
   const f = new PlaneGeometry(1, 1, 88, 62)
   const p = f.attributes.position,
     uv = f.attributes.uv
@@ -140,6 +140,13 @@ export function sofaThrow({ mid, mesh, registerShape, texture, titan, shade }) {
   })
   cloth.userData = { fabric: 1, customFabric: true }
   cloth.normalScale.setScalar(0.48)
+  const onLinen = (form) => form === 'sand'
+  const fringe = new MeshPhongMaterial({ color: 0xeee1d1, shininess: 7, specular: 0x0b1011 })
+  if (decor) {
+    decor.show(decor.woven(cloth, base, 2), onLinen)
+    decor.show(fringe, onLinen)
+    shade = decor.shadow(onLinen)
+  }
   mesh('knit', cloth, mid + 0.029, 0.39, 9.018, 0.7, 0.52, 0.696)
   shade(mid + 0.04, 9.055, 0.87, 0.602, 0.574)
   for (let j = 0; j < 45; j++) {
@@ -151,7 +158,7 @@ export function sofaThrow({ mid, mesh, registerShape, texture, titan, shade }) {
     for (const a of [-1, 1])
       mesh(
         'cyl',
-        'cloth',
+        fringe,
         x + a * 0.0025,
         y - length * 0.46,
         z,

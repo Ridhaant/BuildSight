@@ -74,6 +74,9 @@ def verify(browser):
         tap("light")
         slider = page.locator("#sunHour")
         slider.press("Home")
+        page.wait_for_selector('#walkScene[data-hour="6"]')
+        assert "hour=6" in page.url
+        tap("hour:14")
         page.wait_for_selector('#walkScene[data-hour="14"]')
         assert "hour=" not in page.url
         tap("hour:17.75")

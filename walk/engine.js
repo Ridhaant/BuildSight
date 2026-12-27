@@ -127,6 +127,32 @@ export function createTour(host, { estate = false } = {}) {
     relight = true
     refresh()
   }
+  let lastDesign = '',
+    recapture
+  function decorate(values) {
+    if (!scene || area || street || !ctx.estate) return
+    const tag = values.join('.')
+    if (lastDesign === tag) return
+    const [paint, floor, wood, sofa, fabric] = values
+    const initial = !lastDesign
+    lastDesign = tag
+    host.dataset.decor = tag
+    const meta = scene.userData
+    meta.setFinish?.(paint, floor, wood)
+    meta.setFurniture?.(sofa)
+    meta.setFabric?.(fabric)
+    clearTimeout(recapture)
+    if (!initial && meta.probes) {
+      // Let quick swatch taps finish before the next room capture.
+      recapture = setTimeout(() => {
+        if (dead || meta !== scene.userData) return
+        meta.probes.reset()
+        meta.captureRooms = true
+        refresh()
+      }, 520)
+    }
+    refresh()
+  }
   let ctx,
     scene,
     world,
@@ -274,6 +300,9 @@ export function createTour(host, { estate = false } = {}) {
     if (identity !== model) {
       moving = drag = null
       keys.clear()
+      lastDesign = ''
+      clearTimeout(recapture)
+      delete host.dataset.decor
       identity = model
       release(scene)
       lift = overview ? 1 : 0
@@ -373,10 +402,16 @@ export function createTour(host, { estate = false } = {}) {
         ]
       : ctx.u.rooms
     for (const entry of names) {
-      if (!world.stops[entry.id] || entry.id === key) continue
+      if (!world.stops[entry.id] || (!overview && entry.id === key)) continue
       const btn = document.createElement('button')
       btn.className = 'walkMark'
       btn.textContent = entry.name
+      if (overview) {
+        btn.className = 'roomPin'
+        btn.setAttribute('aria-label', 'Enter ' + entry.name)
+        btn.dataset.label = entry.name
+        btn.textContent = String(names.indexOf(entry) + 1).padStart(2, '0')
+      }
       btn.hidden = true
       if (['bench', 'skyline', 'lounge'].includes(entry.id))
         btn.onclick = () => {
@@ -386,15 +421,27 @@ export function createTour(host, { estate = false } = {}) {
         }
       else btn.dataset.do = (area ? 'spot:' : 'room:') + entry.id
       host.append(btn)
-      marks.push({ btn, target: world.stops[entry.id] })
+      marks.push({ btn, target: world.stops[entry.id], rect: entry.rect })
     }
   }
   function pin() {
     const w = host.clientWidth,
       h = host.clientHeight,
       occupied = []
-    for (const { btn, target } of marks) {
+    for (const { btn, target, rect } of marks) {
       if (!btn.hidden) btn.hidden = true
+      if (overview && !drag && !reveal && lift === 1 && rect) {
+        const [x, z, a, d] = rect
+        const pt = new T.Vector3(x + a / 2, 0.58, z + d / 2).project(camera)
+        const left = (pt.x + 1) * w * 0.5,
+          top = (1 - pt.y) * h * 0.5
+        if (occupied.every(([px, py]) => Math.hypot(left - px, top - py) > 28)) {
+          btn.style.transform = 'translate(' + left + 'px,' + top + 'px) translate(-50%,-50%)'
+          btn.hidden = false
+          occupied.push([left, top])
+        }
+        continue
+      }
       if (overview || lift > 0 || moving || drag || occupied.length >= 3) continue
       const v = new T.Vector3(target.x, 0.62, target.z).project(camera)
       if (v.z > 1 || v.z < 0 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1) continue
@@ -728,7 +775,7 @@ export function createTour(host, { estate = false } = {}) {
   on(window, 'keydown', (e) => {
     const key = e.key.toLowerCase()
     if (
-      e.target.closest('input,select,aside,#popover') ||
+      e.target.closest('input,select,aside,#popover,#designStudio') ||
       ctx?.blocked?.() ||
       e.ctrlKey ||
       e.metaKey ||
@@ -807,6 +854,8 @@ export function createTour(host, { estate = false } = {}) {
   }
   function destroy() {
     dead = true
+    clearTimeout(recapture)
+    delete host.dataset.decor
     resetDisplay()
     display?.destroy()
     for (const name of ['furniture', 'quality', 'hdr', 'openDoors', 'view', 'hour', 'lamps'])
@@ -824,6 +873,7 @@ export function createTour(host, { estate = false } = {}) {
   }
   return {
     visit,
+    decorate,
     lighting,
     destroy,
     resize,

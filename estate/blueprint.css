@@ -1,0 +1,114 @@
+.roomBlueprint {
+  margin: 0 0 12px;
+  overflow: hidden;
+  color: #f1fbff;
+  border-radius: 14px;
+  background:
+    linear-gradient(#7fc4f012 1px, transparent 1px) center / 13px 13px,
+    linear-gradient(90deg, #7fc4f012 1px, transparent 1px) center / 13px 13px,
+    radial-gradient(ellipse at 52% 36%, #19425b, #092134 82%);
+}
+.roomBlueprint svg {
+  display: block;
+  width: 100%;
+  height: clamp(144px, 43vw, 166px);
+  padding: 3px 6px 0;
+}
+.roomBlueprint text {
+  fill: #e3f6ff;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font:
+    650 0.82px DM,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.roomBlueprint .bpDims path {
+  stroke: #95c7de;
+  stroke-width: 0.044;
+  fill: none;
+}
+.roomBlueprint .bpDims text {
+  fill: #c7e8fb;
+  font-size: 0.76px;
+  font-weight: 500;
+}
+.roomBlueprint .bpWalls {
+  fill: none;
+  stroke: #daf4ff;
+  stroke-width: 0.119;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 1.5px #5fbdff75);
+}
+.roomBlueprint .bpWalls rect {
+  stroke-width: 0.16;
+}
+.roomBlueprint .bpGlazing {
+  stroke: #84e5ff;
+  stroke-width: 0.079;
+}
+.roomBlueprint .bpZones {
+  stroke: #b3e4fa;
+  stroke-width: 0.056;
+  stroke-dasharray: 0.21 0.16;
+}
+.roomBlueprint .bpRoom {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.roomBlueprint .bpRoom rect {
+  fill: #09213938;
+}
+.roomBlueprint .bpRoom circle {
+  fill: #0b283f;
+  stroke: #8acdec;
+  stroke-width: 0.056;
+}
+.roomBlueprint .bpRoom:is(:hover, .here) rect {
+  fill: #3ae4ee45;
+  stroke: #8cfcff;
+  stroke-width: 0.09;
+}
+.roomBlueprint .bpRoom:is(:hover, .here) circle {
+  fill: #a4fbff;
+  stroke: #cefdff;
+}
+.roomBlueprint .bpRoom:is(:hover, .here) text {
+  fill: #092639;
+}
+.roomBlueprint figcaption {
+  background: #081d2ed6;
+  border-top: 1px solid #90ccdf33;
+  padding: 6px 12px 7px;
+  font-variant-numeric: tabular-nums;
+}
+.roomBlueprint figcaption div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.roomBlueprint figcaption span {
+  color: #a4fbff;
+  white-space: nowrap;
+}
+.roomBlueprint figcaption small {
+  display: block;
+  color: #aecbde;
+  font-size: 11px;
+  margin-top: 2px;
+  line-height: 15px;
+}
+@media (max-width: 355px) {
+  .roomBlueprint figcaption {
+    padding-inline: 8px;
+  }
+  .roomBlueprint figcaption div {
+    font-size: 11px;
+  }
+  .roomBlueprint figcaption small {
+    font-size: 10px;
+  }
+}

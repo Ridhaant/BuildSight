@@ -152,13 +152,13 @@ function preview(name) {
   return model
 }
 
-export function furnishingSet({ scene, root, refresh, adaptModel, lifetime, style, shade }) {
+export function furnishingSet({ scene, root, refresh, adaptModel, lifetime, style, shade, decor }) {
   const slots = new Map()
   let live = true
   lifetime.addEventListener('dispose', () => {
     live = false
   })
-  function place(name, x, y, z, w, h, d, yaw = 0, lean = 0) {
+  function place(name, x, y, z, w, h, d, yaw = 0, lean = 0, when = null) {
     const slot = new Group()
     slot.name = 'furnishing-' + name
     slot.position.set(x, y, z)
@@ -167,15 +167,17 @@ export function furnishingSet({ scene, root, refresh, adaptModel, lifetime, styl
     // retaining the footprint and throw cushions of the furnished plan.
     slot.scale.set(w, name === 'sand' ? h * 0.9 : h, d)
     root.add(slot)
+    if (when) decor.show(slot, when)
     const footSize = sofas.has(name) ? 0.17 : 0.118
+    const drawShadow = when ? decor.shadow(when) : shade
     for (const [dx, dz] of feet[name] || [])
       for (const side of dx ? [1, -1] : [1]) {
         const a = side * dx * w,
           b = dz * d
         const fx = x + Math.cos(yaw) * a + Math.sin(yaw) * b
         const fz = z - Math.sin(yaw) * a + Math.cos(yaw) * b
-        shade(fx, fz, footSize, footSize, y + 0.004)
-        shade(fx, fz, footSize * 1.91, footSize * 1.91, y + 0.006)
+        drawShadow(fx, fz, footSize, footSize, y + 0.004)
+        drawShadow(fx, fz, footSize * 1.91, footSize * 1.91, y + 0.006)
       }
     if (!slots.has(name)) slots.set(name, [])
     slots.get(name).push(slot)
@@ -229,6 +231,7 @@ export function furnishingSet({ scene, root, refresh, adaptModel, lifetime, styl
       target.add(normalized.clone())
       adaptModel(target)
     }
+    if (decor) for (const mat of materials.values()) decor.fitted(mat, name)
     draw()
   }
   function fill() {
